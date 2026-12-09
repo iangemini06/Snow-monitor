@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf5fc">
+<title>Snow Monitor｜日本雪場雪況監測</title>
+<style>
+:root{--blue:#367fae;--deep:#194866;--ice:#eaf5fc;--ink:#20394a;--muted:#718797;--line:#dce8ef;--bg:#f5f9fc;--white:#fff;--gold:#a56b1e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans TC",system-ui,sans-serif}
+header{background:linear-gradient(135deg,#e4f2fb,#fbfdff);border-bottom:1px solid var(--line);padding:26px max(18px,calc((100vw - 1120px)/2))}
+.brand{font-size:11px;letter-spacing:.2em;color:var(--blue);font-weight:800}.hero{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}h1{font-size:clamp(25px,4vw,38px);color:var(--deep);margin:10px 0 4px}.sub{font-size:13px;color:var(--muted)}.pill{border:1px solid #c8dfed;background:#f7fbff;color:var(--blue);border-radius:99px;padding:8px 12px;font-size:12px}
+main{max-width:1120px;margin:24px auto;padding:0 18px 50px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.toolbar h2{font-size:18px;margin:0}.btn{background:#fff;border:1px solid #c4dce9;color:var(--blue);padding:9px 13px;border-radius:10px;cursor:pointer}.btn:disabled{opacity:.5}.status{font-size:12px;color:var(--muted);margin:8px 0 14px}.notice{padding:12px 14px;border-radius:12px;background:#fff8e9;border:1px solid #f0e1bd;color:#76521e;font-size:12px;line-height:1.65;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px}.card,.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 18px #204b6508}.card h3{font-size:16px;color:var(--deep);margin:0 0 4px}.area{font-size:12px;color:var(--muted)}.metric{display:flex;align-items:end;justify-content:space-between;margin:17px 0 13px}.big{font-size:31px;letter-spacing:-1px;color:var(--blue);font-weight:750}.small{font-size:11px;color:var(--muted)}.tag{font-size:10px;color:var(--blue);background:#eef6fb;padding:4px 7px;border-radius:6px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#f5f9fc;border-radius:10px;padding:10px}.stat b{display:block;font-size:17px;margin-top:4px}.source{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px}.section{font-size:17px;color:var(--deep);margin:27px 0 12px}.tablewrap{overflow:auto}.compare{border-collapse:collapse;width:100%;font-size:13px;min-width:620px}.compare th,.compare td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}.compare th{color:var(--muted);font-weight:600}.chart{display:flex;align-items:end;gap:8px;height:170px;padding:16px 4px 24px;border-bottom:1px solid var(--line)}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.bar{width:min(30px,75%);background:linear-gradient(#8bc4e5,#367fae);border-radius:6px 6px 2px 2px;min-height:2px}.barlabel{font-size:10px;color:var(--muted);white-space:nowrap}.barval{font-size:10px;color:var(--blue)}.loading,.empty{padding:26px;text-align:center;color:var(--muted)}.footer{font-size:11px;color:var(--muted);line-height:1.7;margin-top:24px}.error{color:#a33}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:5px}
+@media(max-width:600px){header{padding:22px 18px}.big{font-size:28px}.card{padding:14px}}
+</style></head>
+<body>
+<header><div class="brand">❄ SNOW MONITOR / JAPAN</div><div class="hero"><div><h1>日本雪場雪況監測</h1><div class="sub">追蹤降雪預測、氣象站積雪與雪場官方公告</div></div><span class="pill">目標更新週期：每 3 小時</span></div></header>
+<main>
+<div class="toolbar"><h2>五個雪場監測總覽</h2><button class="btn" id="reload">↻ 重新載入資料</button></div>
+<div class="status" id="status">正在載入最新資料…</div>
+<div class="notice">資料判讀：目前公開版先提供 Open-Meteo 模式預測。預測降雪與模式積雪不是現場實測；JMA 氣象站積雪及雪場官方數字尚待完成站號核實與官方資料擷取，未完成前不會以預測值冒充實測值。</div>
+<div id="cards" class="grid"><div class="loading">正在取得資料…</div></div>
+<h2 class="section">未來 7 天降雪預測比較</h2><div class="panel"><div class="legend"><span><i class="dot"></i>模式預測每日降雪量（cm）</span></div><div id="chart" class="chart"><div class="empty">資料載入中</div></div></div>
+<h2 class="section">資料來源與監測原則</h2>
+<div class="panel"><div class="tablewrap"><table class="compare"><thead><tr><th>資料項目</th><th>來源</th><th>目前狀態</th><th>判讀方式</th></tr></thead><tbody>
+<tr><td>未來降雪量</td><td>Open-Meteo</td><td>已接入</td><td>數值模式預測，非實測</td></tr>
+<tr><td>模式積雪深度</td><td>Open-Meteo</td><td>已接入</td><td>模式估算，非雪場公告</td></tr>
+<tr><td>氣象站實測積雪</td><td>日本氣象廳 JMA / AMeDAS</td><td>站號核實中</td><td>附近觀測站，不代表雪場山頂</td></tr>
+<tr><td>雪場官方積雪</td><td>各雪場官方網站</td><td>擷取方式確認中</td><td>以官方公告位置及時間為準</td></tr>
+</tbody></table></div></div>
+<div class="footer">資料由 GitHub Actions 定時擷取並發布。Open-Meteo：<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">open-meteo.com</a>（請參閱其資料歸屬及授權條款）；日本氣象廳：<a href="https://www.jma.go.jp/" target="_blank" rel="noreferrer">jma.go.jp</a>。雪場代表座標是預報取樣點，不是雪場測量儀器座標。若資料更新失敗，網站會顯示最後成功擷取時間，不會把缺值當成 0 cm。</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),fmt=(v,d=1)=>v==null?'—':Number(v).toFixed(d);
+const names={grandeco:'Grandeco Snow Resort',nekoma_north:'NEKOMA Mountain 北區',akakura_onsen:'赤倉溫泉 Akakura Onsen',akakura_kanko:'赤倉觀光 AKAKAN',iwappara:'岩原 Iwappara'};
+function renderCard(r){const c=r.current_model||{},daily=r.daily||{},vals=daily.snowfall_sum||[],next24=r.forecast_next_24h_snowfall_cm;return '<article class="card"><h3>'+r.name+'</h3><div class="area">'+r.area+' · 預報代表點 '+r.elevation_m+' m</div><div class="metric"><div><div class="small">未來24小時預測降雪</div><div class="big">'+fmt(next24)+'<span style="font-size:13px"> cm</span></div></div><span class="tag">模式預測</span></div><div class="stats"><div class="stat"><span class="small">模式目前積雪深度</span><b>'+(c.snow_depth_m==null?'—':fmt(c.snow_depth_m*100,0)+' cm')+'</b><span class="small">Open-Meteo</span></div><div class="stat"><span class="small">模式目前氣溫</span><b>'+(c.temperature_c==null?'—':fmt(c.temperature_c,1)+'°C')+'</b></div><div class="stat"><span class="small">風速</span><b>'+(c.wind_speed_kmh==null?'—':fmt(c.wind_speed_kmh,0)+' km/h')+'</b></div><div class="stat"><span class="small">降水機率</span><b>'+(c.precipitation_probability_pct==null?'—':fmt(c.precipitation_probability_pct,0)+'%')+'</b></div></div><div class="source">JMA 氣象站實測積雪：待站號核實<br>雪場官方積雪：待官方資料擷取<br>資料擷取：'+new Date(r.retrieved_at).toLocaleString('zh-TW')+'</div></article>'}
+function renderChart(resorts){const all=resorts.map(r=>({name:r.name,dates:r.daily?.time||[],values:r.daily?.snowfall_sum||[]}));const dates=all[0]?.dates||[];const rows=dates.map((d,i)=>({d:d.slice(5),v:all.reduce((s,r)=>s+(Number(r.values[i])||0),0)/Math.max(1,all.length)}));const max=Math.max(1,...rows.map(x=>x.v));$('#chart').innerHTML=rows.map(x=>'<div class="barcol"><span class="barval">'+fmt(x.v,1)+'</span><div class="bar" style="height:'+Math.max(2,x.v/max*105)+'px"></div><span class="barlabel">'+x.d+'</span></div>').join('')}
+async function load(){const b=$('#reload');b.disabled=true;$('#status').textContent='正在讀取最近一次自動更新資料…';try{const res=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('尚未產生資料檔（'+res.status+'）');const data=await res.json();if(!data.resorts?.length)throw Error('資料檔沒有雪場資料');$('#cards').innerHTML=data.resorts.map(renderCard).join('');renderChart(data.resorts);$('#status').textContent='最後擷取時間：'+new Date(data.generated_at).toLocaleString('zh-TW')+'（日本時間） · '+(data.source_status||'');}catch(e){$('#cards').innerHTML='<div class="panel error">目前尚未取得第一筆資料。網站部署後，GitHub Actions 會執行首次擷取。<br>'+e.message+'</div>';$('#status').textContent='尚無資料';}finally{b.disabled=false}}
+$('#reload').addEventListener('click',load);load();
+</script></body></html>
