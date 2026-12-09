@@ -1,4 +1,5 @@
 import csv
+import html
 import io
 import json
 import re
@@ -117,6 +118,36 @@ def jma_observation(resort, station_rows, snowfall_rows):
         "station_elevation_m": resort.get("jma_station_elevation_m"),
         "status": "observed" if depth is not None else "no_valid_value"
     }
+
+
+def fetch_official_snow_report(resort):
+    url = resort.get("official_snow_report_url")
+    result = {"snow_depth_cm": None, "status": "not_published",
+              "reported_at": None, "source": "Resort official website",
+              "source_url": url}
+    try:
+        raw = get_bytes(url)
+        page = html.unescape(re.sub(r"<[^>]+>", " ", raw.decode("utf-8", errors="replace")))
+        page = re.sub(r"\\s+", " ", page)
+        match = re.search(r"積雪(?:深)?\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*cm", page, re.IGNORECASE)
+        if not match:
+            match = re.search(r"(\\d+(?:\\.\\d+)?)\\s*cm\\s*積雪", page, re.IGNORECASE)
+        if match:
+            result["snow_depth_cm"] = float(match.group(1))
+            result["status"] = "reported"
+        stamp = re.search(r"(?:Last Update|UPDATE)\\s*[:：]?\\s*(20\\d{2})[-/年](\\d{1,2})[-/月](\\d{1,2})(?:日)?\\s*(\\d{1,2}):(\\d{2})", page, re.IGNORECASE)
+        if stamp:
+            result["reported_at"] = f"{stamp.group(1)}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
+            report_time = datetime.strptime(result["reported_at"], "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+            age = (datetime.now(TZ) - report_time).total_seconds() / 3600
+            result["age_hours"] = round(age, 1)
+            if age > 24 and result["snow_depth_cm"] is not None:
+                result["status"] = "stale"
+    except Exception as exc:
+        result["status"] = "source_error"
+        result["error"] = str(exc)
+    return result
+
 
 def fetch_forecast(resort):
     params = {
@@ -273,6 +304,7 @@ def main():
                 item["snow_season"] = fetch_snow_season_total(resort, season_start, season_end)
             except Exception as season_exc:
                 item["snow_season"] = {"snowfall_cm": None, "start_date": season_start.isoformat(), "end_date": season_end.isoformat(), "status": "unavailable", "source": "Open-Meteo Historical Forecast API (ECMWF IFS)", "error": str(season_exc)}
+            item["official_snow_report"] = fetch_official_snow_report(resort)
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
                 sid = item["jma_observation"]["station_id"]
