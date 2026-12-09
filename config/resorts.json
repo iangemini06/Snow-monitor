@@ -13,7 +13,8 @@
     "jma_station_elevation_m": 519,
     "jma_distance_km": 17.2,
     "jma_station_status": "verified_snow_station",
-    "official_snow_report_url": "https://grandecoresort.co.jp/snow/screen/"
+    "official_snow_report_url": "https://grandecoresort.co.jp/snow/screen/",
+    "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/87"
   },
   {
     "id": "nekoma_north",
@@ -29,7 +30,8 @@
     "jma_station_elevation_m": 519,
     "jma_distance_km": 9.7,
     "jma_station_status": "verified_snow_station",
-    "official_snow_report_url": "https://www.nekoma.co.jp/"
+    "official_snow_report_url": "https://www.nekoma.co.jp/",
+    "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/88"
   },
   {
     "id": "akakura_onsen",
@@ -45,7 +47,8 @@
     "jma_station_elevation_m": 350,
     "jma_distance_km": 6.2,
     "jma_station_status": "verified_snow_station",
-    "official_snow_report_url": "https://akakura-ski.com/"
+    "official_snow_report_url": "https://akakura-ski.com/",
+    "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/148"
   },
   {
     "id": "akakura_kanko",
@@ -61,7 +64,8 @@
     "jma_station_elevation_m": 350,
     "jma_distance_km": 7.3,
     "jma_station_status": "verified_snow_station",
-    "official_snow_report_url": "https://akr-ski.com/"
+    "official_snow_report_url": "https://akr-ski.com/",
+    "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/128"
   },
   {
     "id": "iwappara",
@@ -77,6 +81,7 @@
     "jma_station_elevation_m": 340,
     "jma_distance_km": 3.1,
     "jma_station_status": "verified_snow_station",
-    "official_snow_report_url": "https://iwa-ppara.com/"
+    "official_snow_report_url": "https://iwa-ppara.com/",
+    "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/131"
   }
 ]
