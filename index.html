@@ -15,11 +15,11 @@ main{max-width:1120px;margin:24px auto;padding:0 18px 50px}.toolbar{display:flex
 @media(max-width:600px){header{padding:22px 18px}.big{font-size:28px}.card{padding:14px}}
 </style></head>
 <body>
-<header><div class="brand">❄ SNOW MONITOR / JAPAN</div><div class="hero"><div><h1>日本雪場雪況監測</h1><div class="sub">追蹤降雪預測、氣象站積雪與雪場官方公告</div></div><span class="pill">目標更新週期：每 3 小時</span></div></header>
+<header><div class="brand">❄ SNOW MONITOR / JAPAN</div><div class="hero"><div><h1>日本雪場雪況監測</h1><div class="sub">追蹤雪季累積降雪、目前積雪深度與未來降雪預測</div></div><span class="pill">目標更新週期：每 3 小時</span></div></header>
 <main>
 <div class="toolbar"><h2>雪場監測總覽</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="./admin.html">雪場管理</a><button class="btn" id="reload">↻ 重新載入資料</button></div></div>
 <div class="status" id="status">正在載入最新資料…</div>
-<div class="notice">資料判讀：Open-Meteo 為模式預測；JMA 為官方氣象站實測積雪。JMA 站點位於雪場附近但海拔通常較低，不能視為雪場山頂積雪。雪場官方公告仍待逐一串接。</div>
+<div class="notice">資料判讀：雪季累積降雪量及雪場座標的目前雪深、近24小時降雪與未來預測均為 Open-Meteo 模式估算；JMA 數值為附近官方氣象站實測，非雪場山頂數值。雪季累積自每年11月1日起算，歷史模式資料約延遲2日。</div>
 <div id="cards" class="grid"><div class="loading">正在取得資料…</div></div>
 <h2 class="section">未來 7 天降雪預測比較</h2><div class="panel"><div class="legend"><span><i class="dot"></i>模式預測每日降雪量（cm）</span></div><div id="chart" class="chart"><div class="empty">資料載入中</div></div></div>
 <h2 class="section">歷史雪況紀錄</h2>
@@ -40,16 +40,26 @@ main{max-width:1120px;margin:24px auto;padding:0 18px 50px}.toolbar{display:flex
 <h2 class="section">資料來源與監測原則</h2>
 <div class="panel"><div class="tablewrap"><table class="compare"><thead><tr><th>資料項目</th><th>來源</th><th>目前狀態</th><th>判讀方式</th></tr></thead><tbody>
 <tr><td>未來降雪量</td><td>Open-Meteo</td><td>已接入</td><td>數值模式預測，非實測</td></tr>
-<tr><td>模式積雪深度</td><td>Open-Meteo</td><td>已接入</td><td>模式估算，非雪場公告</td></tr>
+<tr><td>雪季累積降雪量</td><td>Open-Meteo Historical Forecast（ECMWF IFS）</td><td>已接入</td><td>每日日降雪量加總；自11月1日起算，約延遲2日，屬模式估算</td></tr>\n<tr><td>模式積雪深度與近24小時降雪</td><td>Open-Meteo</td><td>已接入</td><td>雪場座標模式估算，非實測</td></tr>
 <tr><td>氣象站實測積雪</td><td>日本氣象廳 JMA / AMeDAS</td><td>已串接 3 個站點</td><td>附近觀測站，不代表雪場山頂</td></tr>
 <tr><td>雪場官方積雪</td><td>各雪場官方網站</td><td>擷取方式確認中</td><td>以官方公告位置及時間為準</td></tr>
 </tbody></table></div></div>
-<div class="footer">資料由 GitHub Actions 定時擷取並發布。Open-Meteo：<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">open-meteo.com</a>（請參閱其資料歸屬及授權條款）；日本氣象廳積雪 CSV：<a href="https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv" target="_blank" rel="noreferrer">JMA current snow CSV</a>。雪場代表座標是預報取樣點，不是雪場測量儀器座標。若資料更新失敗，網站會顯示最後成功擷取時間，不會把缺值當成 0 cm。</div>
+<div class="footer">資料由 GitHub Actions 定時擷取並發布。Open-Meteo：<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">open-meteo.com</a>（請參閱其資料歸屬及授權條款）；日本氣象廳積雪 CSV：<a href="https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv" target="_blank" rel="noreferrer">JMA current snow CSV</a>。雪場代表座標是預報取樣點，不是雪場測量儀器座標。雪季累積降雪量使用 ECMWF IFS 歷史模式逐日降雪量加總，並非雪場官方累積公告；資料約延遲2日。若資料更新失敗，網站會顯示缺值，不會把缺值當成 0 cm。</div>
 </main>
 <script>
 const $=s=>document.querySelector(s),fmt=(v,d=1)=>v==null?'—':Number(v).toFixed(d);
 const names={grandeco:'Grandeco Snow Resort',nekoma_north:'NEKOMA Mountain 北區',akakura_onsen:'赤倉溫泉 Akakura Onsen',akakura_kanko:'赤倉觀光 AKAKAN',iwappara:'岩原 Iwappara'};
-function renderCard(r){const c=r.current_model||{},j=r.jma_observation||{},next24=r.forecast_next_24h_snowfall_cm;return '<article class="card"><h3>'+r.name+'</h3><div class="area">'+r.area+' · 預報代表點 '+r.elevation_m+' m</div><div class="metric"><div><div class="small">未來24小時預測降雪</div><div class="big">'+fmt(next24)+'<span style="font-size:13px"> cm</span></div></div><span class="tag">模式預測</span></div><div class="stats"><div class="stat"><span class="small">JMA 氣象站實測積雪</span><b>'+(j.snow_depth_cm==null?'—':fmt(j.snow_depth_cm,0)+' cm')+'</b><span class="small">'+(j.station_name||'尚無有效觀測')+' · '+(j.distance_from_resort_km==null?'距離未核實':j.distance_from_resort_km+' km')+'</span></div><div class="stat"><span class="small">模式目前積雪深度</span><b>'+(c.snow_depth_m==null?'—':fmt(c.snow_depth_m*100,0)+' cm')+'</b><span class="small">Open-Meteo 模式估算</span></div><div class="stat"><span class="small">模式目前氣溫</span><b>'+(c.temperature_c==null?'—':fmt(c.temperature_c,1)+'°C')+'</b></div><div class="stat"><span class="small">風速／降水機率</span><b>'+(c.wind_speed_kmh==null?'—':fmt(c.wind_speed_kmh,0)+' km/h')+' / '+(c.precipitation_probability_pct==null?'—':fmt(c.precipitation_probability_pct,0)+'%')+'</b></div></div><div class="source">JMA 近3小時新雪：'+(j.snowfall_3h_cm==null?'—':fmt(j.snowfall_3h_cm,0)+' cm')+'；近24小時：'+(j.snowfall_24h_cm==null?'—':fmt(j.snowfall_24h_cm,0)+' cm')+'<br>JMA 觀測時間：'+(j.observed_at_jst||'無資料')+'<br>JMA 站點海拔：'+(j.station_elevation_m==null?'—':j.station_elevation_m+' m')+'；品質：'+(j.quality_label||j.quality_code||'—')+'<br>雪場官方積雪：尚待官方資料擷取<br>資料擷取：'+new Date(r.retrieved_at).toLocaleString('zh-TW')+'</div></article>'}
+function renderCard(r){
+ const c=r.current_model||{},j=r.jma_observation||{},season=r.snow_season||{};
+ const seasonValue=season.snowfall_cm==null?'—':fmt(season.snowfall_cm,1)+' cm';
+ const seasonPeriod=season.start_date&&season.end_date?season.start_date+' ～ '+season.end_date:'本雪季';
+ const modelDepth=c.snow_depth_m==null?'—':fmt(c.snow_depth_m*100,0)+' cm';
+ const jmaDepth=j.snow_depth_cm==null?'—':fmt(j.snow_depth_cm,0)+' cm';
+ const recentModel=r.model_previous_24h_snowfall_cm==null?'—':fmt(r.model_previous_24h_snowfall_cm,1)+' cm';
+ const recentJma=j.snowfall_24h_cm==null?'—':fmt(j.snowfall_24h_cm,1)+' cm';
+ const forecast=r.forecast_next_24h_snowfall_cm==null?'—':fmt(r.forecast_next_24h_snowfall_cm,1)+' cm';
+ return '<article class="card"><h3>'+r.name+'</h3><div class="area">'+r.area+' · 預報代表點 '+r.elevation_m+' m</div><div class="stats" style="margin-top:16px"><div class="stat"><span class="small">雪季累積降雪量</span><b>'+seasonValue+'</b><span class="small">'+seasonPeriod+' · 模式估算</span></div><div class="stat"><span class="small">目前積雪深度</span><b>'+modelDepth+'</b><span class="small">Open-Meteo 模式估算</span><span class="small">JMA 附近測站：'+jmaDepth+'</span></div><div class="stat"><span class="small">最近24小時新增降雪</span><b>'+recentModel+'</b><span class="small">模式估算 · JMA 測站：'+recentJma+'</span></div><div class="stat"><span class="small">未來24小時預測降雪</span><b>'+forecast+'</b><span class="small">Open-Meteo 模式預測</span></div></div><div class="source">雪季累積資料來源：'+(season.source||'Open-Meteo 歷史模式')+'；資料狀態：'+(season.status==='estimated'?'已取得估算':season.status==='unavailable'?'暫時無法取得':'資料累積中')+'<br>JMA 測站：'+(j.station_name||'無資料')+' · 距離雪場 '+(j.distance_from_resort_km==null?'未核實':j.distance_from_resort_km+' km')+' · 觀測時間：'+(j.observed_at_jst||'無資料')+'<br>JMA 測站近24小時降雪為官方站點實測，不代表雪場山頂；模式數值為雪場座標估算。<br>氣溫：'+(c.temperature_c==null?'—':fmt(c.temperature_c,1)+'°C')+' · 風速：'+(c.wind_speed_kmh==null?'—':fmt(c.wind_speed_kmh,0)+' km/h')+' · 降水機率：'+(c.precipitation_probability_pct==null?'—':fmt(c.precipitation_probability_pct,0)+'%')+'<br>資料擷取：'+new Date(r.retrieved_at).toLocaleString('zh-TW')+'</div></article>'
+}
 function renderChart(resorts){const all=resorts.map(r=>({name:r.name,dates:r.daily?.time||[],values:r.daily?.snowfall_sum||[]}));const dates=all[0]?.dates||[];const rows=dates.map((d,i)=>({d:d.slice(5),v:all.reduce((s,r)=>s+(Number(r.values[i])||0),0)/Math.max(1,all.length)}));const max=Math.max(1,...rows.map(x=>x.v));$('#chart').innerHTML=rows.map(x=>'<div class="barcol"><span class="barval">'+fmt(x.v,1)+'</span><div class="bar" style="height:'+Math.max(2,x.v/max*105)+'px"></div><span class="barlabel">'+x.d+'</span></div>').join('')}
 let historyRows=[],historyDays=7;
 function historyValue(v){return v==null?'—':Number(v).toFixed(1)+' cm'}
