@@ -34,6 +34,23 @@
     "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/88"
   },
   {
+    "id": "nekoma_south",
+    "name": "NEKOMA Mountain 南區",
+    "area": "福島・磐梯町",
+    "lat": 37.6,
+    "lon": 140.04,
+    "elevation_m": 990,
+    "jma_station_id": "36276",
+    "jma_station_name": "猪苗代",
+    "jma_station_lat": 37.55167,
+    "jma_station_lon": 140.10833,
+    "jma_station_elevation_m": 519,
+    "jma_distance_km": 8.1,
+    "jma_station_status": "verified_snow_station",
+    "official_snow_report_url": "https://www.nekoma.co.jp/",
+    "forecast_location_note": "南區（舊 ALTS 磐梯）代表預報點；模式取樣海拔約 990 m"
+  },
+  {
     "id": "akakura_onsen",
     "name": "赤倉溫泉 Akakura Onsen",
     "area": "新潟・妙高",
