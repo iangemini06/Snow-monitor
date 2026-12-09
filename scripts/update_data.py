@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "latest.json"
 RESORT_CONFIG = ROOT / "config" / "resorts.json"
 TZ = ZoneInfo("Asia/Tokyo")
-JMA_SNOW_CSV = "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv"
+JMA_SNOW_CSV = "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv"\nJMA_SNOWFALL_CSV = "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv"
 
 def get_bytes(url):
     req = urllib.request.Request(url, headers={"User-Agent": "SnowMonitor/1.0 (public snow dashboard)"})
@@ -65,13 +65,32 @@ def fetch_jma_snow():
             by_id[sid] = row
     return by_id
 
-def jma_observation(resort, station_rows):
+def fetch_jma_snowfall():
+    raw = get_bytes(JMA_SNOWFALL_CSV)
+    text = None
+    for encoding in ("cp932", "shift_jis", "utf-8-sig"):
+        try:
+            text = raw.decode(encoding)
+            break
+        except UnicodeDecodeError:
+            continue
+    if text is None:
+        raise ValueError("Could not decode JMA snowfall CSV")
+    rows = list(csv.DictReader(io.StringIO(text)))
+    return {str(row.get("観測所番号", "")).strip(): row for row in rows if row.get("観測所番号")}
+
+def jma_observation(resort, station_rows, snowfall_rows):
     sid = str(resort.get("jma_station_id") or "").strip()
     if not sid or sid not in station_rows:
         return None
     row = station_rows[sid]
     depth = number(row.get("現在の積雪の深さ(cm)"))
     quality = row.get("現在の積雪の深さの品質情報")
+    snow_row = snowfall_rows.get(sid, {})
+    snowfall_3h = number(snow_row.get("3時間降雪量 現在値(cm)"))
+    snowfall_24h = number(snow_row.get("24時間降雪量 現在値(cm)"))
+    snowfall_quality_3h = snow_row.get("3時間降雪量 現在値の品質情報")
+    snowfall_quality_24h = snow_row.get("24時間降雪量 現在値の品質情報")
     y = row.get("現在時刻(年)", "")
     mo = row.get("現在時刻(月)", "")
     d = row.get("現在時刻(日)", "")
@@ -84,6 +103,12 @@ def jma_observation(resort, station_rows):
         "prefecture": row.get("都道府県"),
         "snow_depth_cm": depth,
         "quality_code": str(quality).strip() if quality is not None else None,
+        "quality_label": {"8": "正常値", "5": "準正常值", "4": "資料不足", "2": "疑問値", "1": "欠測"}.get(str(quality).strip() if quality is not None else "", "未提供"),
+        "snowfall_3h_cm": snowfall_3h,
+        "snowfall_3h_quality_code": str(snowfall_quality_3h).strip() if snowfall_quality_3h is not None else None,
+        "snowfall_24h_cm": snowfall_24h,
+        "snowfall_24h_quality_code": str(snowfall_quality_24h).strip() if snowfall_quality_24h is not None else None,
+        "snowfall_source_url": JMA_SNOWFALL_CSV,
         "observed_at_jst": stamp,
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": JMA_SNOW_CSV,
@@ -145,7 +170,7 @@ def main():
     for resort in resorts:
         try:
             item = fetch_forecast(resort)
-            item["jma_observation"] = jma_observation(resort, jma_rows)
+            item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
                 sid = item["jma_observation"]["station_id"]
                 station_index[sid] = {
@@ -178,7 +203,7 @@ def main():
             "JMA snow depth is an official station observation, not the snow depth at the ski resort.",
             "Station distances and elevation differences are important when interpreting comparisons.",
             "JMA CSV quality information is retained; missing values are not treated as zero.",
-            "JMA latest snow CSV is updated by JMA hourly; this workflow republishes the latest snapshot every three hours."
+            "JMA current snow and snowfall CSVs are official station observations; this workflow republishes the latest snapshot every three hours."
         ]
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
