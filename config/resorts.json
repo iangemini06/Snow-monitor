@@ -14,7 +14,8 @@
     "jma_distance_km": 17.2,
     "jma_station_status": "verified_snow_station",
     "official_snow_report_url": "https://grandecoresort.co.jp/snow/screen/",
-    "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/87"
+    "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/87",
+    "operating_status_url": "https://grandecoresort.co.jp/snow/screen/"
   },
   {
     "id": "nekoma_north",
