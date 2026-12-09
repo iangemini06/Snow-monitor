@@ -64,7 +64,8 @@ jobs:
           PY
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/history.json
+            cp /tmp/snow-latest.json data/latest.json
+            git add data/history.json data/latest.json
             if git diff --cached --quiet; then
               echo "No new history records to commit"
               break
@@ -78,7 +79,6 @@ jobs:
               exit 1
             fi
           done
-          cp /tmp/snow-latest.json data/latest.json
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
