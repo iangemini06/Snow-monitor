@@ -54,8 +54,8 @@ function renderCard(r){
  const seasonValue=season.snowfall_cm==null?'—':fmt(season.snowfall_cm,1)+' cm';
  const seasonPeriod=season.start_date&&season.end_date?season.start_date+' ～ '+season.end_date:'本雪季';
  const modelDepth=c.snow_depth_m==null?'—':fmt(c.snow_depth_m*100,0)+' cm';
- const officialDepth=official.snow_depth_cm==null?'未公布':fmt(official.snow_depth_cm,0)+' cm';
- const officialTime=official.reported_at?'官方更新：'+official.reported_at+'（日本時間）':(official.status==='source_error'?'官方資料暫時無法讀取':'官方目前未公布數值');
+ const officialDepth=official.status==='stale'?'資料過期':(official.snow_depth_cm==null?'未公布':fmt(official.snow_depth_cm,0)+' cm');
+ const officialTime=official.reported_at?'官方更新：'+official.reported_at+'（日本時間）'+(official.status==='stale'?' · 僅供參考':''):(official.status==='source_error'?'官方資料暫時無法讀取':'官方目前未公布數值');
  const jmaDepth=j.snow_depth_cm==null?'—':fmt(j.snow_depth_cm,0)+' cm';
  const recentModel=r.model_previous_24h_snowfall_cm==null?'—':fmt(r.model_previous_24h_snowfall_cm,1)+' cm';
  const recentJma=j.snowfall_24h_cm==null?'—':fmt(j.snowfall_24h_cm,1)+' cm';
