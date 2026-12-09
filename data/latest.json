@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T10:39:54.062539+09:00",
+  "generated_at": "2026-12-09T10:44:01.418594+09:00",
   "source_status": "Open-Meteo forecast model",
   "refresh_interval_hours": 3,
   "resorts": [
@@ -10,7 +10,7 @@
       "lat": 37.70588,
       "lon": 140.12899,
       "elevation_m": 1192,
-      "retrieved_at": "2026-12-09T01:39:53.803015+00:00",
+      "retrieved_at": "2026-12-09T01:44:00.774565+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1245.0,
       "current_model": {
@@ -81,7 +81,7 @@
       "lat": 37.62,
       "lon": 140.04,
       "elevation_m": 1170,
-      "retrieved_at": "2026-12-09T01:39:53.868370+00:00",
+      "retrieved_at": "2026-12-09T01:44:00.914425+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1169.0,
       "current_model": {
@@ -152,7 +152,7 @@
       "lat": 36.89641,
       "lon": 138.16918,
       "elevation_m": 1149,
-      "retrieved_at": "2026-12-09T01:39:53.934001+00:00",
+      "retrieved_at": "2026-12-09T01:44:01.140551+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 861.0,
       "current_model": {
@@ -223,7 +223,7 @@
       "lat": 36.8902,
       "lon": 138.1596,
       "elevation_m": 1490,
-      "retrieved_at": "2026-12-09T01:39:53.999146+00:00",
+      "retrieved_at": "2026-12-09T01:44:01.289146+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 992.0,
       "current_model": {
@@ -294,7 +294,7 @@
       "lat": 36.9389,
       "lon": 138.8444,
       "elevation_m": 692,
-      "retrieved_at": "2026-12-09T01:39:54.062516+00:00",
+      "retrieved_at": "2026-12-09T01:44:01.418577+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 549.0,
       "current_model": {
