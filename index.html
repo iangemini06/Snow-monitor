@@ -42,7 +42,7 @@ function renderCard(r){
  const recentModel=r.model_previous_24h_snowfall_cm==null?'—':fmt(r.model_previous_24h_snowfall_cm,1)+' cm';
  const recentJma=j.snowfall_24h_cm==null?'—':fmt(j.snowfall_24h_cm,1)+' cm';
  const forecast=r.forecast_next_24h_snowfall_cm==null?'—':fmt(r.forecast_next_24h_snowfall_cm,1)+' cm';
- const opClass=['suspended','partial','operating'].includes(op.status)?op.status:'unknown';
+ const opClass=['suspended','partial','operating','not_open'].includes(op.status)?op.status:'unknown';
  const todayJst=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  let seasonLabel='';
  if(r.season_start_date&&r.season_end_date){
