@@ -44,16 +44,19 @@ function renderCard(r){
  const forecast=r.forecast_next_24h_snowfall_cm==null?'—':fmt(r.forecast_next_24h_snowfall_cm,1)+' cm';
  return '<article class="card"><h3>'+r.name+'</h3><div class="area">'+r.area+' · 預報代表點 '+r.elevation_m+' m</div><div class="stats" style="margin-top:16px"><div class="stat"><span class="small">目前積雪深度</span><b>'+officialDepth+'</b><span class="small">積雪資料來源：'+(official.source||'—')+'</span><span class="small">'+officialTime+'</span><span class="small">模式估算：'+modelDepth+'</span><span class="small">JMA 附近測站：'+jmaDepth+'</span></div><div class="stat"><span class="small">最近24小時新增降雪</span><b>'+recentModel+'</b><span class="small">模式估算 · JMA 測站：'+recentJma+'</span></div><div class="stat"><span class="small">未來24小時預測降雪</span><b>'+forecast+'</b><span class="small">Open-Meteo 模式預測</span></div></div><div class="source">JMA 測站：'+(j.station_name||'無資料')+' · 距離雪場 '+(j.distance_from_resort_km==null?'未核實':j.distance_from_resort_km+' km')+' · 觀測時間：'+(j.observed_at_jst||'無資料')+'<br>JMA 測站近24小時降雪為官方站點實測，不代表雪場山頂；模式數值為雪場座標估算。<br>氣溫：'+(c.temperature_c==null?'—':fmt(c.temperature_c,1)+'°C')+' · 風速：'+(c.wind_speed_kmh==null?'—':fmt(c.wind_speed_kmh,0)+' km/h')+' · 降水機率：'+(c.precipitation_probability_pct==null?'—':fmt(c.precipitation_probability_pct,0)+'%')+'<br>資料擷取：'+new Date(r.retrieved_at).toLocaleString('zh-TW')+'</div></article>'
 }
-function renderChart(resorts){
- const dates=(resorts[0]?.daily?.time||[]).slice(0,7);
- const values=resorts.flatMap(r=>dates.map((_,i)=>r.daily?.snowfall_sum?.[i])).filter(v=>v!==null&&v!==undefined).map(Number).filter(Number.isFinite);
+function renderChart(resorts,generatedAt){
+ const today=(generatedAt||new Date().toISOString()).slice(0,10);
+ const allDates=resorts[0]?.daily?.time||[];
+ const dateIndexes=allDates.map((d,i)=>d>=today?i:-1).filter(i=>i>=0).slice(0,7);
+ const dates=dateIndexes.map(i=>allDates[i]);
+ const values=resorts.flatMap(r=>dateIndexes.map(i=>r.daily?.snowfall_sum?.[i])).filter(v=>v!==null&&v!==undefined).map(Number).filter(Number.isFinite);
  const max=Math.max(1,...values);
  $('#chartNote').textContent='每個雪場依各自的經緯度與預報代表點海拔進行 Open-Meteo 預測；表格直接列出各雪場每日預測值，不混算成單一地區。';
  const head='<thead><tr><th>雪場／預報位置</th>'+dates.map(d=>'<th>'+d.slice(5)+'</th>').join('')+'</tr></thead>';
  const rows=resorts.map(r=>{
-   const loc=[r.region||r.area||'',r.forecast_elevation_m?Number(r.forecast_elevation_m).toLocaleString()+' m':''].filter(Boolean).join(' · ');
+   const loc=[r.region||r.area||'',r.elevation_m?Number(r.elevation_m).toLocaleString()+' m':''].filter(Boolean).join(' · ');
    const cells=dates.map((_,i)=>{
-     const raw=r.daily?.snowfall_sum?.[i];
+     const raw=r.daily?.snowfall_sum?.[dateIndexes[i]];
      if(raw===null||raw===undefined||!Number.isFinite(Number(raw)))return '<td>—</td>';
      const v=Math.max(0,Number(raw)),ratio=v/max;
      const alpha=v===0?0.035:0.12+ratio*.48;
@@ -66,7 +69,7 @@ function renderChart(resorts){
 }
 async function load(){
  const b=$('#reload');b.disabled=true;$('#status').textContent='正在讀取最近一次自動更新資料…';
- try{const res=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('尚未產生資料檔（'+res.status+'）');const data=await res.json();if(!data.resorts?.length)throw Error('資料檔沒有雪場資料');$('#cards').innerHTML=data.resorts.map(renderCard).join('');renderChart(data.resorts);$('#status').textContent='最後擷取時間：'+new Date(data.generated_at).toLocaleString('zh-TW')+'（日本時間） · '+(data.source_status||'');}
+ try{const res=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('尚未產生資料檔（'+res.status+'）');const data=await res.json();if(!data.resorts?.length)throw Error('資料檔沒有雪場資料');$('#cards').innerHTML=data.resorts.map(renderCard).join('');renderChart(data.resorts,data.generated_at);$('#status').textContent='最後擷取時間：'+new Date(data.generated_at).toLocaleString('zh-TW')+'（日本時間） · '+(data.source_status||'');}
  catch(e){$('#cards').innerHTML='<div class="panel error">目前尚未取得資料。<br>'+e.message+'</div>';$('#status').textContent='尚無資料'}
  finally{b.disabled=false}
 }
