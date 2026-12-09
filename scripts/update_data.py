@@ -1,4 +1,7 @@
+import csv
+import io
 import json
+import re
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -9,11 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "latest.json"
 RESORT_CONFIG = ROOT / "config" / "resorts.json"
 TZ = ZoneInfo("Asia/Tokyo")
+JMA_SNOW_CSV = "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv"
+
+def get_bytes(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "SnowMonitor/1.0 (public snow dashboard)"})
+    with urllib.request.urlopen(req, timeout=40) as response:
+        return response.read()
 
 def get_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "SnowMonitor/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as response:
-        return json.loads(response.read().decode("utf-8"))
+    return json.loads(get_bytes(url).decode("utf-8"))
 
 def load_resorts():
     resorts = json.loads(RESORT_CONFIG.read_text(encoding="utf-8"))
@@ -30,7 +37,62 @@ def load_resorts():
             raise ValueError(f"Invalid coordinates for {r['id']}")
     return resorts
 
-def fetch(resort):
+def number(value):
+    if value is None:
+        return None
+    s = str(value).strip()
+    if not s or s in {"///", "×", "--", "-", "欠測"}:
+        return None
+    m = re.search(r"-?\d+(?:\.\d+)?", s)
+    return float(m.group()) if m else None
+
+def fetch_jma_snow():
+    raw = get_bytes(JMA_SNOW_CSV)
+    text = None
+    for encoding in ("cp932", "shift_jis", "utf-8-sig"):
+        try:
+            text = raw.decode(encoding)
+            break
+        except UnicodeDecodeError:
+            continue
+    if text is None:
+        raise ValueError("Could not decode JMA snow CSV")
+    rows = list(csv.DictReader(io.StringIO(text)))
+    by_id = {}
+    for row in rows:
+        sid = str(row.get("観測所番号", "")).strip()
+        if sid:
+            by_id[sid] = row
+    return by_id
+
+def jma_observation(resort, station_rows):
+    sid = str(resort.get("jma_station_id") or "").strip()
+    if not sid or sid not in station_rows:
+        return None
+    row = station_rows[sid]
+    depth = number(row.get("現在の積雪の深さ(cm)"))
+    quality = row.get("現在の積雪の深さの品質情報")
+    y = row.get("現在時刻(年)", "")
+    mo = row.get("現在時刻(月)", "")
+    d = row.get("現在時刻(日)", "")
+    h = row.get("現在時刻(時)", "")
+    mi = row.get("現在時刻(分)", "")
+    stamp = "-".join([str(y).strip(), str(mo).strip().zfill(2), str(d).strip().zfill(2)]) + " " + str(h).strip().zfill(2) + ":" + str(mi).strip().zfill(2)
+    return {
+        "station_id": sid,
+        "station_name": resort.get("jma_station_name") or row.get("地点"),
+        "prefecture": row.get("都道府県"),
+        "snow_depth_cm": depth,
+        "quality_code": str(quality).strip() if quality is not None else None,
+        "observed_at_jst": stamp,
+        "source": "Japan Meteorological Agency (JMA) latest snow CSV",
+        "source_url": JMA_SNOW_CSV,
+        "distance_from_resort_km": resort.get("jma_distance_km"),
+        "station_elevation_m": resort.get("jma_station_elevation_m"),
+        "status": "observed" if depth is not None else "no_valid_value"
+    }
+
+def fetch_forecast(resort):
     params = {
         "latitude": resort["lat"], "longitude": resort["lon"],
         "elevation": resort["elevation_m"],
@@ -70,30 +132,58 @@ def fetch(resort):
     }
 
 def main():
+    resorts = load_resorts()
+    try:
+        jma_rows = fetch_jma_snow()
+        jma_error = None
+    except Exception as exc:
+        jma_rows = {}
+        jma_error = str(exc)
+
     results, errors = [], []
-    for resort in load_resorts():
+    station_index = {}
+    for resort in resorts:
         try:
-            results.append(fetch(resort))
+            item = fetch_forecast(resort)
+            item["jma_observation"] = jma_observation(resort, jma_rows)
+            if item["jma_observation"]:
+                sid = item["jma_observation"]["station_id"]
+                station_index[sid] = {
+                    "station_id": sid,
+                    "station_name": item["jma_observation"]["station_name"],
+                    "resorts": sorted(set(station_index.get(sid, {}).get("resorts", []) + [resort["name"]])),
+                    "distance_by_resort_km": {
+                        **station_index.get(sid, {}).get("distance_by_resort_km", {}),
+                        resort["name"]: resort.get("jma_distance_km")
+                    }
+                }
+            results.append(item)
         except Exception as exc:
             errors.append({"resort": resort["id"], "error": str(exc)})
+
     if not results:
         raise RuntimeError("All forecast requests failed: " + json.dumps(errors, ensure_ascii=False))
+
     document = {
         "generated_at": datetime.now(TZ).isoformat(),
-        "source_status": "Open-Meteo forecast model",
+        "source_status": "Open-Meteo forecast model + JMA latest snow observations",
         "refresh_interval_hours": 3,
+        "jma_source_status": "connected" if jma_rows else "unavailable",
+        "jma_source_error": jma_error,
+        "jma_stations": list(station_index.values()),
         "resorts": results,
         "errors": errors,
         "data_notes": [
-            "Snowfall and snow depth are model outputs, not resort or weather-station measurements.",
-            "JMA station observations and official resort snow reports are not yet integrated.",
-            "A missing value is not zero.",
-            "Forecast elevation is requested using the configured representative resort elevation."
+            "Open-Meteo snowfall and snow depth are model outputs, not resort measurements.",
+            "JMA snow depth is an official station observation, not the snow depth at the ski resort.",
+            "Station distances and elevation differences are important when interpreting comparisons.",
+            "JMA CSV quality information is retained; missing values are not treated as zero.",
+            "JMA latest snow CSV is updated by JMA hourly; this workflow republishes the latest snapshot every three hours."
         ]
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {OUT} with {len(results)} resort records; errors={len(errors)}")
+    print(f"Wrote {OUT} with {len(results)} resorts; JMA rows={len(jma_rows)}; errors={len(errors)}")
 
 if __name__ == "__main__":
     main()
