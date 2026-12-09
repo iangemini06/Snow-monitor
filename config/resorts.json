@@ -44,7 +44,7 @@
     "season_date_label": "2026/11/28–2027/05/09",
     "season_schedule_source_url": "https://en.nekoma.co.jp/liftguide/",
     "season_schedule_source_type": "official",
-    "operating_status_url": "https://www.nekoma.co.jp/liftguide/"
+    "operating_status_url": "https://www.nekoma.co.jp/liftiframe/"
   },
   {
     "id": "nekoma_south",
@@ -67,7 +67,7 @@
     "season_date_label": "2026/12/12–2027/04/04",
     "season_schedule_source_url": "https://en.nekoma.co.jp/liftguide/",
     "season_schedule_source_type": "official",
-    "operating_status_url": "https://www.nekoma.co.jp/liftguide/"
+    "operating_status_url": "https://www.nekoma.co.jp/liftiframe/"
   },
   {
     "id": "akakura_onsen",
