@@ -5,6 +5,7 @@ import json
 import re
 import urllib.parse
 import urllib.request
+import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -18,8 +19,16 @@ JMA_SNOWFALL_CSV = "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/
 
 def get_bytes(url):
     req = urllib.request.Request(url, headers={"User-Agent": "SnowMonitor/1.0 (public snow dashboard)"})
-    with urllib.request.urlopen(req, timeout=40) as response:
-        return response.read()
+    last_error = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as response:
+                return response.read()
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+    raise last_error
 
 def get_json(url):
     return json.loads(get_bytes(url).decode("utf-8"))
@@ -225,6 +234,12 @@ def main():
 
     results, errors = [], []
     station_index = {}
+    previous_by_id = {}
+    if OUT.exists():
+        try:
+            previous_by_id = {x.get("id"): x for x in json.loads(OUT.read_text(encoding="utf-8")).get("resorts", [])}
+        except Exception:
+            previous_by_id = {}
     for resort in resorts:
         try:
             item = fetch_forecast(resort)
@@ -244,6 +259,31 @@ def main():
             results.append(item)
         except Exception as exc:
             errors.append({"resort": resort["id"], "error": str(exc)})
+            # Never drop a configured resort from the public dashboard because one API request timed out.
+            previous = previous_by_id.get(resort["id"])
+            if previous:
+                fallback = dict(previous)
+                fallback["data_status"] = "stale"
+                fallback["data_error"] = str(exc)
+            else:
+                fallback = {
+                    **resort,
+                    "retrieved_at": None,
+                    "source": "Open-Meteo forecast model",
+                    "current_model": {},
+                    "forecast_next_24h_snowfall_cm": None,
+                    "model_previous_24h_snowfall_cm": None,
+                    "daily": {"time": [], "snowfall_sum": []},
+                    "official_snow_report": {"status": "source_error"},
+                    "jma_observation": None,
+                    "data_status": "unavailable",
+                    "data_error": str(exc)
+                }
+            results.append(fallback)
+
+    # Keep configured order and guarantee every configured resort is represented.
+    by_id = {x.get("id"): x for x in results}
+    results = [by_id[r["id"]] for r in resorts if r["id"] in by_id]
 
     if not results:
         raise RuntimeError("All forecast requests failed: " + json.dumps(errors, ensure_ascii=False))
