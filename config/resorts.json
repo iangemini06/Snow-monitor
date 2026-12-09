@@ -1,0 +1,7 @@
+[
+  {"id":"grandeco","name":"Grandeco Snow Resort","area":"福島・裏磐梯","lat":37.70588,"lon":140.12899,"elevation_m":1192},
+  {"id":"nekoma_north","name":"NEKOMA Mountain 北區","area":"福島・裏磐梯","lat":37.6200,"lon":140.0400,"elevation_m":1170},
+  {"id":"akakura_onsen","name":"赤倉溫泉 Akakura Onsen","area":"新潟・妙高","lat":36.89641,"lon":138.16918,"elevation_m":1149},
+  {"id":"akakura_kanko","name":"赤倉觀光 AKAKAN","area":"新潟・妙高","lat":36.8902,"lon":138.1596,"elevation_m":1490},
+  {"id":"iwappara","name":"岩原 Iwappara","area":"新潟・湯澤","lat":36.9389,"lon":138.8444,"elevation_m":692}
+]
