@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T11:48:04.037709+09:00",
+  "generated_at": "2026-12-09T11:49:28.263064+09:00",
   "source_status": "Yukiyama resort snow reports + Open-Meteo forecast model + JMA latest snow observations",
   "refresh_interval_hours": 3,
   "jma_source_status": "connected",
@@ -57,7 +57,7 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://grandecoresort.co.jp/snow/screen/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/87",
-      "retrieved_at": "2026-12-09T02:47:56.885157+00:00",
+      "retrieved_at": "2026-12-09T02:49:23.240831+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1192.0,
       "current_model": {
@@ -165,7 +165,7 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://www.nekoma.co.jp/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/88",
-      "retrieved_at": "2026-12-09T02:47:58.114592+00:00",
+      "retrieved_at": "2026-12-09T02:49:24.325645+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1170.0,
       "current_model": {
@@ -235,7 +235,7 @@
         "reported_at": "2026-12-09 01:03",
         "source": "Yukiyama",
         "source_url": "https://yukiyama-web.com/skiarea/88",
-        "age_hours": 10.7
+        "age_hours": 10.8
       },
       "jma_observation": {
         "station_id": "36276",
@@ -273,7 +273,7 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://akakura-ski.com/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/148",
-      "retrieved_at": "2026-12-09T02:47:59.312302+00:00",
+      "retrieved_at": "2026-12-09T02:49:25.350537+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1149.0,
       "current_model": {
@@ -381,7 +381,7 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://akr-ski.com/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/128",
-      "retrieved_at": "2026-12-09T02:48:00.683419+00:00",
+      "retrieved_at": "2026-12-09T02:49:26.433961+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1490.0,
       "current_model": {
@@ -451,7 +451,7 @@
         "reported_at": "2026-12-08 21:04",
         "source": "Yukiyama",
         "source_url": "https://yukiyama-web.com/skiarea/128",
-        "age_hours": 14.7
+        "age_hours": 14.8
       },
       "jma_observation": {
         "station_id": "54816",
@@ -489,7 +489,7 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://iwa-ppara.com/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/131",
-      "retrieved_at": "2026-12-09T02:48:02.757786+00:00",
+      "retrieved_at": "2026-12-09T02:49:27.389011+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 692.0,
       "current_model": {
