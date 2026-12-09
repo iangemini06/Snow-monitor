@@ -214,7 +214,7 @@ def append_history(results):
                 kept.append(item)
         except (KeyError, TypeError, ValueError):
             continue
-    history_path.write_text(json.dumps(kept, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    history_path.write_text(json.dumps(kept, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"History: added {added} records; retained {len(kept)} records (180-day rolling window)")
 
 def main():
