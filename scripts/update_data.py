@@ -161,9 +161,11 @@ def main():
     resorts = load_resorts()
     try:
         jma_rows = fetch_jma_snow()
+        jma_snowfall_rows = fetch_jma_snowfall()
         jma_error = None
     except Exception as exc:
         jma_rows = {}
+        jma_snowfall_rows = {}
         jma_error = str(exc)
 
     results, errors = [], []
