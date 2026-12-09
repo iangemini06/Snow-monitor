@@ -16,7 +16,7 @@ main{max-width:1120px;margin:24px auto;padding:0 18px 50px}.toolbar{display:flex
 <body>
 <header><div class="brand">❄ SNOW MONITOR / JAPAN</div><div class="hero"><div><h1>日本雪場雪況監測</h1><div class="sub">追蹤雪場目前積雪深度、近24小時新增降雪與未來降雪預測</div></div><span class="pill">目標更新週期：每 3 小時</span></div></header>
 <main>
-<div class="toolbar"><h2>雪場監測總覽</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="./admin.html">雪場管理</a><button class="btn" id="reload">↻ 重新載入資料</button></div></div>
+<div class="toolbar"><h2>雪場監測總覽</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="reload">↻ 重新載入資料</button></div></div>
 <div class="status" id="status">正在載入最新資料…</div>
 <div class="notice">資料判讀：目前積雪深度優先採用 Yukiyama 雪場頁面資料，若無法取得則嘗試雪場官方網站；每筆數值均標示來源與更新時間。最近24小時新增降雪與未來24小時預測為 Open-Meteo 模式估算；JMA 數值為附近官方氣象站實測，非雪場山頂數值。</div>
 <div id="cards" class="grid"><div class="loading">正在取得資料…</div></div>
