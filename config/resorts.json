@@ -151,6 +151,7 @@
     "jma_station_status": "nearby_reference_station",
     "official_snow_report_url": "https://www.princehotels.co.jp/ski/kagura/",
     "forecast_location_note": "神樂滑雪場代表預報點；官方雪場海拔範圍 620–1,845 m，模式取樣點海拔暫設約 1,200 m",
-    "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/133"
+    "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/133",
+    "operating_status_url": "https://www.princehotels.co.jp/ski/kagura/winter/"
   }
 ]
