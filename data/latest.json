@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T10:50:49.750987+09:00",
+  "generated_at": "2026-12-09T10:51:10.207687+09:00",
   "source_status": "Open-Meteo forecast model + JMA latest snow observations",
   "refresh_interval_hours": 3,
   "jma_source_status": "connected",
@@ -55,7 +55,7 @@
       "jma_station_elevation_m": 519,
       "jma_distance_km": 17.2,
       "jma_station_status": "verified_snow_station",
-      "retrieved_at": "2026-12-09T01:50:49.307450+00:00",
+      "retrieved_at": "2026-12-09T01:51:09.856168+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1192.0,
       "current_model": {
@@ -146,7 +146,7 @@
       "jma_station_elevation_m": 519,
       "jma_distance_km": 9.7,
       "jma_station_status": "verified_snow_station",
-      "retrieved_at": "2026-12-09T01:50:49.397093+00:00",
+      "retrieved_at": "2026-12-09T01:51:09.956946+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1170.0,
       "current_model": {
@@ -237,7 +237,7 @@
       "jma_station_elevation_m": 350,
       "jma_distance_km": 6.2,
       "jma_station_status": "verified_snow_station",
-      "retrieved_at": "2026-12-09T01:50:49.481814+00:00",
+      "retrieved_at": "2026-12-09T01:51:10.077474+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1149.0,
       "current_model": {
@@ -328,7 +328,7 @@
       "jma_station_elevation_m": 350,
       "jma_distance_km": 7.3,
       "jma_station_status": "verified_snow_station",
-      "retrieved_at": "2026-12-09T01:50:49.660240+00:00",
+      "retrieved_at": "2026-12-09T01:51:10.156467+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1490.0,
       "current_model": {
@@ -419,7 +419,7 @@
       "jma_station_elevation_m": 340,
       "jma_distance_km": 3.1,
       "jma_station_status": "verified_snow_station",
-      "retrieved_at": "2026-12-09T01:50:49.750941+00:00",
+      "retrieved_at": "2026-12-09T01:51:10.207635+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 692.0,
       "current_model": {
