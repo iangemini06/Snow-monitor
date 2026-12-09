@@ -206,7 +206,7 @@ def fetch_operating_status(resort):
                             "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
             else:
                 if re.search(r"南エリアオープン延期のお知らせ", searchable):
-                    postponed = re.search(r"12/\\d+（?:金|土|日|月|火|水|木）までクローズ", searchable)
+                    postponed = re.search(r"12/\d+（?:金|土|日|月|火|水|木）までクローズ", searchable)
                     resume = postponed.group(0) if postponed else "開幕延期"
                     return {"status": "not_open", "label": "南區尚未開幕｜開幕延期",
                             "reason": "官方公告：原訂 12/12 開幕，因積雪不足延後；" + resume + "。後續日期待官方再公告。",
