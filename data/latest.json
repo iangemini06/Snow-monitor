@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T12:39:02.861284+09:00",
+  "generated_at": "2026-12-09T12:48:05.996727+09:00",
   "source_status": "Yukiyama resort snow reports + Open-Meteo forecast model + JMA latest snow observations",
   "refresh_interval_hours": 3,
   "jma_source_status": "connected",
@@ -65,7 +65,14 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://grandecoresort.co.jp/snow/screen/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/87",
-      "retrieved_at": "2026-12-09T03:37:51.712111+00:00",
+      "operating_status_url": "https://grandecoresort.co.jp/snow/screen/",
+      "season_start_date": "2026-12-01",
+      "season_end_date": "2027-04-11",
+      "season_date_label": "2026/12/01–2027/04/11",
+      "season_schedule_source_url": "https://grandecoresort.co.jp/snow/2026/11/27/info1127/",
+      "season_schedule_source_type": "official",
+      "season_schedule_note": "官方公告：12/1 開幕；雪季預定至 4/11",
+      "retrieved_at": "2026-12-09T03:46:53.895257+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1192.0,
       "current_model": {
@@ -135,12 +142,22 @@
         "reported_at": "2026-12-08 22:35",
         "source": "Yukiyama",
         "source_url": "https://yukiyama-web.com/skiarea/87",
-        "age_hours": 14.0
+        "age_hours": 14.2
       },
       "operating_status": {
-        "status": "unknown",
-        "label": "尚未取得官方營運公告",
-        "source_url": "https://grandecoresort.co.jp/snow/screen/"
+        "status": "partial",
+        "label": "部分營運",
+        "reason": "纜車：2 條運行中、2 條準備中、2 條運休；雪道：1 條部分開放、1 條可滑行、14 條不可滑行",
+        "source_url": "https://grandecoresort.co.jp/snow/screen/",
+        "checked_at": "2026-12-09T12:46:55.992483+09:00",
+        "details": {
+          "running_lifts": 2,
+          "preparing_lifts": 2,
+          "closed_lifts": 2,
+          "partially_open_courses": 1,
+          "open_courses": 1,
+          "closed_courses": 14
+        }
       },
       "jma_observation": {
         "station_id": "36276",
@@ -178,7 +195,12 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://www.nekoma.co.jp/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/88",
-      "retrieved_at": "2026-12-09T03:37:52.794332+00:00",
+      "season_start_date": "2026-11-28",
+      "season_end_date": "2027-05-09",
+      "season_date_label": "2026/11/28–2027/05/09",
+      "season_schedule_source_url": "https://en.nekoma.co.jp/liftguide/",
+      "season_schedule_source_type": "official",
+      "retrieved_at": "2026-12-09T03:46:56.063466+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1170.0,
       "current_model": {
@@ -248,7 +270,7 @@
         "reported_at": "2026-12-09 03:03",
         "source": "Yukiyama",
         "source_url": "https://yukiyama-web.com/skiarea/88",
-        "age_hours": 9.6
+        "age_hours": 9.7
       },
       "operating_status": {
         "status": "unknown",
@@ -291,7 +313,12 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://www.nekoma.co.jp/",
       "forecast_location_note": "南區（舊 ALTS 磐梯）代表預報點；模式取樣海拔約 990 m",
-      "retrieved_at": "2026-12-09T03:37:53.782136+00:00",
+      "season_start_date": "2026-12-12",
+      "season_end_date": "2027-04-04",
+      "season_date_label": "2026/12/12–2027/04/04",
+      "season_schedule_source_url": "https://en.nekoma.co.jp/liftguide/",
+      "season_schedule_source_type": "official",
+      "retrieved_at": "2026-12-09T03:46:57.104722+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 990.0,
       "current_model": {
@@ -403,7 +430,12 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://akakura-ski.com/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/148",
-      "retrieved_at": "2026-12-09T03:37:55.778711+00:00",
+      "season_start_date": "2026-12-12",
+      "season_end_date": "2027-03-31",
+      "season_date_label": "2026/12/12–2027/03/31",
+      "season_schedule_source_url": "https://akakura-ski.com/",
+      "season_schedule_source_type": "official",
+      "retrieved_at": "2026-12-09T03:46:58.900843+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1149.0,
       "current_model": {
@@ -473,7 +505,7 @@
         "reported_at": "2026-12-09 03:05",
         "source": "Yukiyama",
         "source_url": "https://yukiyama-web.com/skiarea/148",
-        "age_hours": 9.5
+        "age_hours": 9.7
       },
       "operating_status": {
         "status": "unknown",
@@ -516,7 +548,12 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://akr-ski.com/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/128",
-      "retrieved_at": "2026-12-09T03:37:56.795668+00:00",
+      "season_start_date": "2026-12-19",
+      "season_end_date": "2027-05-05",
+      "season_date_label": "2026/12/19–2027/05/05",
+      "season_schedule_source_url": "https://akr-ski.com/slope/",
+      "season_schedule_source_type": "official",
+      "retrieved_at": "2026-12-09T03:46:59.970051+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1490.0,
       "current_model": {
@@ -586,7 +623,7 @@
         "reported_at": "2026-12-09 03:05",
         "source": "Yukiyama",
         "source_url": "https://yukiyama-web.com/skiarea/128",
-        "age_hours": 9.5
+        "age_hours": 9.7
       },
       "operating_status": {
         "status": "unknown",
@@ -629,7 +666,13 @@
       "jma_station_status": "nearby_reference_station",
       "official_snow_report_url": "https://www.princehotels.co.jp/ski/myoko/",
       "forecast_location_note": "雪場海拔範圍約 731–1,855 m；模式代表預報點暫設約 1,300 m，非實測雪深位置",
-      "retrieved_at": "2026-12-09T03:38:58.934197+00:00",
+      "season_start_date": "2026-12-19",
+      "season_end_date": "2027-03-28",
+      "season_date_label": "2026/12/19–2027/03/28",
+      "season_schedule_source_url": "https://www.princehotels.com/en/ski/myoko_kogen/resort.html",
+      "season_schedule_source_type": "official_start_secondary_end",
+      "season_schedule_note": "官方開幕日期為暫定；結束日期參考雪場季節資訊",
+      "retrieved_at": "2026-12-09T03:48:02.069330+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1300.0,
       "current_model": {
@@ -742,7 +785,13 @@
       "jma_station_status": "nearby_reference_station",
       "official_snow_report_url": "https://alpenblick-resort.com/ski",
       "forecast_location_note": "雪場海拔約 759–1,487 m；模式代表預報點暫設約 1,100 m，非實測雪深位置",
-      "retrieved_at": "2026-12-09T03:38:59.501829+00:00",
+      "season_start_date": "2026-12-19",
+      "season_end_date": "2027-03-28",
+      "season_date_label": "2026/12/19–2027/03/28",
+      "season_schedule_source_url": "https://www.snowjapan.com/ski-areas-in-japan/niigata-prefecture/myoko-city/ikenotaira-onsen-alpen-blick",
+      "season_schedule_source_type": "secondary",
+      "season_schedule_note": "預定日期，仍須以雪場當日公告為準",
+      "retrieved_at": "2026-12-09T03:48:02.330054+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1100.0,
       "current_model": {
@@ -855,7 +904,13 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://iwa-ppara.com/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/131",
-      "retrieved_at": "2026-12-09T03:39:00.658354+00:00",
+      "season_start_date": "2026-12-19",
+      "season_end_date": "2027-03-28",
+      "season_date_label": "2026/12/19–2027/03/28",
+      "season_schedule_source_url": "https://japowguides.com/news/iwappara-open-2627-en",
+      "season_schedule_source_type": "secondary",
+      "season_schedule_note": "開幕與結束日期依 2026–27 雪季資訊，仍須以官方公告為準",
+      "retrieved_at": "2026-12-09T03:48:03.847826+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 692.0,
       "current_model": {
@@ -925,7 +980,7 @@
         "reported_at": "2023-12-23 23:14",
         "source": "Yukiyama",
         "source_url": "https://yukiyama-web.com/skiarea/131",
-        "age_hours": 25957.4
+        "age_hours": 25957.6
       },
       "operating_status": {
         "status": "unknown",
@@ -970,7 +1025,13 @@
       "forecast_location_note": "神樂滑雪場代表預報點；官方雪場海拔範圍 620–1,845 m，模式取樣點海拔暫設約 1,200 m",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/133",
       "operating_status_url": "https://www.princehotels.co.jp/ski/kagura/winter/",
-      "retrieved_at": "2026-12-09T03:39:01.837093+00:00",
+      "season_start_date": "2026-12-02",
+      "season_end_date": "2027-05-16",
+      "season_date_label": "2026/12/02–2027/05/16",
+      "season_schedule_source_url": "https://www.princehotels.co.jp/ski/kagura/informations/2026winter_open/",
+      "season_schedule_source_type": "official",
+      "season_schedule_note": "官方公告實際於 12/2 開始營業；整體雪季預定至 5/16",
+      "retrieved_at": "2026-12-09T03:48:04.973124+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1200.0,
       "current_model": {
@@ -1040,13 +1101,14 @@
         "reported_at": "2026-12-09 03:05",
         "source": "Yukiyama",
         "source_url": "https://yukiyama-web.com/skiarea/133",
-        "age_hours": 9.6
+        "age_hours": 9.7
       },
       "operating_status": {
-        "status": "unknown",
-        "label": "請確認官方最新營運公告",
+        "status": "suspended",
+        "label": "暫停營業",
+        "reason": "雪場官方公告提及暫停營業",
         "source_url": "https://www.princehotels.co.jp/ski/kagura/winter/",
-        "checked_at": "2026-12-09T12:39:02.861241+09:00"
+        "checked_at": "2026-12-09T12:48:05.996672+09:00"
       },
       "jma_observation": {
         "station_id": "54841",
