@@ -34,19 +34,38 @@ jobs:
       - name: Fetch forecast data
         run: python scripts/update_data.py
 
-      - name: Commit refreshed data
+      - name: Commit historical records
         run: |
+          cp data/latest.json /tmp/snow-latest.json
+          cp data/history.json /tmp/snow-history.json
+          git fetch origin main
+          git reset --hard origin/main
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          current_path = Path("data/history.json")
+          current = json.loads(current_path.read_text(encoding="utf-8")) if current_path.exists() else []
+          generated = json.loads(Path("/tmp/snow-history.json").read_text(encoding="utf-8"))
+          keys = {(x.get("resort_id"), x.get("observed_at_jst"), x.get("model_time")) for x in current}
+          added = 0
+          for row in generated:
+              key = (row.get("resort_id"), row.get("observed_at_jst"), row.get("model_time"))
+              if key not in keys:
+                  current.append(row)
+                  keys.add(key)
+                  added += 1
+          current_path.parent.mkdir(parents=True, exist_ok=True)
+          current_path.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print(f"Merged {added} new history rows; total {len(current)}")
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/history.json
           if ! git diff --cached --quiet; then
             git commit -m "Update snow history"
-            git stash push -m "generated latest snapshot" -- data/latest.json
-            git fetch origin main
-            git rebase origin/main
-            git push
-            git stash pop
+            git push origin main
           fi
+          cp /tmp/snow-latest.json data/latest.json
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
