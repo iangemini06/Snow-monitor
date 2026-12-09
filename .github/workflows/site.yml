@@ -43,6 +43,7 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
+          from datetime import datetime, timezone
           current_path = Path("data/history.json")
           current = json.loads(current_path.read_text(encoding="utf-8")) if current_path.exists() else []
           generated = json.loads(Path("/tmp/snow-history.json").read_text(encoding="utf-8"))
@@ -54,9 +55,11 @@ jobs:
                   current.append(row)
                   keys.add(key)
                   added += 1
+          cutoff = datetime.now(timezone.utc).timestamp() - 180 * 24 * 60 * 60
+          current = [x for x in current if datetime.fromisoformat(x["captured_at"]).timestamp() >= cutoff]
           current_path.parent.mkdir(parents=True, exist_ok=True)
           current_path.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
-          print(f"Merged {added} new history rows; total {len(current)}")
+          print(f"Merged {added} new history rows; retained {len(current)} rows (180-day window)")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
