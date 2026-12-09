@@ -139,8 +139,11 @@ def fetch_forecast(resort):
         values = hourly.get(key) or []
         return values[idx] if idx < len(values) else None
 
-    next_values = (hourly.get("snowfall") or [])[idx + 1:idx + 25]
+    snowfall_values = hourly.get("snowfall") or []
+    next_values = snowfall_values[idx + 1:idx + 25]
     next24 = round(sum(v for v in next_values if isinstance(v, (int, float))), 1) if next_values else None
+    previous_values = snowfall_values[max(0, idx - 23):idx + 1]
+    previous24 = round(sum(v for v in previous_values if isinstance(v, (int, float))), 1) if len(previous_values) == 24 else None
     return {
         **resort,
         "retrieved_at": datetime.now(timezone.utc).isoformat(),
@@ -154,8 +157,39 @@ def fetch_forecast(resort):
             "precipitation_probability_pct": at("precipitation_probability")
         },
         "forecast_next_24h_snowfall_cm": next24,
+        "model_previous_24h_snowfall_cm": previous24,
         "daily": payload.get("daily", {})
     }
+
+def snow_season_start(now=None):
+    now = now or datetime.now(TZ)
+    year = now.year if now.month >= 11 else now.year - 1
+    return datetime(year, 11, 1, tzinfo=TZ).date()
+
+
+def fetch_snow_season_total(resort, start_date, end_date):
+    if end_date < start_date:
+        return {"snowfall_cm": 0.0, "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat(), "status": "no_completed_days",
+                "source": "Open-Meteo Historical Forecast API (ECMWF IFS)"}
+    params = {
+        "latitude": resort["lat"], "longitude": resort["lon"],
+        "elevation": resort["elevation_m"], "daily": "snowfall_sum",
+        "start_date": start_date.isoformat(), "end_date": end_date.isoformat(),
+        "timezone": "Asia/Tokyo", "cell_selection": "land"
+    }
+    url = "https://historical-forecast-api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params)
+    payload = get_json(url)
+    values = (payload.get("daily") or {}).get("snowfall_sum") or []
+    valid = [v for v in values if isinstance(v, (int, float))]
+    return {
+        "snowfall_cm": round(sum(valid), 1) if valid else None,
+        "start_date": start_date.isoformat(), "end_date": end_date.isoformat(),
+        "days_with_data": len(valid),
+        "status": "estimated" if valid else "unavailable",
+        "source": "Open-Meteo Historical Forecast API (ECMWF IFS)"
+    }
+
 
 def append_history(results):
     history_path = ROOT / "data" / "history.json"
@@ -230,9 +264,15 @@ def main():
 
     results, errors = [], []
     station_index = {}
+    season_start = snow_season_start()
+    season_end = datetime.now(TZ).date() - timedelta(days=2)
     for resort in resorts:
         try:
             item = fetch_forecast(resort)
+            try:
+                item["snow_season"] = fetch_snow_season_total(resort, season_start, season_end)
+            except Exception as season_exc:
+                item["snow_season"] = {"snowfall_cm": None, "start_date": season_start.isoformat(), "end_date": season_end.isoformat(), "status": "unavailable", "source": "Open-Meteo Historical Forecast API (ECMWF IFS)", "error": str(season_exc)}
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
                 sid = item["jma_observation"]["station_id"]
@@ -268,7 +308,9 @@ def main():
             "JMA snow depth is an official station observation, not the snow depth at the ski resort.",
             "Station distances and elevation differences are important when interpreting comparisons.",
             "JMA CSV quality information is retained; missing values are not treated as zero.",
-            "JMA current snow and snowfall CSVs are official station observations; this workflow republishes the latest snapshot every three hours."
+            "JMA current snow and snowfall CSVs are official station observations; this workflow republishes the latest snapshot every three hours.",
+            "Snow-season snowfall is an ECMWF IFS model estimate summed from daily snowfall since November 1; historical forecast data is delayed by approximately two days.",
+            "The model recent 24-hour snowfall is calculated from the previous 24 hourly snowfall values; JMA 24-hour snowfall is a nearby station observation."
         ]
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
