@@ -1,0 +1,32 @@
+name: Process resort management requests
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  add-resort:
+    if: github.event.issue.user.login == 'iangemini06' && contains(github.event.issue.labels.*.name, 'resort-request')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate and add resort
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python scripts/add_resort_from_issue.py
+      - name: Commit resort list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/resorts.json
+          git commit -m "Add resort from management request"
+          git push
+      - name: Close request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+        run: gh issue close "$ISSUE_URL" --comment "已新增至 Snow Monitor 監測清單。預報資料會在下一次網站更新時擷取；JMA 實測站仍須另外核實。"
