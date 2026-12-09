@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T11:47:43.573338+09:00",
-  "source_status": "Open-Meteo forecast model + JMA latest snow observations",
+  "generated_at": "2026-12-09T11:48:04.037709+09:00",
+  "source_status": "Yukiyama resort snow reports + Open-Meteo forecast model + JMA latest snow observations",
   "refresh_interval_hours": 3,
   "jma_source_status": "connected",
   "jma_source_error": null,
@@ -21,10 +21,12 @@
       "station_id": "54816",
       "station_name": "関山",
       "resorts": [
-        "赤倉溫泉 Akakura Onsen"
+        "赤倉溫泉 Akakura Onsen",
+        "赤倉觀光 AKAKAN"
       ],
       "distance_by_resort_km": {
-        "赤倉溫泉 Akakura Onsen": 6.2
+        "赤倉溫泉 Akakura Onsen": 6.2,
+        "赤倉觀光 AKAKAN": 7.3
       }
     },
     {
@@ -55,7 +57,7 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://grandecoresort.co.jp/snow/screen/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/87",
-      "retrieved_at": "2026-12-09T02:46:55.847124+00:00",
+      "retrieved_at": "2026-12-09T02:47:56.885157+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1192.0,
       "current_model": {
@@ -119,21 +121,13 @@
           18.2
         ]
       },
-      "snow_season": {
-        "snowfall_cm": 110.5,
-        "start_date": "2026-11-01",
-        "end_date": "2026-12-07",
-        "days_with_data": 37,
-        "status": "estimated",
-        "source": "Open-Meteo Historical Forecast API (ECMWF IFS)"
-      },
       "official_snow_report": {
         "snow_depth_cm": 30.0,
         "status": "reported",
-        "reported_at": "2026-12-09 07:31",
-        "source": "Resort official website",
-        "source_url": "https://grandecoresort.co.jp/snow/screen/",
-        "age_hours": 4.3
+        "reported_at": "2026-12-08 22:35",
+        "source": "Yukiyama",
+        "source_url": "https://yukiyama-web.com/skiarea/87",
+        "age_hours": 13.2
       },
       "jma_observation": {
         "station_id": "36276",
@@ -171,7 +165,7 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://www.nekoma.co.jp/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/88",
-      "retrieved_at": "2026-12-09T02:46:57.557521+00:00",
+      "retrieved_at": "2026-12-09T02:47:58.114592+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1170.0,
       "current_model": {
@@ -235,20 +229,13 @@
           20.5
         ]
       },
-      "snow_season": {
-        "snowfall_cm": 98.5,
-        "start_date": "2026-11-01",
-        "end_date": "2026-12-07",
-        "days_with_data": 37,
-        "status": "estimated",
-        "source": "Open-Meteo Historical Forecast API (ECMWF IFS)"
-      },
       "official_snow_report": {
-        "snow_depth_cm": null,
-        "status": "not_published",
-        "reported_at": null,
-        "source": "Resort official website",
-        "source_url": "https://www.nekoma.co.jp/"
+        "snow_depth_cm": 54.0,
+        "status": "reported",
+        "reported_at": "2026-12-09 01:03",
+        "source": "Yukiyama",
+        "source_url": "https://yukiyama-web.com/skiarea/88",
+        "age_hours": 10.7
       },
       "jma_observation": {
         "station_id": "36276",
@@ -286,7 +273,7 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://akakura-ski.com/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/148",
-      "retrieved_at": "2026-12-09T02:46:59.768448+00:00",
+      "retrieved_at": "2026-12-09T02:47:59.312302+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1149.0,
       "current_model": {
@@ -350,21 +337,13 @@
           12.3
         ]
       },
-      "snow_season": {
-        "snowfall_cm": 88.1,
-        "start_date": "2026-11-01",
-        "end_date": "2026-12-07",
-        "days_with_data": 37,
-        "status": "estimated",
-        "source": "Open-Meteo Historical Forecast API (ECMWF IFS)"
-      },
       "official_snow_report": {
-        "snow_depth_cm": null,
-        "status": "not_published",
-        "reported_at": "2026-12-01 12:40",
-        "source": "Resort official website",
-        "source_url": "https://akakura-ski.com/",
-        "age_hours": 191.1
+        "snow_depth_cm": 0.0,
+        "status": "reported",
+        "reported_at": "2026-12-09 02:05",
+        "source": "Yukiyama",
+        "source_url": "https://yukiyama-web.com/skiarea/148",
+        "age_hours": 9.7
       },
       "jma_observation": {
         "station_id": "54816",
@@ -387,6 +366,114 @@
       }
     },
     {
+      "id": "akakura_kanko",
+      "name": "赤倉觀光 AKAKAN",
+      "area": "新潟・妙高",
+      "lat": 36.8902,
+      "lon": 138.1596,
+      "elevation_m": 1490,
+      "jma_station_id": "54816",
+      "jma_station_name": "関山",
+      "jma_station_lat": 36.93333,
+      "jma_station_lon": 138.22167,
+      "jma_station_elevation_m": 350,
+      "jma_distance_km": 7.3,
+      "jma_station_status": "verified_snow_station",
+      "official_snow_report_url": "https://akr-ski.com/",
+      "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/128",
+      "retrieved_at": "2026-12-09T02:48:00.683419+00:00",
+      "source": "Open-Meteo forecast model",
+      "model_elevation_m": 1490.0,
+      "current_model": {
+        "time": "2026-12-09T11:00",
+        "temperature_c": -1.2,
+        "snow_depth_m": 0.0,
+        "wind_speed_kmh": 6.4,
+        "precipitation_probability_pct": 89
+      },
+      "forecast_next_24h_snowfall_cm": 3.9,
+      "model_previous_24h_snowfall_cm": 2.4,
+      "daily": {
+        "time": [
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15"
+        ],
+        "snowfall_sum": [
+          0.0,
+          6.16,
+          0.21,
+          0.0,
+          0.07,
+          0.0,
+          9.45,
+          14.49
+        ],
+        "temperature_2m_min": [
+          0.6,
+          -2.6,
+          -3.3,
+          -0.2,
+          -4.9,
+          -3.9,
+          -5.0,
+          -13.5
+        ],
+        "temperature_2m_max": [
+          8.8,
+          0.6,
+          2.0,
+          2.7,
+          0.2,
+          5.2,
+          1.9,
+          -5.1
+        ],
+        "wind_speed_10m_max": [
+          11.9,
+          8.6,
+          8.2,
+          6.6,
+          8.4,
+          6.6,
+          10.0,
+          12.8
+        ]
+      },
+      "official_snow_report": {
+        "snow_depth_cm": 0.0,
+        "status": "reported",
+        "reported_at": "2026-12-08 21:04",
+        "source": "Yukiyama",
+        "source_url": "https://yukiyama-web.com/skiarea/128",
+        "age_hours": 14.7
+      },
+      "jma_observation": {
+        "station_id": "54816",
+        "station_name": "関山",
+        "prefecture": "新潟県",
+        "snow_depth_cm": 0.0,
+        "quality_code": "8",
+        "quality_label": "正常値",
+        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_quality_code": "8",
+        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_quality_code": "8",
+        "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
+        "observed_at_jst": "2026-12-09 10:00",
+        "source": "Japan Meteorological Agency (JMA) latest snow CSV",
+        "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
+        "distance_from_resort_km": 7.3,
+        "station_elevation_m": 350,
+        "status": "observed"
+      }
+    },
+    {
       "id": "iwappara",
       "name": "岩原 Iwappara",
       "area": "新潟・湯澤",
@@ -402,7 +489,7 @@
       "jma_station_status": "verified_snow_station",
       "official_snow_report_url": "https://iwa-ppara.com/",
       "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/131",
-      "retrieved_at": "2026-12-09T02:47:41.977412+00:00",
+      "retrieved_at": "2026-12-09T02:48:02.757786+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 692.0,
       "current_model": {
@@ -466,20 +553,13 @@
           16.0
         ]
       },
-      "snow_season": {
-        "snowfall_cm": 8.6,
-        "start_date": "2026-11-01",
-        "end_date": "2026-12-07",
-        "days_with_data": 37,
-        "status": "estimated",
-        "source": "Open-Meteo Historical Forecast API (ECMWF IFS)"
-      },
       "official_snow_report": {
-        "snow_depth_cm": null,
-        "status": "not_published",
-        "reported_at": null,
-        "source": "Resort official website",
-        "source_url": "https://iwa-ppara.com/"
+        "snow_depth_cm": 0.0,
+        "status": "stale",
+        "reported_at": "2023-12-23 23:14",
+        "source": "Yukiyama",
+        "source_url": "https://yukiyama-web.com/skiarea/131",
+        "age_hours": 25956.6
       },
       "jma_observation": {
         "station_id": "54841",
@@ -502,19 +582,13 @@
       }
     }
   ],
-  "errors": [
-    {
-      "resort": "akakura_kanko",
-      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-    }
-  ],
+  "errors": [],
   "data_notes": [
     "Open-Meteo snowfall and snow depth are model outputs, not resort measurements.",
     "JMA snow depth is an official station observation, not the snow depth at the ski resort.",
     "Station distances and elevation differences are important when interpreting comparisons.",
     "JMA CSV quality information is retained; missing values are not treated as zero.",
     "JMA current snow and snowfall CSVs are official station observations; this workflow republishes the latest snapshot every three hours.",
-    "Snow-season snowfall is an ECMWF IFS model estimate summed from daily snowfall since November 1; historical forecast data is delayed by approximately two days.",
     "The model recent 24-hour snowfall is calculated from the previous 24 hourly snowfall values; JMA 24-hour snowfall is a nearby station observation."
   ]
 }
