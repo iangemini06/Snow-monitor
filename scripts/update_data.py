@@ -120,33 +120,53 @@ def jma_observation(resort, station_rows, snowfall_rows):
     }
 
 
-def fetch_official_snow_report(resort):
-    url = resort.get("official_snow_report_url")
-    result = {"snow_depth_cm": None, "status": "not_published",
-              "reported_at": None, "source": "Resort official website",
-              "source_url": url}
-    try:
-        raw = get_bytes(url)
-        page = html.unescape(re.sub(r"<[^>]+>", " ", raw.decode("utf-8", errors="replace")))
-        page = re.sub(r"\s+", " ", page)
-        match = re.search(r"積雪(?:深)?\s*[:：]?\s*(\d+(?:\.\d+)?)\s*cm", page, re.IGNORECASE)
-        if not match:
-            match = re.search(r"(\d+(?:\.\d+)?)\s*cm\s*積雪", page, re.IGNORECASE)
+def parse_snow_report_page(url, source_name):
+    raw = get_bytes(url)
+    page = html.unescape(raw.decode("utf-8", errors="replace"))
+    page = re.sub(r"<img\b[^>]*\balt=[\"']([^\"']*)[\"'][^>]*>", r" \1 ", page, flags=re.IGNORECASE)
+    page = re.sub(r"<[^>]+>", " ", page)
+    page = re.sub(r"\s+", " ", page)
+    depth = None
+    for pattern in (
+        r"積雪\s*[:：]?\s*(\d+(?:\.\d+)?)\s*cm",
+        r"(\d+(?:\.\d+)?)\s*cm\s*積雪",
+        r"積雪.{0,40}?(\d+(?:\.\d+)?)\s*cm"
+    ):
+        match = re.search(pattern, page, re.IGNORECASE)
         if match:
-            result["snow_depth_cm"] = float(match.group(1))
-            result["status"] = "reported"
-        stamp = re.search(r"(?:Last Update|UPDATE)\s*[:：]?\s*(20\d{2})[-/年](\d{1,2})[-/月](\d{1,2})(?:日)?\s*(\d{1,2}):(\d{2})", page, re.IGNORECASE)
-        if stamp:
-            result["reported_at"] = f"{stamp.group(1)}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
-            report_time = datetime.strptime(result["reported_at"], "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
-            age = (datetime.now(TZ) - report_time).total_seconds() / 3600
-            result["age_hours"] = round(age, 1)
-            if age > 24 and result["snow_depth_cm"] is not None:
-                result["status"] = "stale"
-    except Exception as exc:
-        result["status"] = "source_error"
-        result["error"] = str(exc)
+            depth = float(match.group(1))
+            break
+    stamp = re.search(r"最終更新\s*[:：]?\s*(20\d{2})[年/-](\d{1,2})[月/-](\d{1,2})日?\s+(\d{1,2}):(\d{2})", page)
+    if not stamp:
+        stamp = re.search(r"(?:Last Update|UPDATE)\s*[:：]?\s*(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\s+(\d{1,2}):(\d{2})", page, re.IGNORECASE)
+    reported_at = f"{stamp.group(1)}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}" if stamp else None
+    result = {"snow_depth_cm": depth, "status": "reported" if depth is not None else "not_published",
+              "reported_at": reported_at, "source": source_name, "source_url": url}
+    if reported_at:
+        report_time = datetime.strptime(reported_at, "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+        age = (datetime.now(TZ) - report_time).total_seconds() / 3600
+        result["age_hours"] = round(age, 1)
+        if age > 24 and depth is not None:
+            result["status"] = "stale"
     return result
+
+
+def fetch_resort_snow_report(resort):
+    errors = []
+    for url, source in ((resort.get("yukiyama_snow_url"), "Yukiyama"),
+                        (resort.get("official_snow_report_url"), "雪場官方網站")):
+        if not url:
+            continue
+        try:
+            report = parse_snow_report_page(url, source)
+            if report["snow_depth_cm"] is not None:
+                return report
+        except Exception as exc:
+            errors.append(source + ": " + str(exc))
+    return {"snow_depth_cm": None, "status": "source_error" if errors else "not_published",
+            "reported_at": None, "source": "Yukiyama／雪場官方網站",
+            "source_url": resort.get("yukiyama_snow_url") or resort.get("official_snow_report_url"),
+            "error": "; ".join(errors) if errors else None}
 
 
 def fetch_forecast(resort):
@@ -191,36 +211,6 @@ def fetch_forecast(resort):
         "model_previous_24h_snowfall_cm": previous24,
         "daily": payload.get("daily", {})
     }
-
-def snow_season_start(now=None):
-    now = now or datetime.now(TZ)
-    year = now.year if now.month >= 11 else now.year - 1
-    return datetime(year, 11, 1, tzinfo=TZ).date()
-
-
-def fetch_snow_season_total(resort, start_date, end_date):
-    if end_date < start_date:
-        return {"snowfall_cm": 0.0, "start_date": start_date.isoformat(),
-                "end_date": end_date.isoformat(), "status": "no_completed_days",
-                "source": "Open-Meteo Historical Forecast API (ECMWF IFS)"}
-    params = {
-        "latitude": resort["lat"], "longitude": resort["lon"],
-        "elevation": resort["elevation_m"], "daily": "snowfall_sum",
-        "start_date": start_date.isoformat(), "end_date": end_date.isoformat(),
-        "timezone": "Asia/Tokyo", "cell_selection": "land"
-    }
-    url = "https://historical-forecast-api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params)
-    payload = get_json(url)
-    values = (payload.get("daily") or {}).get("snowfall_sum") or []
-    valid = [v for v in values if isinstance(v, (int, float))]
-    return {
-        "snowfall_cm": round(sum(valid), 1) if valid else None,
-        "start_date": start_date.isoformat(), "end_date": end_date.isoformat(),
-        "days_with_data": len(valid),
-        "status": "estimated" if valid else "unavailable",
-        "source": "Open-Meteo Historical Forecast API (ECMWF IFS)"
-    }
-
 
 def append_history(results):
     history_path = ROOT / "data" / "history.json"
@@ -295,16 +285,10 @@ def main():
 
     results, errors = [], []
     station_index = {}
-    season_start = snow_season_start()
-    season_end = datetime.now(TZ).date() - timedelta(days=2)
     for resort in resorts:
         try:
             item = fetch_forecast(resort)
-            try:
-                item["snow_season"] = fetch_snow_season_total(resort, season_start, season_end)
-            except Exception as season_exc:
-                item["snow_season"] = {"snowfall_cm": None, "start_date": season_start.isoformat(), "end_date": season_end.isoformat(), "status": "unavailable", "source": "Open-Meteo Historical Forecast API (ECMWF IFS)", "error": str(season_exc)}
-            item["official_snow_report"] = fetch_official_snow_report(resort)
+            item["official_snow_report"] = fetch_resort_snow_report(resort)
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
                 sid = item["jma_observation"]["station_id"]
@@ -328,7 +312,7 @@ def main():
 
     document = {
         "generated_at": datetime.now(TZ).isoformat(),
-        "source_status": "Open-Meteo forecast model + JMA latest snow observations",
+        "source_status": "Yukiyama resort snow reports + Open-Meteo forecast model + JMA latest snow observations",
         "refresh_interval_hours": 3,
         "jma_source_status": "connected" if jma_rows else "unavailable",
         "jma_source_error": jma_error,
@@ -341,7 +325,6 @@ def main():
             "Station distances and elevation differences are important when interpreting comparisons.",
             "JMA CSV quality information is retained; missing values are not treated as zero.",
             "JMA current snow and snowfall CSVs are official station observations; this workflow republishes the latest snapshot every three hours.",
-            "Snow-season snowfall is an ECMWF IFS model estimate summed from daily snowfall since November 1; historical forecast data is delayed by approximately two days.",
             "The model recent 24-hour snowfall is calculated from the previous 24 hourly snowfall values; JMA 24-hour snowfall is a nearby station observation."
         ]
     }
