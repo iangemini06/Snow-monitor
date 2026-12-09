@@ -51,34 +51,24 @@ const $=s=>document.querySelector(s),fmt=(v,d=1)=>v==null?'—':Number(v).toFixe
 const names={grandeco:'Grandeco Snow Resort',nekoma_north:'NEKOMA Mountain 北區',akakura_onsen:'赤倉溫泉 Akakura Onsen',akakura_kanko:'赤倉觀光 AKAKAN',iwappara:'岩原 Iwappara'};
 function renderCard(r){const c=r.current_model||{},j=r.jma_observation||{},next24=r.forecast_next_24h_snowfall_cm;return '<article class="card"><h3>'+r.name+'</h3><div class="area">'+r.area+' · 預報代表點 '+r.elevation_m+' m</div><div class="metric"><div><div class="small">未來24小時預測降雪</div><div class="big">'+fmt(next24)+'<span style="font-size:13px"> cm</span></div></div><span class="tag">模式預測</span></div><div class="stats"><div class="stat"><span class="small">JMA 氣象站實測積雪</span><b>'+(j.snow_depth_cm==null?'—':fmt(j.snow_depth_cm,0)+' cm')+'</b><span class="small">'+(j.station_name||'尚無有效觀測')+' · '+(j.distance_from_resort_km==null?'距離未核實':j.distance_from_resort_km+' km')+'</span></div><div class="stat"><span class="small">模式目前積雪深度</span><b>'+(c.snow_depth_m==null?'—':fmt(c.snow_depth_m*100,0)+' cm')+'</b><span class="small">Open-Meteo 模式估算</span></div><div class="stat"><span class="small">模式目前氣溫</span><b>'+(c.temperature_c==null?'—':fmt(c.temperature_c,1)+'°C')+'</b></div><div class="stat"><span class="small">風速／降水機率</span><b>'+(c.wind_speed_kmh==null?'—':fmt(c.wind_speed_kmh,0)+' km/h')+' / '+(c.precipitation_probability_pct==null?'—':fmt(c.precipitation_probability_pct,0)+'%')+'</b></div></div><div class="source">JMA 近3小時新雪：'+(j.snowfall_3h_cm==null?'—':fmt(j.snowfall_3h_cm,0)+' cm')+'；近24小時：'+(j.snowfall_24h_cm==null?'—':fmt(j.snowfall_24h_cm,0)+' cm')+'<br>JMA 觀測時間：'+(j.observed_at_jst||'無資料')+'<br>JMA 站點海拔：'+(j.station_elevation_m==null?'—':j.station_elevation_m+' m')+'；品質：'+(j.quality_label||j.quality_code||'—')+'<br>雪場官方積雪：尚待官方資料擷取<br>資料擷取：'+new Date(r.retrieved_at).toLocaleString('zh-TW')+'</div></article>'}
 function renderChart(resorts){const all=resorts.map(r=>({name:r.name,dates:r.daily?.time||[],values:r.daily?.snowfall_sum||[]}));const dates=all[0]?.dates||[];const rows=dates.map((d,i)=>({d:d.slice(5),v:all.reduce((s,r)=>s+(Number(r.values[i])||0),0)/Math.max(1,all.length)}));const max=Math.max(1,...rows.map(x=>x.v));$('#chart').innerHTML=rows.map(x=>'<div class="barcol"><span class="barval">'+fmt(x.v,1)+'</span><div class="bar" style="height:'+Math.max(2,x.v/max*105)+'px"></div><span class="barlabel">'+x.d+'</span></div>').join('')}
-async function load(){const b=$('#reload');b.disabled=true;$('#status').textContent='正在讀取最近一次自動更新資料…';try{const res=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('尚未產生資料檔（'+res.status+'）');const data=await res.json();if(!data.resorts?.length)throw Error('資料檔沒有雪場資料');$('#cards').innerHTML=data.resorts.map(renderCard).join('');renderChart(data.resorts);$('#status').textContent='最後擷取時間：'+new Date(data.generated_at).toLocaleString('zh-TW')+'（日本時間） · '+(data.source_status||'');}catch(e){$('#cards').innerHTML='<div class="panel error">目前尚未取得第一筆資料。網站部署後，GitHub Actions 會執行首次擷取。<br>'+e.message+'</div>';$('#status').textContent='尚無資料';}finally{b.disabled=false}}
 let historyRows=[],historyDays=7;
 function historyValue(v){return v==null?'—':Number(v).toFixed(1)+' cm'}
 function drawHistory(rows){
   const el=$('#historyDepthChart');
-  const series=[
-    {key:'jma_snow_depth_cm',color:'#367fae'},
-    {key:'model_snow_depth_cm',color:'#d69a42'}
-  ];
-  const points=rows.map((r,i)=>({r,i})).filter(x=>series.some(s=>Number.isFinite(Number(x.r[s.key]))&&x.r[s.key]!==null));
+  const series=[{key:'jma_snow_depth_cm',color:'#367fae'},{key:'model_snow_depth_cm',color:'#d69a42'}];
+  const points=rows.map((r,i)=>({r,i})).filter(x=>series.some(s=>x.r[s.key]!==null&&x.r[s.key]!==undefined&&Number.isFinite(Number(x.r[s.key]))));
   if(points.length<2){el.innerHTML='<div class="history-empty">目前累積 '+points.length+' 筆有效紀錄。至少需要兩筆資料才能繪製趨勢；系統會在後續自動更新時持續累積。</div>';return}
-  const values=points.flatMap(p=>series.map(s=>p.r[s.key]).filter(v=>v!==null&&Number.isFinite(Number(v))).map(Number));
-  let min=Math.min(0,...values),max=Math.max(5,...values);if(max===min)max=min+5;
-  const W=800,H=250,L=55,R=18,T=18,B=38,iw=W-L-R,ih=H-T-B;
-  const x=i=>L+(i/(points.length-1))*iw;
-  const y=v=>T+((max-Number(v))/(max-min))*ih;
+  const values=points.flatMap(p=>series.map(s=>p.r[s.key]).filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number));
+  const min=Math.min(0,...values),max=Math.max(5,...values),W=800,H=250,L=55,R=18,T=18,B=38,iw=W-L-R,ih=H-T-B;
+  const x=i=>L+(i/(points.length-1))*iw,y=v=>T+((max-Number(v))/(max-min))*ih;
   let grid='';
-  for(let n=0;n<=4;n++){const val=min+(max-min)*n/4,yy=y(val);grid+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#e5edf2" stroke-width="1"/><text x="'+(L-9)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="#718797">'+val.toFixed(0)+'</text>'}
-  const paths=series.map(s=>{
-    const pts=points.filter(p=>p.r[s.key]!==null&&Number.isFinite(Number(p.r[s.key]))).map(p=>x(p.i)+','+y(p.r[s.key])).join(' ');
-    return pts?'<polyline points="'+pts+'" fill="none" stroke="'+s.color+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>':'';
-  }).join('');
+  for(let n=0;n<=4;n++){const val=min+(max-min)*n/4,yy=y(val);grid+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#e5edf2"/><text x="'+(L-9)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="#718797">'+val.toFixed(0)+'</text>'}
+  const paths=series.map(s=>{const pts=points.filter(p=>p.r[s.key]!==null&&p.r[s.key]!==undefined&&Number.isFinite(Number(p.r[s.key]))).map(p=>x(p.i)+','+y(p.r[s.key])).join(' ');return pts?'<polyline points="'+pts+'" fill="none" stroke="'+s.color+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>':''}).join('');
   const labels=[points[0],points[Math.floor((points.length-1)/2)],points[points.length-1]].filter((p,i,a)=>a.findIndex(q=>q.i===p.i)===i).map(p=>'<text x="'+x(p.i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#718797">'+new Date(p.r.captured_at).toLocaleDateString('zh-TW',{month:'2-digit',day:'2-digit'})+'</text>').join('');
   el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="歷史積雪深度趨勢圖">'+grid+paths+labels+'<text x="12" y="14" font-size="10" fill="#718797">cm</text></svg>';
 }
 function renderHistory(){
-  const id=$('#historyResort').value;
-  const cutoff=Date.now()-historyDays*86400000;
+  const id=$('#historyResort').value,cutoff=Date.now()-historyDays*86400000;
   const rows=historyRows.filter(x=>x.resort_id===id&&new Date(x.captured_at).getTime()>=cutoff).sort((a,b)=>new Date(a.captured_at)-new Date(b.captured_at));
   $('#historyMeta').textContent='顯示 '+rows.length+' 筆紀錄 · 最近 '+historyDays+' 天 · 歷史資料每3小時更新一次';
   drawHistory(rows);
@@ -86,23 +76,19 @@ function renderHistory(){
   $('#historyRows').innerHTML=latest.length?latest.map(x=>'<tr><td>'+new Date(x.captured_at).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+'</td><td>'+((x.jma_station_name||'—')+' '+(x.jma_station_id||''))+'</td><td>'+historyValue(x.jma_snow_depth_cm)+'</td><td>'+historyValue(x.jma_snowfall_3h_cm)+'</td><td>'+historyValue(x.jma_snowfall_24h_cm)+'</td><td>'+historyValue(x.model_snow_depth_cm)+'</td></tr>').join(''):'<tr><td colspan="6" class="history-empty">這個期間尚無歷史紀錄，資料會從功能上線後開始累積。</td></tr>';
 }
 async function loadHistory(resorts){
-  const select=$('#historyResort');
+  const select=$('#historyResort'),previous=select.value;
   select.innerHTML=resorts.map(r=>'<option value="'+r.id+'">'+r.name+'</option>').join('');
-  select.addEventListener('change',renderHistory);
-  document.querySelectorAll('.range-btn').forEach(b=>b.addEventListener('click',()=>{historyDays=Number(b.dataset.days);document.querySelectorAll('.range-btn').forEach(x=>x.classList.toggle('active',x===b));renderHistory()}));
-  try{
-    const response=await fetch('./data/history.json?t='+Date.now(),{cache:'no-store'});
-    if(!response.ok)throw Error('歷史資料尚未建立');
-    historyRows=await response.json();
-    if(!Array.isArray(historyRows))historyRows=[];
-    renderHistory();
-  }catch(e){
-    $('#historyMeta').textContent='歷史紀錄檔尚未建立，首次自動更新完成後開始累積。';
-    $('#historyDepthChart').innerHTML='<div class="history-empty">等待第一次歷史資料寫入。</div>';
-    $('#historyRows').innerHTML='<tr><td colspan="6" class="history-empty">尚無歷史紀錄</td></tr>';
-  }
+  if(resorts.some(r=>r.id===previous))select.value=previous;
+  try{const response=await fetch('./data/history.json?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('歷史資料尚未建立');historyRows=await response.json();if(!Array.isArray(historyRows))historyRows=[];$('#historyMeta').textContent='歷史資料已載入';renderHistory()}
+  catch(e){historyRows=[];$('#historyMeta').textContent='歷史紀錄檔尚未建立，首次自動更新完成後開始累積。';$('#historyDepthChart').innerHTML='<div class="history-empty">等待第一次歷史資料寫入。</div>';$('#historyRows').innerHTML='<tr><td colspan="6" class="history-empty">尚無歷史紀錄</td></tr>'}
 }
-const originalLoad=load;
-async function load(){await originalLoad();try{const response=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(response.ok){const data=await response.json();if(data.resorts?.length)await loadHistory(data.resorts)}}catch(e){}}
+$('#historyResort').addEventListener('change',renderHistory);
+document.querySelectorAll('.range-btn').forEach(b=>b.addEventListener('click',()=>{historyDays=Number(b.dataset.days);document.querySelectorAll('.range-btn').forEach(x=>x.classList.toggle('active',x===b));renderHistory()}));
+async function load(){
+ const b=$('#reload');b.disabled=true;$('#status').textContent='正在讀取最近一次自動更新資料…';
+ try{const res=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error('尚未產生資料檔（'+res.status+'）');const data=await res.json();if(!data.resorts?.length)throw Error('資料檔沒有雪場資料');$('#cards').innerHTML=data.resorts.map(renderCard).join('');renderChart(data.resorts);$('#status').textContent='最後擷取時間：'+new Date(data.generated_at).toLocaleString('zh-TW')+'（日本時間） · '+(data.source_status||'');await loadHistory(data.resorts)}
+ catch(e){$('#cards').innerHTML='<div class="panel error">目前尚未取得資料。<br>'+e.message+'</div>';$('#status').textContent='尚無資料'}
+ finally{b.disabled=false}
+}
 $('#reload').addEventListener('click',load);load();
 </script></body></html>
