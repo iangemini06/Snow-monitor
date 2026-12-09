@@ -187,13 +187,52 @@ def fetch_operating_status(resort):
     try:
         raw = get_bytes(url)
         page = html.unescape(raw.decode("utf-8", errors="replace"))
-        page = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", " ", page, flags=re.IGNORECASE)
-        page = re.sub(r"<style\b[^>]*>[\s\S]*?</style>", " ", page, flags=re.IGNORECASE)
-        page = re.sub(r"<[^>]+>", " ", page)
-        page = re.sub(r"\s+", " ", page)
-        if re.search(r"(?:営業を一時休止|営業を休止|営業中止|営業休止|営業を当面休止)", page):
+        # Grandeco's official live screen lists individual lift and course statuses.
+        # Preserve visible Japanese status text; some values may be embedded in page scripts.
+        searchable = re.sub(r"<style\b[^>]*>[\s\S]*?</style>", " ", page, flags=re.IGNORECASE)
+        searchable = re.sub(r"<[^>]+>", " ", searchable)
+        searchable = re.sub(r"\s+", " ", searchable)
+
+        if resort.get("id") == "grandeco":
+            running_lifts = len(re.findall(r"運行中", searchable))
+            closed_lifts = len(re.findall(r"運休", searchable))
+            preparing_lifts = len(re.findall(r"準備中", searchable))
+            partial_courses = len(re.findall(r"一部滑走可能", searchable))
+            # Exclude the phrase 一部滑走可能 before counting fully open courses.
+            course_text = searchable.replace("一部滑走可能", "")
+            open_courses = len(re.findall(r"滑走可能", course_text))
+            closed_courses = len(re.findall(r"滑走不可", searchable))
+            if running_lifts or closed_lifts or preparing_lifts or partial_courses or open_courses or closed_courses:
+                course_parts = []
+                if partial_courses:
+                    course_parts.append(f"{partial_courses} 條部分開放")
+                if open_courses:
+                    course_parts.append(f"{open_courses} 條可滑行")
+                if closed_courses:
+                    course_parts.append(f"{closed_courses} 條不可滑行")
+                lift_summary = f"纜車：{running_lifts} 條運行中"
+                if preparing_lifts:
+                    lift_summary += f"、{preparing_lifts} 條準備中"
+                if closed_lifts:
+                    lift_summary += f"、{closed_lifts} 條運休"
+                course_summary = "；雪道：" + "、".join(course_parts) if course_parts else ""
+                any_open = running_lifts > 0 or partial_courses > 0 or open_courses > 0
+                any_closed = closed_lifts > 0 or preparing_lifts > 0 or closed_courses > 0
+                status = "partial" if any_open and any_closed else ("operating" if any_open else "suspended")
+                label = {"partial": "部分營運", "operating": "營業中", "suspended": "暫停營業"}[status]
+                return {"status": status, "label": label,
+                        "reason": lift_summary + course_summary,
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"running_lifts": running_lifts, "preparing_lifts": preparing_lifts,
+                                    "closed_lifts": closed_lifts, "partially_open_courses": partial_courses,
+                                    "open_courses": open_courses, "closed_courses": closed_courses}}
+
+        if re.search(r"(?:営業を一時休止|営業を休止|営業中止|営業休止|営業を当面休止)", searchable):
             return {"status": "suspended", "label": "暫停營業",
-                    "reason": "雪場官方公告：高溫及降雨造成融雪，暫停營業",
+                    "reason": "雪場官方公告提及暫停營業",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if re.search(r"(?:営業中|営業しています|営業しております)", searchable):
+            return {"status": "operating", "label": "營業中",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         return {"status": "unknown", "label": "請確認官方最新營運公告",
                 "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
@@ -201,7 +240,6 @@ def fetch_operating_status(resort):
         return {"status": "source_error", "label": "官方營運狀態讀取失敗",
                 "source_url": url, "error": str(exc),
                 "checked_at": datetime.now(TZ).isoformat()}
-
 
 
 def fetch_forecast(resort):
