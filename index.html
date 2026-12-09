@@ -32,7 +32,7 @@ main{max-width:1120px;margin:24px auto;padding:0 18px 50px}.toolbar{display:flex
 </main>
 <script>
 const $=s=>document.querySelector(s),fmt=(v,d=1)=>v==null?'—':Number(v).toFixed(d);
-const names={grandeco:'Grandeco Snow Resort',nekoma_north:'NEKOMA Mountain 北區',nekoma_south:'NEKOMA Mountain 南區',akakura_onsen:'赤倉溫泉 Akakura Onsen',akakura_kanko:'赤倉觀光 AKAKAN',iwappara:'岩原 Iwappara',kagura:'神樂滑雪場 Kagura Ski Resort'};
+const names={grandeco:'Grandeco Snow Resort',nekoma_north:'NEKOMA Mountain 北區',nekoma_south:'NEKOMA Mountain 南區',akakura_onsen:'赤倉溫泉 Akakura Onsen',akakura_kanko:'赤倉觀光 AKAKAN',iwappara:'岩原 Iwappara',kagura:'神樂滑雪場 Kagura Ski Resort',myoko_suginohara:'妙高杉之原 Myoko Suginohara',ikenotaira:'池之平溫泉 ALPEN BLICK'};
 function renderCard(r){
  const c=r.current_model||{},j=r.jma_observation||{},official=r.official_snow_report||{};
  const modelDepth=c.snow_depth_m==null?'—':fmt(c.snow_depth_m*100,0)+' cm';
