@@ -178,6 +178,32 @@ def fetch_resort_snow_report(resort):
             "error": "; ".join(errors) if errors else None}
 
 
+
+def fetch_operating_status(resort):
+    url = resort.get("operating_status_url")
+    if not url:
+        return {"status": "unknown", "label": "尚未取得官方營運公告",
+                "source_url": resort.get("official_snow_report_url")}
+    try:
+        raw = get_bytes(url)
+        page = html.unescape(raw.decode("utf-8", errors="replace"))
+        page = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", " ", page, flags=re.IGNORECASE)
+        page = re.sub(r"<style\b[^>]*>[\s\S]*?</style>", " ", page, flags=re.IGNORECASE)
+        page = re.sub(r"<[^>]+>", " ", page)
+        page = re.sub(r"\s+", " ", page)
+        if re.search(r"(?:営業を一時休止|営業を休止|営業中止|営業休止|営業を当面休止)", page):
+            return {"status": "suspended", "label": "暫停營業",
+                    "reason": "雪場官方公告：高溫及降雨造成融雪，暫停營業",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        return {"status": "unknown", "label": "請確認官方最新營運公告",
+                "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+    except Exception as exc:
+        return {"status": "source_error", "label": "官方營運狀態讀取失敗",
+                "source_url": url, "error": str(exc),
+                "checked_at": datetime.now(TZ).isoformat()}
+
+
+
 def fetch_forecast(resort):
     params = {
         "latitude": resort["lat"], "longitude": resort["lon"],
@@ -244,6 +270,7 @@ def main():
         try:
             item = fetch_forecast(resort)
             item["official_snow_report"] = fetch_resort_snow_report(resort)
+            item["operating_status"] = fetch_operating_status(resort)
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
                 sid = item["jma_observation"]["station_id"]
