@@ -46,9 +46,9 @@ function renderCard(r){
  const todayJst=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  let seasonLabel='';
  if(r.season_start_date&&r.season_end_date){
-   if(todayJst<r.season_start_date) seasonLabel='預計 '+r.season_start_date.replaceAll('-','/')+' 開幕';
-   else if(todayJst<=r.season_end_date) seasonLabel='預定營業期間 '+(r.season_date_label||r.season_start_date+'–'+r.season_end_date)+' · 當日狀態待確認';
-   else seasonLabel='本季預定營業期間已結束';
+   if(todayJst<r.season_start_date) seasonLabel='尚未開幕｜預計 '+r.season_start_date.slice(5).replace('-','/')+' 開幕';
+   else if(todayJst<=r.season_end_date) seasonLabel='已過預定開幕日 '+r.season_start_date.replaceAll('-','/')+'｜今日是否營業請看官方公告';
+   else seasonLabel='本季預定營業期已結束';
  }
  const hasLiveStatus=['suspended','partial','operating'].includes(op.status);
  const opHtml=(hasLiveStatus?'<div class="operation '+opClass+'">'+(op.label||'官方營運公告')+'</div>':(seasonLabel?'<div class="operation unknown">'+seasonLabel+'</div>':'<div class="operation unknown">開幕日期待官方公布</div>'))+(op.reason?'<div class="small" style="margin:2px 0 8px">'+op.reason+'</div>':'')+(r.season_schedule_note?'<div class="small" style="margin:2px 0 4px">'+r.season_schedule_note+'</div>':'')+(op.source_url?'<div class="small"><a href="'+op.source_url+'" target="_blank" rel="noreferrer">官方即時營運公告</a></div>':'')+(r.season_schedule_source_url?'<div class="small"><a href="'+r.season_schedule_source_url+'" target="_blank" rel="noreferrer">雪季日期來源'+(r.season_schedule_source_type==='official'?'（官方）':'（參考資料）')+'</a></div>':'');
