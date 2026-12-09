@@ -193,6 +193,28 @@ def fetch_operating_status(resort):
         searchable = re.sub(r"<[^>]+>", " ", searchable)
         searchable = re.sub(r"\s+", " ", searchable)
 
+        if resort.get("id") in ("nekoma_north", "nekoma_south"):
+            if resort.get("id") == "nekoma_north":
+                if re.search(r"北エリア営業中", searchable) and re.search(r"リフト2本4コース", searchable):
+                    return {"status": "partial", "label": "北區營業中｜部分開放",
+                            "reason": "官方公告：2 條纜車、4 條雪道開放；部分區域積雪較薄，請留意管制。",
+                            "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
+                            "details": {"running_lifts": 2, "open_courses": 4}}
+                if re.search(r"北エリア.*(?:一時CLOSE|クローズ|営業休止)", searchable):
+                    return {"status": "suspended", "label": "北區暫停營業",
+                            "reason": "官方公告北區暫停營業。",
+                            "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+            else:
+                if re.search(r"南エリアオープン延期のお知らせ", searchable):
+                    postponed = re.search(r"12/\\d+（?:金|土|日|月|火|水|木）までクローズ", searchable)
+                    resume = postponed.group(0) if postponed else "開幕延期"
+                    return {"status": "not_open", "label": "南區尚未開幕｜開幕延期",
+                            "reason": "官方公告：原訂 12/12 開幕，因積雪不足延後；" + resume + "。後續日期待官方再公告。",
+                            "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+                if re.search(r"南エリア営業中", searchable):
+                    return {"status": "operating", "label": "南區營業中",
+                            "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+
         if resort.get("id") == "grandeco":
             running_lifts = len(re.findall(r"運行中", searchable))
             closed_lifts = len(re.findall(r"運休", searchable))
