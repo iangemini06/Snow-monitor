@@ -1,0 +1,51 @@
+name: 新增監測雪場
+description: 提交新的雪場資料，系統會自動加入監測清單
+title: "新增雪場："
+labels: ["resort-request"]
+body:
+  - type: input
+    id: resort_name
+    attributes:
+      label: 雪場名稱
+      description: 請填寫官方或常用名稱
+      placeholder: Niseko United
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: 地區
+      placeholder: 北海道・二世谷
+    validations:
+      required: true
+  - type: input
+    id: lat
+    attributes:
+      label: 緯度
+      description: 十進位座標，例如 42.8048
+    validations:
+      required: true
+  - type: input
+    id: lon
+    attributes:
+      label: 經度
+      description: 十進位座標，例如 140.6874
+    validations:
+      required: true
+  - type: input
+    id: elevation_m
+    attributes:
+      label: 代表海拔（公尺）
+      placeholder: "1000"
+    validations:
+      required: true
+  - type: input
+    id: resort_id
+    attributes:
+      label: 英文識別碼（選填）
+      description: 小寫英文與底線，例如 niseko_united；留空時由系統產生
+  - type: textarea
+    id: notes
+    attributes:
+      label: 備註（選填）
+      description: 可提供雪場官網或希望使用的 JMA 站點
