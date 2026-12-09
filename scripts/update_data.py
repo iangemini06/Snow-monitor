@@ -212,66 +212,6 @@ def fetch_forecast(resort):
         "daily": payload.get("daily", {})
     }
 
-def append_history(results):
-    history_path = ROOT / "data" / "history.json"
-    history_path.parent.mkdir(parents=True, exist_ok=True)
-    if history_path.exists():
-        try:
-            history = json.loads(history_path.read_text(encoding="utf-8"))
-            if not isinstance(history, list):
-                history = []
-        except (json.JSONDecodeError, OSError):
-            history = []
-    else:
-        history = []
-
-    captured_at = datetime.now(TZ).isoformat()
-    existing = {
-        (x.get("resort_id"), x.get("observed_at_jst"), x.get("model_time"))
-        for x in history if isinstance(x, dict)
-    }
-    added = 0
-    for resort in results:
-        jma = resort.get("jma_observation") or {}
-        model = resort.get("current_model") or {}
-        record = {
-            "captured_at": captured_at,
-            "resort_id": resort.get("id"),
-            "resort_name": resort.get("name"),
-            "jma_station_id": jma.get("station_id"),
-            "jma_station_name": jma.get("station_name"),
-            "observed_at_jst": jma.get("observed_at_jst"),
-            "jma_snow_depth_cm": jma.get("snow_depth_cm"),
-            "jma_snowfall_3h_cm": jma.get("snowfall_3h_cm"),
-            "jma_snowfall_24h_cm": jma.get("snowfall_24h_cm"),
-            "jma_quality_code": jma.get("quality_code"),
-            "jma_snowfall_3h_quality_code": jma.get("snowfall_3h_quality_code"),
-            "jma_snowfall_24h_quality_code": jma.get("snowfall_24h_quality_code"),
-            "jma_station_elevation_m": jma.get("station_elevation_m"),
-            "jma_distance_from_resort_km": jma.get("distance_from_resort_km"),
-            "model_time": model.get("time"),
-            "model_snow_depth_cm": round(model["snow_depth_m"] * 100, 1) if isinstance(model.get("snow_depth_m"), (int, float)) else None,
-            "model_temperature_c": model.get("temperature_c"),
-            "model_snowfall_next24h_cm": resort.get("forecast_next_24h_snowfall_cm")
-        }
-        key = (record["resort_id"], record["observed_at_jst"], record["model_time"])
-        if key not in existing:
-            history.append(record)
-            existing.add(key)
-            added += 1
-
-    cutoff = datetime.now(TZ).timestamp() - 180 * 24 * 60 * 60
-    kept = []
-    for item in history:
-        try:
-            stamp = datetime.fromisoformat(item["captured_at"]).timestamp()
-            if stamp >= cutoff:
-                kept.append(item)
-        except (KeyError, TypeError, ValueError):
-            continue
-    history_path.write_text(json.dumps(kept, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"History: added {added} records; retained {len(kept)} records (180-day rolling window)")
-
 def main():
     resorts = load_resorts()
     try:
@@ -307,8 +247,6 @@ def main():
 
     if not results:
         raise RuntimeError("All forecast requests failed: " + json.dumps(errors, ensure_ascii=False))
-
-    append_history(results)
 
     document = {
         "generated_at": datetime.now(TZ).isoformat(),
