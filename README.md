@@ -24,3 +24,7 @@ Workflow 位於 `.github/workflows/site.yml`。請在 GitHub Repository 的 Sett
 - Japan Meteorological Agency: https://www.jma.go.jp/
 
 公開展示時請遵守各資料來源的授權及歸屬要求。
+
+
+## JMA observed snowfall integration
+The scheduled collector also reads the official JMA snowfall all-elements CSV (`sndall00_rct.csv`) for current 3-hour and 24-hour snowfall values where provided. Values retain JMA quality codes and timestamps.
