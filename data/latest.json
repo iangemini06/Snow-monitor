@@ -1,7 +1,45 @@
 {
-  "generated_at": "2026-12-09T10:49:46.462092+09:00",
-  "source_status": "Open-Meteo forecast model",
+  "generated_at": "2026-12-09T10:50:49.750987+09:00",
+  "source_status": "Open-Meteo forecast model + JMA latest snow observations",
   "refresh_interval_hours": 3,
+  "jma_source_status": "connected",
+  "jma_source_error": null,
+  "jma_stations": [
+    {
+      "station_id": "36276",
+      "station_name": "猪苗代",
+      "resorts": [
+        "Grandeco Snow Resort",
+        "NEKOMA Mountain 北區"
+      ],
+      "distance_by_resort_km": {
+        "Grandeco Snow Resort": 17.2,
+        "NEKOMA Mountain 北區": 9.7
+      }
+    },
+    {
+      "station_id": "54816",
+      "station_name": "関山",
+      "resorts": [
+        "赤倉溫泉 Akakura Onsen",
+        "赤倉觀光 AKAKAN"
+      ],
+      "distance_by_resort_km": {
+        "赤倉溫泉 Akakura Onsen": 6.2,
+        "赤倉觀光 AKAKAN": 7.3
+      }
+    },
+    {
+      "station_id": "54841",
+      "station_name": "湯沢",
+      "resorts": [
+        "岩原 Iwappara"
+      ],
+      "distance_by_resort_km": {
+        "岩原 Iwappara": 3.1
+      }
+    }
+  ],
   "resorts": [
     {
       "id": "grandeco",
@@ -10,7 +48,14 @@
       "lat": 37.70588,
       "lon": 140.12899,
       "elevation_m": 1192,
-      "retrieved_at": "2026-12-09T01:49:46.250810+00:00",
+      "jma_station_id": "36276",
+      "jma_station_name": "猪苗代",
+      "jma_station_lat": 37.55167,
+      "jma_station_lon": 140.10833,
+      "jma_station_elevation_m": 519,
+      "jma_distance_km": 17.2,
+      "jma_station_status": "verified_snow_station",
+      "retrieved_at": "2026-12-09T01:50:49.307450+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1192.0,
       "current_model": {
@@ -72,6 +117,19 @@
           13.9,
           18.2
         ]
+      },
+      "jma_observation": {
+        "station_id": "36276",
+        "station_name": "猪苗代",
+        "prefecture": "福島県",
+        "snow_depth_cm": 0.0,
+        "quality_code": "8",
+        "observed_at_jst": "2026-12-09 10:00",
+        "source": "Japan Meteorological Agency (JMA) latest snow CSV",
+        "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
+        "distance_from_resort_km": 17.2,
+        "station_elevation_m": 519,
+        "status": "observed"
       }
     },
     {
@@ -81,7 +139,14 @@
       "lat": 37.62,
       "lon": 140.04,
       "elevation_m": 1170,
-      "retrieved_at": "2026-12-09T01:49:46.307000+00:00",
+      "jma_station_id": "36276",
+      "jma_station_name": "猪苗代",
+      "jma_station_lat": 37.55167,
+      "jma_station_lon": 140.10833,
+      "jma_station_elevation_m": 519,
+      "jma_distance_km": 9.7,
+      "jma_station_status": "verified_snow_station",
+      "retrieved_at": "2026-12-09T01:50:49.397093+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1170.0,
       "current_model": {
@@ -143,6 +208,19 @@
           13.9,
           20.5
         ]
+      },
+      "jma_observation": {
+        "station_id": "36276",
+        "station_name": "猪苗代",
+        "prefecture": "福島県",
+        "snow_depth_cm": 0.0,
+        "quality_code": "8",
+        "observed_at_jst": "2026-12-09 10:00",
+        "source": "Japan Meteorological Agency (JMA) latest snow CSV",
+        "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
+        "distance_from_resort_km": 9.7,
+        "station_elevation_m": 519,
+        "status": "observed"
       }
     },
     {
@@ -152,7 +230,14 @@
       "lat": 36.89641,
       "lon": 138.16918,
       "elevation_m": 1149,
-      "retrieved_at": "2026-12-09T01:49:46.377246+00:00",
+      "jma_station_id": "54816",
+      "jma_station_name": "関山",
+      "jma_station_lat": 36.93333,
+      "jma_station_lon": 138.22167,
+      "jma_station_elevation_m": 350,
+      "jma_distance_km": 6.2,
+      "jma_station_status": "verified_snow_station",
+      "retrieved_at": "2026-12-09T01:50:49.481814+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1149.0,
       "current_model": {
@@ -214,6 +299,19 @@
           8.3,
           12.3
         ]
+      },
+      "jma_observation": {
+        "station_id": "54816",
+        "station_name": "関山",
+        "prefecture": "新潟県",
+        "snow_depth_cm": 0.0,
+        "quality_code": "8",
+        "observed_at_jst": "2026-12-09 10:00",
+        "source": "Japan Meteorological Agency (JMA) latest snow CSV",
+        "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
+        "distance_from_resort_km": 6.2,
+        "station_elevation_m": 350,
+        "status": "observed"
       }
     },
     {
@@ -223,7 +321,14 @@
       "lat": 36.8902,
       "lon": 138.1596,
       "elevation_m": 1490,
-      "retrieved_at": "2026-12-09T01:49:46.420810+00:00",
+      "jma_station_id": "54816",
+      "jma_station_name": "関山",
+      "jma_station_lat": 36.93333,
+      "jma_station_lon": 138.22167,
+      "jma_station_elevation_m": 350,
+      "jma_distance_km": 7.3,
+      "jma_station_status": "verified_snow_station",
+      "retrieved_at": "2026-12-09T01:50:49.660240+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1490.0,
       "current_model": {
@@ -285,6 +390,19 @@
           10.0,
           12.8
         ]
+      },
+      "jma_observation": {
+        "station_id": "54816",
+        "station_name": "関山",
+        "prefecture": "新潟県",
+        "snow_depth_cm": 0.0,
+        "quality_code": "8",
+        "observed_at_jst": "2026-12-09 10:00",
+        "source": "Japan Meteorological Agency (JMA) latest snow CSV",
+        "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
+        "distance_from_resort_km": 7.3,
+        "station_elevation_m": 350,
+        "status": "observed"
       }
     },
     {
@@ -294,7 +412,14 @@
       "lat": 36.9389,
       "lon": 138.8444,
       "elevation_m": 692,
-      "retrieved_at": "2026-12-09T01:49:46.462065+00:00",
+      "jma_station_id": "54841",
+      "jma_station_name": "湯沢",
+      "jma_station_lat": 36.94167,
+      "jma_station_lon": 138.81,
+      "jma_station_elevation_m": 340,
+      "jma_distance_km": 3.1,
+      "jma_station_status": "verified_snow_station",
+      "retrieved_at": "2026-12-09T01:50:49.750941+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 692.0,
       "current_model": {
@@ -356,14 +481,28 @@
           11.6,
           16.0
         ]
+      },
+      "jma_observation": {
+        "station_id": "54841",
+        "station_name": "湯沢",
+        "prefecture": "新潟県",
+        "snow_depth_cm": 0.0,
+        "quality_code": "8",
+        "observed_at_jst": "2026-12-09 10:00",
+        "source": "Japan Meteorological Agency (JMA) latest snow CSV",
+        "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
+        "distance_from_resort_km": 3.1,
+        "station_elevation_m": 340,
+        "status": "observed"
       }
     }
   ],
   "errors": [],
   "data_notes": [
-    "Snowfall and snow depth are model outputs, not resort or weather-station measurements.",
-    "JMA station observations and official resort snow reports are not yet integrated.",
-    "A missing value is not zero.",
-    "Forecast elevation is requested using the configured representative resort elevation."
+    "Open-Meteo snowfall and snow depth are model outputs, not resort measurements.",
+    "JMA snow depth is an official station observation, not the snow depth at the ski resort.",
+    "Station distances and elevation differences are important when interpreting comparisons.",
+    "JMA CSV quality information is retained; missing values are not treated as zero.",
+    "JMA latest snow CSV is updated by JMA hourly; this workflow republishes the latest snapshot every three hours."
   ]
 }
