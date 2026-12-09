@@ -1,11 +1,11 @@
 [
   {
-    "captured_at": "2026-12-09T10:58:15.636819+09:00",
+    "captured_at": "2026-12-09T10:58:56.815817+09:00",
     "resort_id": "grandeco",
     "resort_name": "Grandeco Snow Resort",
     "jma_station_id": "36276",
     "jma_station_name": "猪苗代",
-    "observed_at_jst": "2026-12-09 09:00",
+    "observed_at_jst": "2026-12-09 10:00",
     "jma_snow_depth_cm": 0.0,
     "jma_snowfall_3h_cm": 0.0,
     "jma_snowfall_24h_cm": 0.0,
@@ -20,12 +20,12 @@
     "model_snowfall_next24h_cm": 1.3
   },
   {
-    "captured_at": "2026-12-09T10:58:15.636819+09:00",
+    "captured_at": "2026-12-09T10:58:56.815817+09:00",
     "resort_id": "nekoma_north",
     "resort_name": "NEKOMA Mountain 北區",
     "jma_station_id": "36276",
     "jma_station_name": "猪苗代",
-    "observed_at_jst": "2026-12-09 09:00",
+    "observed_at_jst": "2026-12-09 10:00",
     "jma_snow_depth_cm": 0.0,
     "jma_snowfall_3h_cm": 0.0,
     "jma_snowfall_24h_cm": 0.0,
@@ -40,12 +40,12 @@
     "model_snowfall_next24h_cm": 0.8
   },
   {
-    "captured_at": "2026-12-09T10:58:15.636819+09:00",
+    "captured_at": "2026-12-09T10:58:56.815817+09:00",
     "resort_id": "akakura_onsen",
     "resort_name": "赤倉溫泉 Akakura Onsen",
     "jma_station_id": "54816",
     "jma_station_name": "関山",
-    "observed_at_jst": "2026-12-09 09:00",
+    "observed_at_jst": "2026-12-09 10:00",
     "jma_snow_depth_cm": 0.0,
     "jma_snowfall_3h_cm": 0.0,
     "jma_snowfall_24h_cm": 0.0,
@@ -60,12 +60,12 @@
     "model_snowfall_next24h_cm": 0.7
   },
   {
-    "captured_at": "2026-12-09T10:58:15.636819+09:00",
+    "captured_at": "2026-12-09T10:58:56.815817+09:00",
     "resort_id": "akakura_kanko",
     "resort_name": "赤倉觀光 AKAKAN",
     "jma_station_id": "54816",
     "jma_station_name": "関山",
-    "observed_at_jst": "2026-12-09 09:00",
+    "observed_at_jst": "2026-12-09 10:00",
     "jma_snow_depth_cm": 0.0,
     "jma_snowfall_3h_cm": 0.0,
     "jma_snowfall_24h_cm": 0.0,
@@ -80,12 +80,12 @@
     "model_snowfall_next24h_cm": 4.5
   },
   {
-    "captured_at": "2026-12-09T10:58:15.636819+09:00",
+    "captured_at": "2026-12-09T10:58:56.815817+09:00",
     "resort_id": "iwappara",
     "resort_name": "岩原 Iwappara",
     "jma_station_id": "54841",
     "jma_station_name": "湯沢",
-    "observed_at_jst": "2026-12-09 09:00",
+    "observed_at_jst": "2026-12-09 10:00",
     "jma_snow_depth_cm": 0.0,
     "jma_snowfall_3h_cm": 0.0,
     "jma_snowfall_24h_cm": 0.0,
