@@ -128,14 +128,14 @@ def fetch_official_snow_report(resort):
     try:
         raw = get_bytes(url)
         page = html.unescape(re.sub(r"<[^>]+>", " ", raw.decode("utf-8", errors="replace")))
-        page = re.sub(r"\\s+", " ", page)
-        match = re.search(r"積雪(?:深)?\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*cm", page, re.IGNORECASE)
+        page = re.sub(r"\s+", " ", page)
+        match = re.search(r"積雪(?:深)?\s*[:：]?\s*(\d+(?:\.\d+)?)\s*cm", page, re.IGNORECASE)
         if not match:
-            match = re.search(r"(\\d+(?:\\.\\d+)?)\\s*cm\\s*積雪", page, re.IGNORECASE)
+            match = re.search(r"(\d+(?:\.\d+)?)\s*cm\s*積雪", page, re.IGNORECASE)
         if match:
             result["snow_depth_cm"] = float(match.group(1))
             result["status"] = "reported"
-        stamp = re.search(r"(?:Last Update|UPDATE)\\s*[:：]?\\s*(20\\d{2})[-/年](\\d{1,2})[-/月](\\d{1,2})(?:日)?\\s*(\\d{1,2}):(\\d{2})", page, re.IGNORECASE)
+        stamp = re.search(r"(?:Last Update|UPDATE)\s*[:：]?\s*(20\d{2})[-/年](\d{1,2})[-/月](\d{1,2})(?:日)?\s*(\d{1,2}):(\d{2})", page, re.IGNORECASE)
         if stamp:
             result["reported_at"] = f"{stamp.group(1)}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
             report_time = datetime.strptime(result["reported_at"], "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
