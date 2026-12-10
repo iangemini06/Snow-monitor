@@ -176,7 +176,7 @@ def parse_official_snow_report(resort, url):
     # Prince Hotels Kagura page uses a Japanese date line such as
     # 2026年12月6日(日) 7:00A.M. 現在.
     if not report["reported_at"] and resort.get("id") == "kagura":
-        stamp = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日\s*\([^)]*\)\s*(\d{1,2}):(\d{2})\s*(A\\.M\\.|P\\.M\\.)", text, re.IGNORECASE)
+        stamp = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日\s*\([^)]*\)\s*(\d{1,2}):(\d{2})\s*(A\.M\.|P\.M\.)", text, re.IGNORECASE)
         if stamp:
             hour = int(stamp.group(4)) % 12
             if stamp.group(6).upper().startswith("P"):
@@ -224,8 +224,8 @@ def parse_official_snow_report(resort, url):
         if weather: report["weather"] = weather.group(1)
     elif rid == "kagura":
         # Official Kagura report explicitly separates summit and base snow depth.
-        m_top = re.search(r"山頂\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
-        m_base = re.search(r"山麓\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m_top = re.search(r"山頂\s*(\d+(?:\.\d+)?)\s*cm", text)
+        m_base = re.search(r"山麓\s*(\d+(?:\.\d+)?)\s*cm", text)
         if m_top:
             report["summit_snow_depth_cm"] = float(m_top.group(1))
         if m_base:
