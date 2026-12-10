@@ -226,26 +226,31 @@ def parse_official_snow_report(resort, url):
 
 def fetch_resort_snow_report(resort):
     errors = []
+    official = None
     official_url = resort.get("official_snow_report_url")
-    # Prefer resort-published measurements. A failed/blank official reading must not
-    # be silently replaced by a nearby weather station or a model estimate.
     if official_url:
         try:
             official = parse_official_snow_report(resort, official_url)
-            if official.get("snow_depth_cm") is not None or official.get("status") == "stale":
+            # A fresh official reading takes precedence over all secondary sources.
+            if official.get("snow_depth_cm") is not None and official.get("age_hours", 0) <= 24:
                 return official
         except Exception as exc:
             errors.append("官方網站: " + str(exc))
     # Yukiyama is a secondary resort-report source, not the resort's own website.
     # Accept only timestamped observations so historical values cannot appear current.
     yukiyama_url = resort.get("yukiyama_snow_url")
-    if yukiyama_url and resort.get("id") not in ("iwappara", "myoko_suginohara", "ikenotaira", "akakura_kanko"):
+    if yukiyama_url and resort.get("id") != "iwappara":
         try:
-            report = parse_snow_report_page(yukiyama_url, "Yukiyama（第三方雪場回報）")
-            if report.get("snow_depth_cm") is not None and report.get("reported_at"):
-                return report
+            secondary = parse_snow_report_page(yukiyama_url, "Yukiyama（第三方雪場回報）")
+            if secondary.get("snow_depth_cm") is not None and secondary.get("reported_at"):
+                if official is None or official.get("snow_depth_cm") is None:
+                    return secondary
+                if secondary.get("age_hours", 1e9) < official.get("age_hours", 1e9):
+                    return secondary
         except Exception as exc:
             errors.append("Yukiyama: " + str(exc))
+    if official and official.get("snow_depth_cm") is not None:
+        return official
     return {"snow_depth_cm": None, "status": "source_error" if errors else "not_published",
             "reported_at": None, "source": "雪場官方網站／第三方雪況回報",
             "source_url": official_url or yukiyama_url,
