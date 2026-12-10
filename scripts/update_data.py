@@ -173,6 +173,15 @@ def parse_official_snow_report(resort, url):
     stamp = re.search(r"(?:Last Update|UPDATE|最終更新)\s*[:：]?\s*(20\d{2})[年/-](\d{1,2})[月/-](\d{1,2})日?\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
     if stamp:
         report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
+    # Prince Hotels Kagura page uses a Japanese date line such as
+    # 2026年12月6日(日) 7:00A.M. 現在.
+    if not report["reported_at"] and resort.get("id") == "kagura":
+        stamp = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日\s*\([^)]*\)\s*(\d{1,2}):(\d{2})\s*(A\\.M\\.|P\\.M\\.)", text, re.IGNORECASE)
+        if stamp:
+            hour = int(stamp.group(4)) % 12
+            if stamp.group(6).upper().startswith("P"):
+                hour += 12
+            report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {hour:02d}:{stamp.group(5)}"
     rid = resort.get("id")
     depth = None
     # The shared NEKOMA homepage's weather/snow block is currently displayed
@@ -213,6 +222,16 @@ def parse_official_snow_report(resort, url):
         if m: depth = float(m.group(1))
         weather = re.search(r"天気\s*([晴曇雪雨強風]+)", text)
         if weather: report["weather"] = weather.group(1)
+    elif rid == "kagura":
+        # Official Kagura report explicitly separates summit and base snow depth.
+        m_top = re.search(r"山頂\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m_base = re.search(r"山麓\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        if m_top:
+            report["summit_snow_depth_cm"] = float(m_top.group(1))
+        if m_base:
+            report["base_snow_depth_cm"] = float(m_base.group(1))
+        # Use summit depth as the primary resort figure, while preserving both readings.
+        depth = float(m_top.group(1)) if m_top else (float(m_base.group(1)) if m_base else None)
     elif rid == "iwappara":
         # Iwappara's public page labels the snow field but often leaves the value blank.
         m = re.search(r"本日の天気.{0,80}?積雪.{0,20}?(\d+(?:\.\d+)?)\s*cm", text)
@@ -239,8 +258,10 @@ def fetch_resort_snow_report(resort):
     if official_url:
         try:
             official = parse_official_snow_report(resort, official_url)
-            # A fresh official reading takes precedence over all secondary sources.
-            if official.get("snow_depth_cm") is not None and official.get("age_hours", 0) <= 24:
+            # Any published official reading takes precedence over Yukiyama.
+            # If the official reading is old, keep its timestamp/status visible rather than
+            # silently replacing it with a newer third-party number.
+            if official.get("snow_depth_cm") is not None:
                 return official
         except Exception as exc:
             errors.append("官方網站: " + str(exc))
