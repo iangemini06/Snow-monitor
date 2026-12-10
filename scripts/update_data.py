@@ -175,7 +175,7 @@ def parse_official_snow_report(resort, url):
         report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
     # Ikenotaira's official page shows a date-only update such as 2026.12.09.
     if not report["reported_at"] and resort.get("id") == "ikenotaira":
-        date_only = re.search(r"(20\\d{2})[./年](\\d{1,2})[./月](\\d{1,2})", text)
+        date_only = re.search(r"(20\d{2})[./年](\d{1,2})[./月](\d{1,2})", text)
         if date_only:
             report["reported_at"] = f"{int(date_only.group(1)):04d}-{int(date_only.group(2)):02d}-{int(date_only.group(3)):02d} 00:00"
     # NEKOMA uses "Last updated: MM/DD HH:MM" without the year.
