@@ -302,13 +302,29 @@ def fetch_operating_status(resort):
         searchable = re.sub(r"\s+", " ", searchable)
 
         if resort.get("id") == "kandatsu":
-            if re.search(r"OPEN延期のお知らせ|OPENを延期|営業開始日.*改めてご案内", searchable):
+            # The official homepage may split the heading across HTML elements.
+            compact = re.sub(r"\\s+", "", searchable)
+            delayed = ("OPEN延期のお知らせ" in compact or
+                       "12月11日(金)のOPENを延期" in compact or
+                       "営業開始日は積雪情報を踏まえ" in compact)
+            lifts = re.search(r"リフト\\s*[（(]\\s*(\\d+)\\s*/\\s*5\\s*[）)]", searchable)
+            courses = re.search(r"コース\\s*[（(]\\s*(\\d+)\\s*/\\s*16\\s*[）)]", searchable)
+            lift_count = int(lifts.group(1)) if lifts else None
+            course_count = int(courses.group(1)) if courses else None
+            if delayed or (lift_count == 0 and course_count == 0):
+                reason = "官方公告：原訂 2026/12/11 開幕延期；原因為積雪不足及氣溫上升、降雨預報。新開幕日期尚未公布。"
+                if lift_count is not None and course_count is not None:
+                    reason += f" 官網目前顯示纜車 {lift_count}/5、雪道 {course_count}/16 開放。"
                 return {"status": "not_open", "label": "尚未開幕｜開幕延期",
-                        "reason": "官方公告：因積雪不足及後續氣溫上升、降雨預報，原定開幕延期；新開幕日期待官方公告。",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-            if re.search(r"リフト\\s*[（(]\\s*[1-9]\\s*/\\s*5", searchable):
+                        "reason": reason, "source_url": url,
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"running_lifts": lift_count, "total_lifts": 5,
+                                    "open_courses": course_count, "total_courses": 16}}
+            if lift_count is not None and lift_count > 0:
                 return {"status": "operating", "label": "營業中",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"running_lifts": lift_count, "total_lifts": 5,
+                                    "open_courses": course_count, "total_courses": 16}}
 
         if resort.get("id") in ("nekoma_north", "nekoma_south"):
             if resort.get("id") == "nekoma_north":
