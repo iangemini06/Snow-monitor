@@ -229,9 +229,9 @@ def parse_official_snow_report(resort, url):
         if temp: report["temperature_c"] = float(temp.group(1))
     elif rid == "ikenotaira":
         # Official page labels the value as 積雪 but may omit the "cm" suffix.
-        m = re.search(r"積\\s*雪\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)", text)
+        m = re.search(r"積\s*雪\s*[:：]?\s*(\d+(?:\.\d+)?)", text)
         if m: depth = float(m.group(1))
-        weather = re.search(r"天気\\s*([晴曇雪雨強風]+)", text)
+        weather = re.search(r"天気\s*([晴曇雪雨強風]+)", text)
         if weather: report["weather"] = weather.group(1)
     elif rid == "kagura":
         # Official Kagura report explicitly separates summit and base snow depth.
@@ -324,12 +324,12 @@ def fetch_operating_status(resort):
 
         if resort.get("id") == "kandatsu":
             # The official homepage may split the heading across HTML elements.
-            compact = re.sub(r"\\s+", "", searchable)
+            compact = re.sub(r"\s+", "", searchable)
             delayed = ("OPEN延期のお知らせ" in compact or
                        "12月11日(金)のOPENを延期" in compact or
                        "営業開始日は積雪情報を踏まえ" in compact)
-            lifts = re.search(r"リフト\\s*[（(]\\s*(\\d+)\\s*/\\s*5\\s*[）)]", searchable)
-            courses = re.search(r"コース\\s*[（(]\\s*(\\d+)\\s*/\\s*16\\s*[）)]", searchable)
+            lifts = re.search(r"リフト\s*[（(]\s*(\d+)\s*/\s*5\s*[）)]", searchable)
+            courses = re.search(r"コース\s*[（(]\s*(\d+)\s*/\s*16\s*[）)]", searchable)
             lift_count = int(lifts.group(1)) if lifts else None
             course_count = int(courses.group(1)) if courses else None
             if delayed or (lift_count == 0 and course_count == 0):
