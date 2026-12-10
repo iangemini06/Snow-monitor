@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T11:25:45.827916+09:00",
-  "source_status": "Yukiyama resort snow reports + Open-Meteo forecast model + JMA latest snow observations",
+  "generated_at": "2026-12-10T11:38:41.869158+09:00",
+  "source_status": "Official resort reports (explicit fields) + timestamped Yukiyama fallback + Open-Meteo forecast model + JMA station observations",
   "refresh_interval_hours": 3,
   "jma_source_status": "connected",
   "jma_source_error": null,
@@ -45,7 +45,7 @@
       ],
       "distance_by_resort_km": {
         "岩原 Iwappara": 3.1,
-        "神立滑雪場 Kandatsu Snow Resort": 4.3,
+        "神立滑雪場 Kandatsu Snow Resort": 3.5,
         "神樂滑雪場 Kagura Ski Resort": 10.3
       }
     }
@@ -74,7 +74,7 @@
       "season_schedule_source_url": "https://grandecoresort.co.jp/snow/2026/11/27/info1127/",
       "season_schedule_source_type": "official",
       "season_schedule_note": "官方公告：12/1 開幕；雪季預定至 4/11",
-      "retrieved_at": "2026-12-10T02:25:33.285120+00:00",
+      "retrieved_at": "2026-12-10T02:37:19.987433+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1192.0,
       "current_model": {
@@ -146,14 +146,14 @@
         "source_url": "https://grandecoresort.co.jp/snow/screen/",
         "weather": "曇り",
         "temperature_c": -2.0,
-        "age_hours": 1.0
+        "age_hours": 1.2
       },
       "operating_status": {
         "status": "partial",
         "label": "部分營運",
         "reason": "纜車：2 條運行中、2 條準備中、2 條運休；雪道：1 條部分開放、1 條可滑行、14 條不可滑行",
         "source_url": "https://grandecoresort.co.jp/snow/screen/",
-        "checked_at": "2026-12-10T11:25:34.977776+09:00",
+        "checked_at": "2026-12-10T11:37:22.328982+09:00",
         "details": {
           "running_lifts": 2,
           "preparing_lifts": 2,
@@ -205,7 +205,7 @@
       "season_schedule_source_url": "https://en.nekoma.co.jp/liftguide/",
       "season_schedule_source_type": "official",
       "operating_status_url": "https://www.nekoma.co.jp/liftiframe/",
-      "retrieved_at": "2026-12-10T02:25:35.008181+00:00",
+      "retrieved_at": "2026-12-10T02:37:22.548424+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1170.0,
       "current_model": {
@@ -285,7 +285,7 @@
         "label": "北區營業中｜部分開放",
         "reason": "官方公告：2 條纜車、4 條雪道開放；部分區域積雪較薄，請留意管制。",
         "source_url": "https://www.nekoma.co.jp/liftiframe/",
-        "checked_at": "2026-12-10T11:25:35.131595+09:00",
+        "checked_at": "2026-12-10T11:37:27.303037+09:00",
         "details": {
           "running_lifts": 2,
           "open_courses": 4
@@ -333,7 +333,7 @@
       "season_schedule_source_url": "https://en.nekoma.co.jp/liftguide/",
       "season_schedule_source_type": "official",
       "operating_status_url": "https://www.nekoma.co.jp/liftiframe/",
-      "retrieved_at": "2026-12-10T02:25:35.162843+00:00",
+      "retrieved_at": "2026-12-10T02:37:27.491628+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 990.0,
       "current_model": {
@@ -408,9 +408,9 @@
       "operating_status": {
         "status": "not_open",
         "label": "南區尚未開幕｜開幕延期",
-        "reason": "官方公告：原訂 12/12 開幕，因積雪不足延後；日。後續日期待官方再公告。",
+        "reason": "官方公告：南區原訂 12/12 開幕，因積雪不足延期；目前官方仍標示南區 CLOSE，重新開放日期請依官方最新公告。",
         "source_url": "https://www.nekoma.co.jp/liftiframe/",
-        "checked_at": "2026-12-10T11:25:35.247220+09:00"
+        "checked_at": "2026-12-10T11:37:27.779083+09:00"
       },
       "jma_observation": {
         "station_id": "36276",
@@ -453,7 +453,7 @@
       "season_date_label": "2026/12/12–2027/03/31",
       "season_schedule_source_url": "https://akakura-ski.com/",
       "season_schedule_source_type": "official",
-      "retrieved_at": "2026-12-10T02:25:35.280181+00:00",
+      "retrieved_at": "2026-12-10T02:37:27.974895+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1149.0,
       "current_model": {
@@ -524,7 +524,7 @@
         "source": "雪場官方網站",
         "source_url": "https://akakura-ski.com/",
         "temperature_c": 12.0,
-        "age_hours": 214.8
+        "age_hours": 215.0
       },
       "operating_status": {
         "status": "unknown",
@@ -572,7 +572,7 @@
       "season_date_label": "2026/12/19–2027/05/05",
       "season_schedule_source_url": "https://akr-ski.com/slope/",
       "season_schedule_source_type": "official",
-      "retrieved_at": "2026-12-10T02:25:36.153872+00:00",
+      "retrieved_at": "2026-12-10T02:37:29.335592+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1490.0,
       "current_model": {
@@ -642,7 +642,7 @@
         "reported_at": "2026-12-10 02:04",
         "source": "Yukiyama（第三方雪場回報）",
         "source_url": "https://yukiyama-web.com/skiarea/128",
-        "age_hours": 9.4
+        "age_hours": 9.6
       },
       "operating_status": {
         "status": "unknown",
@@ -691,7 +691,7 @@
       "season_schedule_source_url": "https://www.princehotels.com/en/ski/myoko_kogen/resort.html",
       "season_schedule_source_type": "official_start_secondary_end",
       "season_schedule_note": "官方開幕日期為暫定；結束日期參考雪場季節資訊",
-      "retrieved_at": "2026-12-10T02:25:38.180936+00:00",
+      "retrieved_at": "2026-12-10T02:37:31.555725+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1300.0,
       "current_model": {
@@ -810,7 +810,7 @@
       "season_schedule_source_url": "https://www.snowjapan.com/ski-areas-in-japan/niigata-prefecture/myoko-city/ikenotaira-onsen-alpen-blick",
       "season_schedule_source_type": "secondary",
       "season_schedule_note": "預定日期，仍須以雪場當日公告為準",
-      "retrieved_at": "2026-12-10T02:25:38.483083+00:00",
+      "retrieved_at": "2026-12-10T02:37:32.083087+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1100.0,
       "current_model": {
@@ -929,7 +929,7 @@
       "season_schedule_source_url": "https://japowguides.com/news/iwappara-open-2627-en",
       "season_schedule_source_type": "secondary",
       "season_schedule_note": "開幕與結束日期依 2026–27 雪季資訊，仍須以官方公告為準",
-      "retrieved_at": "2026-12-10T02:25:40.069423+00:00",
+      "retrieved_at": "2026-12-10T02:37:33.810470+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 692.0,
       "current_model": {
@@ -1038,12 +1038,12 @@
       "jma_station_lat": 36.94167,
       "jma_station_lon": 138.81,
       "jma_station_elevation_m": 340,
-      "jma_distance_km": 4.3,
+      "jma_distance_km": 3.5,
       "jma_station_status": "nearby_reference_station",
       "official_snow_report_url": "https://www.kandatsu.com/",
-      "forecast_location_note": "神立滑雪場代表預報點；官方雪場海拔約 460–1,000 m，模式取樣海拔暫設約 730 m",
+      "forecast_location_note": "神立滑雪場代表預報點；座標及 730 m 代表海拔為模式取樣估值，非雪場實測點。JMA 湯澤站距離約 3.5 km，僅作附近參考。",
       "operating_status_url": "https://www.kandatsu.com/",
-      "retrieved_at": "2026-12-10T02:25:41.192203+00:00",
+      "retrieved_at": "2026-12-10T02:38:36.269005+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 730.0,
       "current_model": {
@@ -1118,13 +1118,13 @@
       "operating_status": {
         "status": "not_open",
         "label": "尚未開幕｜開幕延期",
-        "reason": "官方公告：原訂 2026/12/11 開幕延期；原因為積雪不足及氣溫上升、降雨預報。新開幕日期尚未公布。",
+        "reason": "官方公告：原訂 2026/12/11 開幕延期；原因為積雪不足及氣溫上升、降雨預報。新開幕日期尚未公布。 官網目前顯示纜車 0/5、雪道 0/16 開放。",
         "source_url": "https://www.kandatsu.com/",
-        "checked_at": "2026-12-10T11:25:45.632207+09:00",
+        "checked_at": "2026-12-10T11:38:41.285887+09:00",
         "details": {
-          "running_lifts": null,
+          "running_lifts": 0,
           "total_lifts": 5,
-          "open_courses": null,
+          "open_courses": 0,
           "total_courses": 16
         }
       },
@@ -1143,7 +1143,7 @@
         "observed_at_jst": "2026-12-10 10:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
-        "distance_from_resort_km": 4.3,
+        "distance_from_resort_km": 3.5,
         "station_elevation_m": 340,
         "status": "observed"
       }
@@ -1172,7 +1172,7 @@
       "season_schedule_source_url": "https://www.princehotels.co.jp/ski/kagura/informations/2026winter_open/",
       "season_schedule_source_type": "official",
       "season_schedule_note": "官方公告實際於 12/2 開始營業；整體雪季預定至 5/16",
-      "retrieved_at": "2026-12-10T02:25:45.661628+00:00",
+      "retrieved_at": "2026-12-10T02:38:41.460336+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1200.0,
       "current_model": {
@@ -1244,14 +1244,13 @@
         "source_url": "https://www.princehotels.co.jp/ski/kagura/winter/",
         "summit_snow_depth_cm": 0.0,
         "base_snow_depth_cm": 0.0,
-        "age_hours": 100.4
+        "age_hours": 100.6
       },
       "operating_status": {
-        "status": "suspended",
-        "label": "暫停營業",
-        "reason": "雪場官方公告提及暫停營業",
+        "status": "unknown",
+        "label": "請確認官方最新營運公告",
         "source_url": "https://www.princehotels.co.jp/ski/kagura/winter/",
-        "checked_at": "2026-12-10T11:25:45.827857+09:00"
+        "checked_at": "2026-12-10T11:38:41.869115+09:00"
       },
       "jma_observation": {
         "station_id": "54841",
