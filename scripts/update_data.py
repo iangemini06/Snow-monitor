@@ -163,54 +163,54 @@ def parse_snow_report_page(url, source_name):
 def parse_official_snow_report(resort, url):
     raw = get_bytes(url)
     page = html.unescape(raw.decode("utf-8", errors="replace"))
-    text = re.sub(r"<script\\b[^>]*>[\\s\\S]*?</script>", " ", page, flags=re.IGNORECASE)
-    text = re.sub(r"<style\\b[^>]*>[\\s\\S]*?</style>", " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", " ", page, flags=re.IGNORECASE)
+    text = re.sub(r"<style\b[^>]*>[\s\S]*?</style>", " ", text, flags=re.IGNORECASE)
     text = re.sub(r"<[^>]+>", " ", text)
-    text = re.sub(r"\\s+", " ", text)
+    text = re.sub(r"\s+", " ", text)
     report = {"snow_depth_cm": None, "status": "not_published",
               "reported_at": None, "source": "雪場官方網站", "source_url": url}
     # Official pages that publish a dated live snow report.
-    stamp = re.search(r"(?:Last Update|UPDATE|最終更新)\\s*[:：]?\\s*(20\\d{2})[年/-](\\d{1,2})[月/-](\\d{1,2})日?\\s+(\\d{1,2}):(\\d{2})", text, re.IGNORECASE)
+    stamp = re.search(r"(?:Last Update|UPDATE|最終更新)\s*[:：]?\s*(20\d{2})[年/-](\d{1,2})[月/-](\d{1,2})日?\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
     if stamp:
         report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
     rid = resort.get("id")
     depth = None
     if rid == "nekoma_north" or rid == "nekoma_south":
         # NEKOMA publishes separate summit/base readings. Do not infer summit depth from base depth.
-        m_top = re.search(r"積雪（山頂）\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
-        m_base = re.search(r"積雪（山麓）\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m_top = re.search(r"積雪（山頂）\s*(\d+(?:\.\d+)?)\s*cm", text)
+        m_base = re.search(r"積雪（山麓）\s*(\d+(?:\.\d+)?)\s*cm", text)
         if m_top: report["summit_snow_depth_cm"] = float(m_top.group(1))
         if m_base: report["base_snow_depth_cm"] = float(m_base.group(1))
         depth = float(m_top.group(1)) if m_top else (float(m_base.group(1)) if m_base else None)
         weather = re.search(r"(?:Image: )?(晴れ|晴|くもり|曇り|雨|雪|みぞれ|曇りのち時々雪)", text)
-        temp = re.search(r"(-?\\d+(?:\\.\\d+)?)℃\\s*/\\s*(-?\\d+(?:\\.\\d+)?)℃", text)
+        temp = re.search(r"(-?\d+(?:\.\d+)?)℃\s*/\s*(-?\d+(?:\.\d+)?)℃", text)
         if weather: report["weather"] = weather.group(1)
         if temp: report["temperature_min_c"], report["temperature_max_c"] = float(temp.group(1)), float(temp.group(2))
     elif rid == "grandeco":
-        m = re.search(r"積雪\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m = re.search(r"積雪\s*[:：]?\s*(\d+(?:\.\d+)?)\s*cm", text)
         if m: depth = float(m.group(1))
-        weather = re.search(r"天候\\s*(晴れ|晴|曇り|くもり|雨|雪|みぞれ)", text)
-        temp = re.search(r"気温\\s*(-?\\d+(?:\\.\\d+)?)\\s*℃", text)
+        weather = re.search(r"天候\s*(晴れ|晴|曇り|くもり|雨|雪|みぞれ)", text)
+        temp = re.search(r"気温\s*(-?\d+(?:\.\d+)?)\s*℃", text)
         if weather: report["weather"] = weather.group(1)
         if temp: report["temperature_c"] = float(temp.group(1))
     elif rid == "akakura_onsen":
         # The official page has a dated "本日の営業" block; require its own update stamp.
-        m = re.search(r"(?:UPDATE|最終更新).*?\\b(\\d{1,3})\\s*cm", text, re.IGNORECASE)
+        m = re.search(r"(?:UPDATE|最終更新).*?\b(\d{1,3})\s*cm", text, re.IGNORECASE)
         if m: depth = float(m.group(1))
-        temp = re.search(r"\\b(-?\\d{1,2})\\s*℃", text)
+        temp = re.search(r"\b(-?\d{1,2})\s*℃", text)
         if temp: report["temperature_c"] = float(temp.group(1))
     elif rid == "ikenotaira":
         # The page uses '-' when the resort has no published reading.
-        m = re.search(r"積雪\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m = re.search(r"積雪\s*[:：]?\s*(\d+(?:\.\d+)?)\s*cm", text)
         if m: depth = float(m.group(1))
-        weather = re.search(r"天気\\s*([晴曇雪雨強風]+)", text)
+        weather = re.search(r"天気\s*([晴曇雪雨強風]+)", text)
         if weather: report["weather"] = weather.group(1)
     elif rid == "iwappara":
         # Iwappara's public page labels the snow field but often leaves the value blank.
-        m = re.search(r"本日の天気.{0,80}?積雪.{0,20}?(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m = re.search(r"本日の天気.{0,80}?積雪.{0,20}?(\d+(?:\.\d+)?)\s*cm", text)
         if m: depth = float(m.group(1))
     else:
-        m = re.search(r"積雪\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m = re.search(r"積雪\s*[:：]?\s*(\d+(?:\.\d+)?)\s*cm", text)
         if m: depth = float(m.group(1))
     if depth is not None:
         report["snow_depth_cm"] = depth
