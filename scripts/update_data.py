@@ -236,6 +236,14 @@ def parse_official_snow_report(resort, url):
         # Iwappara's public page labels the snow field but often leaves the value blank.
         m = re.search(r"本日の天気.{0,80}?積雪.{0,20}?(\d+(?:\.\d+)?)\s*cm", text)
         if m: depth = float(m.group(1))
+    elif rid == "kandatsu":
+        # Kandatsu's official homepage currently does not publish a numeric resort
+        # snow-depth reading. Never scrape unrelated numbers from banners or page
+        # content and label them as measured snow depth.
+        return {"snow_depth_cm": None, "status": "not_published",
+                "reported_at": None, "source": "神立官方網站（未公布積雪深度）",
+                "source_url": url,
+                "note": "官方目前僅公告開幕延期及纜車／雪道運行狀態，未公布雪場積雪深度。"}
     else:
         m = re.search(r"積雪\s*[:：]?\s*(\d+(?:\.\d+)?)\s*cm", text)
         if m: depth = float(m.group(1))
