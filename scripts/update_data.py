@@ -247,14 +247,13 @@ def parse_official_snow_report(resort, url):
         # Iwappara's public page labels the snow field but often leaves the value blank.
         m = re.search(r"本日の天気.{0,80}?積雪.{0,20}?(\d+(?:\.\d+)?)\s*cm", text)
         if m: depth = float(m.group(1))
-    elif rid == "kandatsu":
-        # Kandatsu's official homepage currently does not publish a numeric resort
-        # snow-depth reading. Never scrape unrelated numbers from banners or page
-        # content and label them as measured snow depth.
+    elif rid == "ishiuchi_maruyama":
+        # The official lift/course page publishes operating information, not a
+        # verified numeric snow-depth field. Use timestamped Yukiyama only as fallback.
         return {"snow_depth_cm": None, "status": "not_published",
-                "reported_at": None, "source": "神立官方網站（未公布積雪深度）",
+                "reported_at": None, "source": "石打丸山官方網站（未公布積雪深度）",
                 "source_url": url,
-                "note": "官方目前僅公告開幕延期及纜車／雪道運行狀態，未公布雪場積雪深度。"}
+                "note": "官方頁面未提供可確認的數值積雪深度；第三方回報另行標示。"}
     else:
         # Unsupported resort pages must not use generic number+cm scraping.
         depth = None
@@ -321,31 +320,6 @@ def fetch_operating_status(resort):
         searchable = re.sub(r"<style\b[^>]*>[\s\S]*?</style>", " ", page, flags=re.IGNORECASE)
         searchable = re.sub(r"<[^>]+>", " ", searchable)
         searchable = re.sub(r"\s+", " ", searchable)
-
-        if resort.get("id") == "kandatsu":
-            # The official homepage may split the heading across HTML elements.
-            compact = re.sub(r"\s+", "", searchable)
-            delayed = ("OPEN延期のお知らせ" in compact or
-                       "12月11日(金)のOPENを延期" in compact or
-                       "営業開始日は積雪情報を踏まえ" in compact)
-            lifts = re.search(r"リフト\s*[（(]\s*(\d+)\s*/\s*5\s*[）)]", searchable)
-            courses = re.search(r"コース\s*[（(]\s*(\d+)\s*/\s*16\s*[）)]", searchable)
-            lift_count = int(lifts.group(1)) if lifts else None
-            course_count = int(courses.group(1)) if courses else None
-            if delayed or (lift_count == 0 and course_count == 0):
-                reason = "官方公告：原訂 2026/12/11 開幕延期；原因為積雪不足及氣溫上升、降雨預報。新開幕日期尚未公布。"
-                if lift_count is not None and course_count is not None:
-                    reason += f" 官網目前顯示纜車 {lift_count}/5、雪道 {course_count}/16 開放。"
-                return {"status": "not_open", "label": "尚未開幕｜開幕延期",
-                        "reason": reason, "source_url": url,
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"running_lifts": lift_count, "total_lifts": 5,
-                                    "open_courses": course_count, "total_courses": 16}}
-            if lift_count is not None and lift_count > 0:
-                return {"status": "operating", "label": "營業中",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"running_lifts": lift_count, "total_lifts": 5,
-                                    "open_courses": course_count, "total_courses": 16}}
 
         if resort.get("id") in ("nekoma_north", "nekoma_south"):
             if resort.get("id") == "nekoma_north":
