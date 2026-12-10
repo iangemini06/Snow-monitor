@@ -291,7 +291,9 @@ def fetch_resort_snow_report(resort):
         try:
             secondary = parse_snow_report_page(yukiyama_url, "Yukiyama（第三方雪場回報）")
             if secondary.get("snow_depth_cm") is not None and secondary.get("reported_at"):
-                if official is None or official.get("snow_depth_cm") is None:
+                # Use Yukiyama only after the official page was successfully read
+                # and did not publish a numeric depth (or no official URL exists).
+                if not official_url or (official is not None and official.get("snow_depth_cm") is None):
                     return secondary
                 if secondary.get("age_hours", 1e9) < official.get("age_hours", 1e9):
                     return secondary
