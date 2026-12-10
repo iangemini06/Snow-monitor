@@ -21,7 +21,8 @@
     "season_date_label": "2026/12/01–2027/04/11",
     "season_schedule_source_url": "https://grandecoresort.co.jp/snow/2026/11/27/info1127/",
     "season_schedule_source_type": "official",
-    "season_schedule_note": "官方公告：12/1 開幕；雪季預定至 4/11"
+    "season_schedule_note": "官方公告：12/1 開幕；雪季預定至 4/11",
+    "live_camera_url": "https://grandecoresort.co.jp/snow/"
   },
   {
     "id": "nekoma_north",
@@ -111,7 +112,8 @@
     "season_end_date": "2027-05-05",
     "season_date_label": "2026/12/19–2027/05/05",
     "season_schedule_source_url": "https://akr-ski.com/slope/",
-    "season_schedule_source_type": "official"
+    "season_schedule_source_type": "official",
+    "live_camera_url": "https://akr-ski.com/"
   },
   {
     "id": "myoko_suginohara",
@@ -134,7 +136,8 @@
     "season_date_label": "2026/12/19–2027/03/28",
     "season_schedule_source_url": "https://www.princehotels.com/en/ski/myoko_kogen/resort.html",
     "season_schedule_source_type": "official_start_secondary_end",
-    "season_schedule_note": "官方開幕日期為暫定；結束日期參考雪場季節資訊"
+    "season_schedule_note": "官方開幕日期為暫定；結束日期參考雪場季節資訊",
+    "live_camera_url": "https://www.princehotels.co.jp/ski/myoko/livecamera/"
   },
   {
     "id": "ikenotaira",
@@ -157,7 +160,8 @@
     "season_date_label": "2026/12/19–2027/03/28",
     "season_schedule_source_url": "https://www.snowjapan.com/ski-areas-in-japan/niigata-prefecture/myoko-city/ikenotaira-onsen-alpen-blick",
     "season_schedule_source_type": "secondary",
-    "season_schedule_note": "預定日期，仍須以雪場當日公告為準"
+    "season_schedule_note": "預定日期，仍須以雪場當日公告為準",
+    "live_camera_url": "https://alpenblick-resort.com/livecam"
   },
   {
     "id": "iwappara",
@@ -205,7 +209,8 @@
     "season_date_label": "2026/12/18–2027/04/04",
     "season_schedule_source_url": "https://www.ishiuchi.or.jp/winter/ski/lift-course/",
     "season_schedule_source_type": "official",
-    "season_schedule_note": "官方公告：2026/12/18 開幕，預定營業至 2027/04/04；實際營運依官方公告。"
+    "season_schedule_note": "官方公告：2026/12/18 開幕，預定營業至 2027/04/04；實際營運依官方公告。",
+    "live_camera_url": "https://ishiuchi.or.jp/livecamera/"
   },
   {
     "id": "kagura",
@@ -230,6 +235,7 @@
     "season_date_label": "2026/12/02–2027/05/16",
     "season_schedule_source_url": "https://www.princehotels.co.jp/ski/kagura/informations/2026winter_open/",
     "season_schedule_source_type": "official",
-    "season_schedule_note": "官方公告實際於 12/2 開始營業；整體雪季預定至 5/16"
+    "season_schedule_note": "官方公告實際於 12/2 開始營業；整體雪季預定至 5/16",
+    "live_camera_url": "https://www.princehotels.co.jp/ski/kagura/livecamera/"
   }
 ]
