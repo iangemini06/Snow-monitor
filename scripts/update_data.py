@@ -160,21 +160,95 @@ def parse_snow_report_page(url, source_name):
     return result
 
 
+def parse_official_snow_report(resort, url):
+    raw = get_bytes(url)
+    page = html.unescape(raw.decode("utf-8", errors="replace"))
+    text = re.sub(r"<script\\b[^>]*>[\\s\\S]*?</script>", " ", page, flags=re.IGNORECASE)
+    text = re.sub(r"<style\\b[^>]*>[\\s\\S]*?</style>", " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\\s+", " ", text)
+    report = {"snow_depth_cm": None, "status": "not_published",
+              "reported_at": None, "source": "雪場官方網站", "source_url": url}
+    # Official pages that publish a dated live snow report.
+    stamp = re.search(r"(?:Last Update|UPDATE|最終更新)\\s*[:：]?\\s*(20\\d{2})[年/-](\\d{1,2})[月/-](\\d{1,2})日?\\s+(\\d{1,2}):(\\d{2})", text, re.IGNORECASE)
+    if stamp:
+        report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
+    rid = resort.get("id")
+    depth = None
+    if rid == "nekoma_north" or rid == "nekoma_south":
+        # NEKOMA publishes separate summit/base readings. Do not infer summit depth from base depth.
+        m_top = re.search(r"積雪（山頂）\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m_base = re.search(r"積雪（山麓）\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        if m_top: report["summit_snow_depth_cm"] = float(m_top.group(1))
+        if m_base: report["base_snow_depth_cm"] = float(m_base.group(1))
+        depth = float(m_top.group(1)) if m_top else (float(m_base.group(1)) if m_base else None)
+        weather = re.search(r"(?:Image: )?(晴れ|晴|くもり|曇り|雨|雪|みぞれ|曇りのち時々雪)", text)
+        temp = re.search(r"(-?\\d+(?:\\.\\d+)?)℃\\s*/\\s*(-?\\d+(?:\\.\\d+)?)℃", text)
+        if weather: report["weather"] = weather.group(1)
+        if temp: report["temperature_min_c"], report["temperature_max_c"] = float(temp.group(1)), float(temp.group(2))
+    elif rid == "grandeco":
+        m = re.search(r"積雪\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        if m: depth = float(m.group(1))
+        weather = re.search(r"天候\\s*(晴れ|晴|曇り|くもり|雨|雪|みぞれ)", text)
+        temp = re.search(r"気温\\s*(-?\\d+(?:\\.\\d+)?)\\s*℃", text)
+        if weather: report["weather"] = weather.group(1)
+        if temp: report["temperature_c"] = float(temp.group(1))
+    elif rid == "akakura_onsen":
+        # The official page has a dated "本日の営業" block; require its own update stamp.
+        m = re.search(r"(?:UPDATE|最終更新).*?\\b(\\d{1,3})\\s*cm", text, re.IGNORECASE)
+        if m: depth = float(m.group(1))
+        temp = re.search(r"\\b(-?\\d{1,2})\\s*℃", text)
+        if temp: report["temperature_c"] = float(temp.group(1))
+    elif rid == "ikenotaira":
+        # The page uses '-' when the resort has no published reading.
+        m = re.search(r"積雪\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        if m: depth = float(m.group(1))
+        weather = re.search(r"天気\\s*([晴曇雪雨強風]+)", text)
+        if weather: report["weather"] = weather.group(1)
+    elif rid == "iwappara":
+        # Iwappara's public page labels the snow field but often leaves the value blank.
+        m = re.search(r"本日の天気.{0,80}?積雪.{0,20}?(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        if m: depth = float(m.group(1))
+    else:
+        m = re.search(r"積雪\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        if m: depth = float(m.group(1))
+    if depth is not None:
+        report["snow_depth_cm"] = depth
+        report["status"] = "reported"
+    if report["reported_at"]:
+        report_time = datetime.strptime(report["reported_at"], "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+        age = (datetime.now(TZ) - report_time).total_seconds() / 3600
+        report["age_hours"] = round(age, 1)
+        if age > 24 and depth is not None:
+            report["status"] = "stale"
+    return report
+
+
 def fetch_resort_snow_report(resort):
     errors = []
-    for url, source in ((resort.get("yukiyama_snow_url"), "Yukiyama"),
-                        (resort.get("official_snow_report_url"), "雪場官方網站")):
-        if not url:
-            continue
+    official_url = resort.get("official_snow_report_url")
+    # Prefer resort-published measurements. A failed/blank official reading must not
+    # be silently replaced by a nearby weather station or a model estimate.
+    if official_url:
         try:
-            report = parse_snow_report_page(url, source)
-            if report["snow_depth_cm"] is not None:
+            official = parse_official_snow_report(resort, official_url)
+            if official.get("snow_depth_cm") is not None or official.get("status") == "stale":
+                return official
+        except Exception as exc:
+            errors.append("官方網站: " + str(exc))
+    # Yukiyama is a secondary resort-report source, not the resort's own website.
+    # Accept only timestamped observations so historical values cannot appear current.
+    yukiyama_url = resort.get("yukiyama_snow_url")
+    if yukiyama_url and resort.get("id") not in ("iwappara", "myoko_suginohara", "ikenotaira", "akakura_kanko"):
+        try:
+            report = parse_snow_report_page(yukiyama_url, "Yukiyama（第三方雪場回報）")
+            if report.get("snow_depth_cm") is not None and report.get("reported_at"):
                 return report
         except Exception as exc:
-            errors.append(source + ": " + str(exc))
+            errors.append("Yukiyama: " + str(exc))
     return {"snow_depth_cm": None, "status": "source_error" if errors else "not_published",
-            "reported_at": None, "source": "Yukiyama／雪場官方網站",
-            "source_url": resort.get("yukiyama_snow_url") or resort.get("official_snow_report_url"),
+            "reported_at": None, "source": "雪場官方網站／第三方雪況回報",
+            "source_url": official_url or yukiyama_url,
             "error": "; ".join(errors) if errors else None}
 
 
