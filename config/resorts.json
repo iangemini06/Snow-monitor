@@ -183,6 +183,24 @@
     "season_schedule_note": "開幕與結束日期依 2026–27 雪季資訊，仍須以官方公告為準"
   },
   {
+    "id": "kandatsu",
+    "name": "神立滑雪場 Kandatsu Snow Resort",
+    "area": "新潟・湯澤",
+    "lat": 36.91,
+    "lon": 138.81,
+    "elevation_m": 730,
+    "jma_station_id": "54841",
+    "jma_station_name": "湯沢",
+    "jma_station_lat": 36.94167,
+    "jma_station_lon": 138.81,
+    "jma_station_elevation_m": 340,
+    "jma_distance_km": 4.3,
+    "jma_station_status": "nearby_reference_station",
+    "official_snow_report_url": "https://www.kandatsu.com/",
+    "forecast_location_note": "神立滑雪場代表預報點；官方雪場海拔約 460–1,000 m，模式取樣海拔暫設約 730 m",
+    "operating_status_url": "https://www.kandatsu.com/"
+  },
+  {
     "id": "kagura",
     "name": "神樂滑雪場 Kagura Ski Resort",
     "area": "新潟・湯澤／三俣",
