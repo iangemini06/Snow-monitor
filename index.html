@@ -18,7 +18,7 @@ main{max-width:1120px;margin:24px auto;padding:0 18px 50px}.toolbar{display:flex
 <main>
 <div class="toolbar"><h2>雪場監測總覽</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="reload">↻ 重新載入資料</button></div></div>
 <div class="status" id="status">正在載入最新資料…</div>
-<div class="notice">資料判讀：目前積雪深度優先採用 Yukiyama 雪場頁面資料，若無法取得則嘗試雪場官方網站；每筆數值均標示來源與更新時間。最近24小時新增降雪與未來24小時預測為 Open-Meteo 模式估算；JMA 數值為附近官方氣象站實測，非雪場山頂數值。</div>
+<div class="notice">資料判讀：目前積雪深度優先採用雪場官方網站；官方資料無法取得或過期時，才採用具明確回報時間的 Yukiyama 第三方雪場回報。未標示更新時間或過舊的資料不當作即時雪況。最近24小時新增降雪與未來24小時預測為 Open-Meteo 模式估算；JMA 數值為附近官方氣象站實測，非雪場山頂數值。</div>
 <div id="cards" class="grid"><div class="loading">正在取得資料…</div></div>
 <h2 class="section">未來 7 天降雪預測比較</h2><div class="panel"><div class="forecast-note"><span><i class="heat-key" style="background:#edf6fc"></i>少量</span><span><i class="heat-key" style="background:#b8d9ed"></i>中等</span><span><i class="heat-key" style="background:#4c91bd"></i>較多</span><span>單位：cm</span></div><div class="source" id="chartNote">各雪場依自己的預報座標與代表點海拔獨立預測。</div><div class="forecast-wrap" id="chart"><div class="empty">資料載入中</div></div><div class="forecast-tip">數值為每日預測降雪量，不是實際觀測；手機可左右滑動查看完整 7 天。</div></div>
 <h2 class="section">資料來源與監測原則</h2>
@@ -26,7 +26,7 @@ main{max-width:1120px;margin:24px auto;padding:0 18px 50px}.toolbar{display:flex
 <tr><td>未來降雪量</td><td>Open-Meteo</td><td>已接入</td><td>數值模式預測，非實測</td></tr>
 <tr><td>模式積雪深度與近24小時降雪</td><td>Open-Meteo</td><td>已接入</td><td>雪場座標模式估算，非實測</td></tr>
 <tr><td>氣象站實測積雪</td><td>日本氣象廳 JMA / AMeDAS</td><td>已串接 3 個站點</td><td>附近觀測站，不代表雪場山頂</td></tr>
-<tr><td>雪場官方積雪</td><td>各雪場官方網站</td><td>擷取方式確認中</td><td>以官方公告位置及時間為準</td></tr>
+<tr><td>雪場官方積雪</td><td>雪場官方網站優先；Yukiyama 僅作有時間戳記的第三方備援</td><td>分雪場逐步接入</td><td>標示來源與回報時間；過期或未公布不冒充即時資料</td></tr>
 </tbody></table></div></div>
 <div class="footer">資料由 GitHub Actions 定時擷取並發布。Open-Meteo：<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">open-meteo.com</a>（請參閱其資料歸屬及授權條款）；日本氣象廳積雪 CSV：<a href="https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv" target="_blank" rel="noreferrer">JMA current snow CSV</a>。雪場代表座標是預報取樣點，不是雪場測量儀器座標。若資料更新失敗，網站會顯示缺值，不會把缺值當成 0 cm。</div>
 </main>
