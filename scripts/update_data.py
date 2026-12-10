@@ -175,6 +175,14 @@ def parse_official_snow_report(resort, url):
         report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
     rid = resort.get("id")
     depth = None
+    # The shared NEKOMA homepage's weather/snow block is currently displayed
+    # alongside North Area status. It is not a separately identified South Area
+    # measurement, so never attribute it to the South Area.
+    if rid == "nekoma_south":
+        return {"snow_depth_cm": None, "status": "not_published",
+                "reported_at": report["reported_at"], "source": "NEKOMA 官方網站",
+                "source_url": url,
+                "note": "官方首頁的積雪欄位未標示為南區數據；南區積雪深度不明，不沿用北區讀值。"}
     if rid == "nekoma_north" or rid == "nekoma_south":
         # NEKOMA publishes separate summit/base readings. Do not infer summit depth from base depth.
         m_top = re.search(r"積雪（山頂）\s*(\d+(?:\.\d+)?)\s*cm", text)
