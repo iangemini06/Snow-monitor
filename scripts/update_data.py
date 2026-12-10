@@ -173,6 +173,11 @@ def parse_official_snow_report(resort, url):
     stamp = re.search(r"(?:Last Update|UPDATE|最終更新)\s*[:：]?\s*(20\d{2})[年/-](\d{1,2})[月/-](\d{1,2})日?\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
     if stamp:
         report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
+    # Ikenotaira's official page shows a date-only update such as 2026.12.09.
+    if not report["reported_at"] and resort.get("id") == "ikenotaira":
+        date_only = re.search(r"(20\\d{2})[./年](\\d{1,2})[./月](\\d{1,2})", text)
+        if date_only:
+            report["reported_at"] = f"{int(date_only.group(1)):04d}-{int(date_only.group(2)):02d}-{int(date_only.group(3)):02d} 00:00"
     # NEKOMA uses "Last updated: MM/DD HH:MM" without the year.
     if not report["reported_at"] and resort.get("id") == "nekoma_north":
         short_stamp = re.search(r"Last updated\s*[:：]?\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
@@ -223,10 +228,10 @@ def parse_official_snow_report(resort, url):
         temp = re.search(r"\b(-?\d{1,2})\s*℃", text)
         if temp: report["temperature_c"] = float(temp.group(1))
     elif rid == "ikenotaira":
-        # The page uses '-' when the resort has no published reading.
-        m = re.search(r"積雪\s*[:：]?\s*(\d+(?:\.\d+)?)\s*cm", text)
+        # Official page labels the value as 積雪 but may omit the "cm" suffix.
+        m = re.search(r"積\\s*雪\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)", text)
         if m: depth = float(m.group(1))
-        weather = re.search(r"天気\s*([晴曇雪雨強風]+)", text)
+        weather = re.search(r"天気\\s*([晴曇雪雨強風]+)", text)
         if weather: report["weather"] = weather.group(1)
     elif rid == "kagura":
         # Official Kagura report explicitly separates summit and base snow depth.
