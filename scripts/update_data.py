@@ -173,6 +173,12 @@ def parse_official_snow_report(resort, url):
     stamp = re.search(r"(?:Last Update|UPDATE|最終更新)\s*[:：]?\s*(20\d{2})[年/-](\d{1,2})[月/-](\d{1,2})日?\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
     if stamp:
         report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
+    # NEKOMA uses "Last updated: MM/DD HH:MM" without the year.
+    if not report["reported_at"] and resort.get("id") == "nekoma_north":
+        short_stamp = re.search(r"Last updated\s*[:：]?\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
+        if short_stamp:
+            year = datetime.now(TZ).year
+            report["reported_at"] = f"{year:04d}-{int(short_stamp.group(1)):02d}-{int(short_stamp.group(2)):02d} {int(short_stamp.group(3)):02d}:{short_stamp.group(4)}"
     # Prince Hotels Kagura page uses a Japanese date line such as
     # 2026年12月6日(日) 7:00A.M. 現在.
     if not report["reported_at"] and resort.get("id") == "kagura":
@@ -245,8 +251,8 @@ def parse_official_snow_report(resort, url):
                 "source_url": url,
                 "note": "官方目前僅公告開幕延期及纜車／雪道運行狀態，未公布雪場積雪深度。"}
     else:
-        m = re.search(r"積雪\s*[:：]?\s*(\d+(?:\.\d+)?)\s*cm", text)
-        if m: depth = float(m.group(1))
+        # Unsupported resort pages must not use generic number+cm scraping.
+        depth = None
     if depth is not None:
         report["snow_depth_cm"] = depth
         report["status"] = "reported"
@@ -518,7 +524,7 @@ def main():
 
     document = {
         "generated_at": datetime.now(TZ).isoformat(),
-        "source_status": "Yukiyama resort snow reports + Open-Meteo forecast model + JMA latest snow observations",
+        "source_status": "Official resort reports (explicit fields) + timestamped Yukiyama fallback + Open-Meteo forecast model + JMA station observations",
         "refresh_interval_hours": 3,
         "jma_source_status": "connected" if jma_rows else "unavailable",
         "jma_source_error": jma_error,
@@ -534,6 +540,22 @@ def main():
             "The model recent 24-hour snowfall is calculated from the previous 24 hourly snowfall values; JMA 24-hour snowfall is a nearby station observation."
         ]
     }
+    # Validate the final dataset before publishing it.
+    configured_ids = [r["id"] for r in resorts]
+    result_ids = [r.get("id") for r in results]
+    if len(configured_ids) != len(set(configured_ids)):
+        raise RuntimeError("Duplicate resort IDs in config/resorts.json")
+    if result_ids != configured_ids:
+        raise RuntimeError("Published resort IDs/order do not match configured resorts")
+    for item in results:
+        snow = item.get("official_snow_report") or {}
+        depth = snow.get("snow_depth_cm")
+        if depth is not None and (not isinstance(depth, (int, float)) or depth < 0):
+            raise RuntimeError(f"Invalid snow depth for {item.get('id')}: {depth!r}")
+        if snow.get("status") == "not_published" and depth is not None:
+            raise RuntimeError(f"not_published resort has a snow depth: {item.get('id')}")
+        if snow.get("status") in ("reported", "stale") and depth is None:
+            raise RuntimeError(f"reported/stale resort has no snow depth: {item.get('id')}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {OUT} with {len(results)} resorts; JMA rows={len(jma_rows)}; errors={len(errors)}")
