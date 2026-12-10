@@ -301,6 +301,15 @@ def fetch_operating_status(resort):
         searchable = re.sub(r"<[^>]+>", " ", searchable)
         searchable = re.sub(r"\s+", " ", searchable)
 
+        if resort.get("id") == "kandatsu":
+            if re.search(r"OPEN延期のお知らせ|OPENを延期|営業開始日.*改めてご案内", searchable):
+                return {"status": "not_open", "label": "尚未開幕｜開幕延期",
+                        "reason": "官方公告：因積雪不足及後續氣溫上升、降雨預報，原定開幕延期；新開幕日期待官方公告。",
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+            if re.search(r"リフト\\s*[（(]\\s*[1-9]\\s*/\\s*5", searchable):
+                return {"status": "operating", "label": "營業中",
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+
         if resort.get("id") in ("nekoma_north", "nekoma_south"):
             if resort.get("id") == "nekoma_north":
                 if re.search(r"北エリア営業中", searchable) and re.search(r"リフト2本4コース", searchable):
