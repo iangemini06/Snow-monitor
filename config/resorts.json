@@ -194,10 +194,10 @@
     "jma_station_lat": 36.94167,
     "jma_station_lon": 138.81,
     "jma_station_elevation_m": 340,
-    "jma_distance_km": 4.3,
+    "jma_distance_km": 3.5,
     "jma_station_status": "nearby_reference_station",
     "official_snow_report_url": "https://www.kandatsu.com/",
-    "forecast_location_note": "神立滑雪場代表預報點；官方雪場海拔約 460–1,000 m，模式取樣海拔暫設約 730 m",
+    "forecast_location_note": "神立滑雪場代表預報點；座標及 730 m 代表海拔為模式取樣估值，非雪場實測點。JMA 湯澤站距離約 3.5 km，僅作附近參考。",
     "operating_status_url": "https://www.kandatsu.com/"
   },
   {
