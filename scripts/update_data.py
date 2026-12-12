@@ -308,7 +308,7 @@ def fetch_resort_snow_report(resort):
 
 
 def fetch_operating_status(resort):
-    url = resort.get("operating_status_url")
+    url = resort.get("operating_status_url") or resort.get("official_snow_report_url")
     if not url:
         return {"status": "unknown", "label": "尚未取得官方營運公告",
                 "source_url": resort.get("official_snow_report_url")}
