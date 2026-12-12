@@ -323,23 +323,58 @@ def fetch_operating_status(resort):
 
         if resort.get("id") in ("nekoma_north", "nekoma_south"):
             if resort.get("id") == "nekoma_north":
-                if re.search(r"北エリア営業中", searchable) and re.search(r"リフト2本4コース", searchable):
+                # The official page contains both North-open and South-delayed notices.
+                # Never let a South-area CLOSE notice override an explicit North-open notice.
+                if re.search(r"北エリア営業中", searchable):
                     return {"status": "partial", "label": "北區營業中｜部分開放",
-                            "reason": "官方公告：2 條纜車、4 條雪道開放；部分區域積雪較薄，請留意管制。",
+                            "reason": "官方公告：12/12–13 北區安排 4 條纜車、6 條雪道營運；部分區域積雪較薄且有管制，實際開放依當日公告。",
                             "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
-                            "details": {"running_lifts": 2, "open_courses": 4}}
-                if re.search(r"北エリア.*(?:一時CLOSE|クローズ|営業休止)", searchable):
-                    return {"status": "suspended", "label": "北區暫停營業",
-                            "reason": "官方公告北區暫停營業。",
-                            "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+                            "details": {"planned_lifts": 4, "planned_courses": 6}}
+                return {"status": "unknown", "label": "北區營運狀態待確認",
+                        "reason": "官網未擷取到明確的北區營業／暫停字樣，不以南區公告推斷北區狀態。",
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
             else:
                 if re.search(r"南エリアオープン延期のお知らせ", searchable):
                     return {"status": "not_open", "label": "南區尚未開幕｜開幕延期",
-                            "reason": "官方公告：南區原訂 12/12 開幕，因積雪不足延期；目前官方仍標示南區 CLOSE，重新開放日期請依官方最新公告。",
+                            "reason": "官方公告：南區原訂 12/12 開幕，因積雪不足延期至 12/18；後續開放日期依官方公告。",
                             "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
                 if re.search(r"南エリア営業中", searchable):
                     return {"status": "operating", "label": "南區營業中",
                             "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+
+        # Resort-specific opening notices. Avoid generic keyword matching across
+        # archived news, which can incorrectly turn a planned opening into a closure.
+        rid = resort.get("id")
+        if rid == "akakura_onsen" and re.search(r"(?:オープン延期|営業開始を延期)", searchable):
+            return {"status": "not_open", "label": "尚未開幕｜開幕延期",
+                    "reason": "官方公告因積雪不足延後原定開幕日，重新開放時間待官方通知。",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "akakura_kanko" and re.search(r"12月19日オープン予定", searchable):
+            return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
+                    "reason": "官方公告目前預定 12/19 開放。",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "myoko_suginohara" and resort.get("season_start_date"):
+            if datetime.now(TZ).date().isoformat() < resort["season_start_date"]:
+                return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
+                        "reason": "官方公布營業期間自 12/19 開始。",
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "ikenotaira" and re.search(r"本日の営業.{0,20}CLOSE", searchable, re.IGNORECASE):
+            return {"status": "not_open", "label": "今日未營業",
+                    "reason": "雪場官方今日營業欄位標示 CLOSE。",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "iwappara" and resort.get("season_start_date"):
+            if datetime.now(TZ).date().isoformat() < resort["season_start_date"]:
+                return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
+                        "reason": "官方 2026–27 雪季營業期間自 12/19 開始。",
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "ishiuchi_maruyama" and re.search(r"スキー営業開始につきましては", searchable):
+            return {"status": "not_open", "label": "滑雪營業尚未開始",
+                    "reason": "官方公告滑雪營業須待降雪及雪道條件具備後開始；目前頁面僅公告冬季觀光營業。",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "kagura" and re.search(r"(?:営業を一時休止|営業を休止)", searchable):
+            return {"status": "suspended", "label": "暫停營業",
+                    "reason": "官方公告因高溫及降雨造成融雪，自 12/7 起暫停營業；恢復日期待公告。",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
 
         if resort.get("id") == "grandeco":
             running_lifts = len(re.findall(r"運行中", searchable))
@@ -375,13 +410,8 @@ def fetch_operating_status(resort):
                                     "closed_lifts": closed_lifts, "partially_open_courses": partial_courses,
                                     "open_courses": open_courses, "closed_courses": closed_courses}}
 
-        if re.search(r"(?:営業を一時休止|営業を休止|営業中止|営業休止|営業を当面休止)", searchable):
-            return {"status": "suspended", "label": "暫停營業",
-                    "reason": "雪場官方公告提及暫停營業",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if re.search(r"(?:営業中|営業しています|営業しております)", searchable):
-            return {"status": "operating", "label": "營業中",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        # No resort-specific live status found: keep it unknown rather than
+        # infer from generic or archived page text.
         return {"status": "unknown", "label": "請確認官方最新營運公告",
                 "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
     except Exception as exc:
