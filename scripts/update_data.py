@@ -376,6 +376,11 @@ def fetch_operating_status(resort):
             return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
                     "reason": "官方公告目前預定 12/19 開放。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "myoko_suginohara" and re.search(r"(?:オープン日延期のお知らせ|オープンを延期|営業開始を延期)", searchable):
+            return {"status": "not_open", "label": "尚未開幕｜預定 12/26（原定12/19延期）",
+                    "reason": "官方 12/16 公告：因積雪不足，原定 12/19 開幕延期；目前暫定 12/26，仍須以雪場正式公告及雪況為準。",
+                    "source_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation",
+                    "checked_at": datetime.now(TZ).isoformat()}
         if rid == "myoko_suginohara" and resort.get("season_start_date"):
             if datetime.now(TZ).date().isoformat() < resort["season_start_date"]:
                 return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
