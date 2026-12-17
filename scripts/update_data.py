@@ -385,14 +385,21 @@ def fetch_operating_status(resort):
             return {"status": "not_open", "label": "今日未營業",
                     "reason": "雪場官方今日營業欄位標示 CLOSE。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "iwappara" and re.search(r"12月19日のオープンは延期", searchable):
+            return {"status": "not_open", "label": "尚未開幕｜12/19 開幕延期",
+                    "reason": "官方 12/17 公告：因降雪不足，原定 12/19 開幕延期；新的開放日期待官方公布。",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         if rid == "iwappara" and resort.get("season_start_date"):
             if datetime.now(TZ).date().isoformat() < resort["season_start_date"]:
                 return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
                         "reason": "官方 2026–27 雪季營業期間自 12/19 開始。",
                         "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         if rid == "ishiuchi_maruyama" and re.search(r"スキー営業開始につきましては", searchable):
-            return {"status": "not_open", "label": "滑雪營業尚未開始",
-                    "reason": "官方公告滑雪營業須待降雪及雪道條件具備後開始；目前頁面僅公告冬季觀光營業。",
+            delayed = bool(re.search(r"現在見合わせしております|営業開始を見合わせ", searchable))
+            label = "尚未開放滑雪｜12/18 開幕暫緩" if delayed else "滑雪營業尚未開始"
+            reason = ("官方 12/17 08:00 更新：原定 12/18 的滑雪營業目前暫緩，待降雪使雪道條件具備後才開始；12/18 預定開始的是冬季觀光設施／觀光纜車，並非滑雪營業。"
+                      if delayed else "官方公告滑雪營業須待降雪及雪道條件具備後開始。")
+            return {"status": "not_open", "label": label, "reason": reason,
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         if rid == "kagura" and re.search(r"(?:12月7日以降営業中止のお知らせ|営業を一時休止|営業を休止|営業中止)", searchable):
             return {"status": "suspended", "label": "暫停營業｜12/7 起",
