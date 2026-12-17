@@ -1,16 +1,16 @@
 # Snow Monitor｜日本雪場雪況監測
 
-公開版靜態網站，監測五個日本滑雪區域：Grandeco Snow Resort、NEKOMA Mountain 北區、赤倉溫泉、赤倉觀光 AKAKAN、岩原 Iwappara。
+公開版靜態網站，監測 10 個日本雪場／分區：Grandeco Snow Resort、NEKOMA Mountain 北區與南區、赤倉溫泉、赤倉觀光 AKAKAN、妙高杉之原、池之平溫泉、岩原、石打丸山及神樂。
 
 ## 功能
 - Open-Meteo 逐小時天氣及降雪預測
 - 未來 24 小時預測降雪量
 - 模式積雪深度、氣溫、風速及降水機率
-- 每 3 小時 GitHub Actions 自動更新資料
-- GitHub Pages 公開網站
+- 每 3 小時由 GitHub Actions 自動擷取並更新資料
+- Cloudflare Pages 公開網站（由 GitHub Repository 觸發部署；需確認 Cloudflare 專案已連結此 Repository）
 
 ## 部署
-Workflow 位於 `.github/workflows/site.yml`。請在 GitHub Repository 的 Settings → Pages，將 Build and deployment 的 Source 設為 **GitHub Actions**。之後可在 Actions 頁面手動執行 `Snow Monitor refresh and deploy`，或等待排程執行。
+Workflow 位於 `.github/workflows/site.yml`。Push 至 `main`、每 3 小時排程或手動執行 `Snow Monitor refresh and deploy` 時，會重新擷取雪況並提交 `data/latest.json`。Cloudflare Pages 應設定為連結此 Repository 的 `main` 分支，以便在提交後自動部署。
 
 ## 資料限制
 1. Open-Meteo 的 snowfall 與 snow_depth 是數值模式輸出，不是雪場實測。
