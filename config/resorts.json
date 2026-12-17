@@ -185,7 +185,8 @@
     "season_date_label": "2026/12/19–2027/03/28",
     "season_schedule_source_url": "https://japowguides.com/news/iwappara-open-2627-en",
     "season_schedule_source_type": "secondary",
-    "season_schedule_note": "官方 12/17 公告：原定 12/19 開幕因積雪不足延期，新的開放日期待官方公布。"
+    "season_schedule_note": "官方 12/17 公告：原定 12/19 開幕因積雪不足延期，新的開放日期待官方公布。",
+    "operating_status_url": "https://iwa-ppara.com/price/"
   },
   {
     "id": "ishiuchi_maruyama",
@@ -230,7 +231,7 @@
     "official_snow_report_url": "https://www.princehotels.co.jp/ski/kagura/winter/",
     "forecast_location_note": "神樂滑雪場代表預報點；官方雪場海拔範圍 620–1,845 m，模式取樣點海拔暫設約 1,200 m",
     "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/133",
-    "operating_status_url": "https://www.princehotels.co.jp/ski/kagura/winter/",
+    "operating_status_url": "https://www.princehotels.co.jp/ski/kagura/informations/2026winter_notice/",
     "season_start_date": "2026-12-02",
     "season_end_date": "2027-05-16",
     "season_date_label": "2026/12/02–2027/05/16",
