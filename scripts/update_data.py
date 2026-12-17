@@ -326,17 +326,36 @@ def fetch_operating_status(resort):
                 # The official page contains both North-open and South-delayed notices.
                 # Never let a South-area CLOSE notice override an explicit North-open notice.
                 if re.search(r"北エリア営業中", searchable):
+                    # Read lift/trail counts from the current official notice instead of
+                    # retaining a dated opening-day snapshot.
+                    counts = re.search(r"リフト\s*(\d+)\s*本[、,]\s*コース\s*(\d+)\s*本", searchable)
+                    update = re.search(r"最終更新\s*[:：]?\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", searchable)
+                    detail = ""
+                    if counts:
+                        detail = f"目前 {counts.group(1)} 條纜車、{counts.group(2)} 條雪道營運"
+                    else:
+                        detail = "官方公告北區營業中"
+                    if update:
+                        detail += f"；官網頁面更新：{int(update.group(1))}/{int(update.group(2))} {update.group(3)}:{update.group(4)}"
+                    detail += "；官方提醒雪量偏薄、未壓雪且部分區域有管制"
                     return {"status": "partial", "label": "北區營業中｜部分開放",
-                            "reason": "官方公告：12/12–13 北區安排 4 條纜車、6 條雪道營運；部分區域積雪較薄且有管制，實際開放依當日公告。",
+                            "reason": detail,
                             "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
-                            "details": {"planned_lifts": 4, "planned_courses": 6}}
+                            "details": {"operating_lifts": int(counts.group(1)) if counts else None,
+                                        "operating_courses": int(counts.group(2)) if counts else None}}
                 return {"status": "unknown", "label": "北區營運狀態待確認",
                         "reason": "官網未擷取到明確的北區營業／暫停字樣，不以南區公告推斷北區狀態。",
                         "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
             else:
                 if re.search(r"南エリアオープン延期のお知らせ", searchable):
-                    return {"status": "not_open", "label": "南區尚未開幕｜開幕延期",
-                            "reason": "官方公告：南區原訂 12/12 開幕，因積雪不足延期至 12/18；後續開放日期依官方公告。",
+                    if re.search(r"12月19日（土）以降もクローズを継続", searchable):
+                        reason = "官方最新公告：南區因積雪不足，12/19 起仍持續關閉；須達到足夠積雪後才會開放。"
+                        label = "南區尚未開放｜12/19 起持續關閉"
+                    else:
+                        reason = "官方公告南區開幕延期；重新開放日期依官方最新公告為準。"
+                        label = "南區尚未開幕｜開幕延期"
+                    return {"status": "not_open", "label": label,
+                            "reason": reason,
                             "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
                 if re.search(r"南エリア営業中", searchable):
                     return {"status": "operating", "label": "南區營業中",
@@ -348,6 +367,10 @@ def fetch_operating_status(resort):
         if rid == "akakura_onsen" and re.search(r"(?:オープン延期|営業開始を延期)", searchable):
             return {"status": "not_open", "label": "尚未開幕｜開幕延期",
                     "reason": "官方公告因積雪不足延後原定開幕日，重新開放時間待官方通知。",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "akakura_kanko" and re.search(r"(?:オープン延期のお知らせ|オープンは.{0,20}延期|延期いたします)", searchable):
+            return {"status": "not_open", "label": "尚未開幕｜12/19 開幕延期",
+                    "reason": "官方 12/16 公告：原定 12/19 開放因積雪不足延期，新的營業開始日尚未公布。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         if rid == "akakura_kanko" and re.search(r"12月19日オープン予定", searchable):
             return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
@@ -371,9 +394,9 @@ def fetch_operating_status(resort):
             return {"status": "not_open", "label": "滑雪營業尚未開始",
                     "reason": "官方公告滑雪營業須待降雪及雪道條件具備後開始；目前頁面僅公告冬季觀光營業。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "kagura" and re.search(r"(?:営業を一時休止|営業を休止)", searchable):
-            return {"status": "suspended", "label": "暫停營業",
-                    "reason": "官方公告因高溫及降雨造成融雪，自 12/7 起暫停營業；恢復日期待公告。",
+        if rid == "kagura" and re.search(r"(?:12月7日以降営業中止のお知らせ|営業を一時休止|営業を休止|営業中止)", searchable):
+            return {"status": "suspended", "label": "暫停營業｜12/7 起",
+                    "reason": "官方公告因高溫及降雨造成融雪，自 12/7 起暫停營業，恢復日期未定；田代區原定 12/19 開放亦已延期。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
 
         if resort.get("id") == "grandeco":
