@@ -406,9 +406,13 @@ def fetch_operating_status(resort):
                       if delayed else "官方公告滑雪營業須待降雪及雪道條件具備後開始。")
             return {"status": "not_open", "label": label, "reason": reason,
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "kagura" and re.search(r"12月19日（土）・20日（日）のかぐらエリアの営業を見合わせ", searchable):
+            return {"status": "suspended", "label": "暫停營業｜12/19–20 已公告停運",
+                    "reason": "官方 12/16 最新公告：12/19、20 神樂區因積雪與氣象條件不佳停止營業；12/21 起是否恢復，將依後續降雪及雪場狀況另行公告。田代區原定 12/19 開放亦已延期。",
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         if rid == "kagura" and re.search(r"(?:12月7日以降営業中止のお知らせ|営業を一時休止|営業を休止|営業中止)", searchable):
-            return {"status": "suspended", "label": "暫停營業｜12/7 起",
-                    "reason": "官方公告因高溫及降雨造成融雪，自 12/7 起暫停營業，恢復日期未定；田代區原定 12/19 開放亦已延期。",
+            return {"status": "suspended", "label": "暫停營業｜官方公告",
+                    "reason": "官方公告雪場目前暫停營業；恢復日期依最新營運公告及雪況另行確認。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
 
         if resort.get("id") == "grandeco":
