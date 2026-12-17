@@ -113,7 +113,8 @@
     "season_date_label": "2026/12/19–2027/05/05",
     "season_schedule_source_url": "https://akr-ski.com/slope/",
     "season_schedule_source_type": "official",
-    "live_camera_url": "https://akr-ski.com/"
+    "live_camera_url": "https://akr-ski.com/",
+    "operating_status_url": "https://akr-ski.com/news/post1688/"
   },
   {
     "id": "myoko_suginohara",
