@@ -1,55 +1,10 @@
 {
-  "generated_at": "2026-12-21T03:50:13.545293+09:00",
+  "generated_at": "2026-12-21T06:50:15.877113+09:00",
   "source_status": "Official resort reports (explicit fields) + timestamped Yukiyama fallback + Open-Meteo forecast model + JMA station observations",
   "refresh_interval_hours": 3,
   "jma_source_status": "connected",
   "jma_source_error": null,
-  "jma_stations": [
-    {
-      "station_id": "36276",
-      "station_name": "猪苗代",
-      "resorts": [
-        "Grandeco Snow Resort",
-        "NEKOMA Mountain 北區",
-        "NEKOMA Mountain 南區"
-      ],
-      "distance_by_resort_km": {
-        "Grandeco Snow Resort": 17.2,
-        "NEKOMA Mountain 北區": 9.7,
-        "NEKOMA Mountain 南區": 8.1
-      }
-    },
-    {
-      "station_id": "54816",
-      "station_name": "関山",
-      "resorts": [
-        "妙高杉之原 Myoko Suginohara",
-        "池之平溫泉 ALPEN BLICK",
-        "赤倉溫泉 Akakura Onsen",
-        "赤倉觀光 AKAKAN"
-      ],
-      "distance_by_resort_km": {
-        "赤倉溫泉 Akakura Onsen": 6.2,
-        "赤倉觀光 AKAKAN": 7.3,
-        "妙高杉之原 Myoko Suginohara": 9.2,
-        "池之平溫泉 ALPEN BLICK": 8.8
-      }
-    },
-    {
-      "station_id": "54841",
-      "station_name": "湯沢",
-      "resorts": [
-        "岩原 Iwappara",
-        "石打丸山滑雪場 Ishiuchi Maruyama",
-        "神樂滑雪場 Kagura Ski Resort"
-      ],
-      "distance_by_resort_km": {
-        "岩原 Iwappara": 3.1,
-        "石打丸山滑雪場 Ishiuchi Maruyama": 3.6,
-        "神樂滑雪場 Kagura Ski Resort": 10.3
-      }
-    }
-  ],
+  "jma_stations": [],
   "resorts": [
     {
       "id": "grandeco",
@@ -182,7 +137,9 @@
         "distance_from_resort_km": 17.2,
         "station_elevation_m": 519,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     },
     {
       "id": "nekoma_north",
@@ -307,7 +264,9 @@
         "distance_from_resort_km": 9.7,
         "station_elevation_m": 519,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     },
     {
       "id": "nekoma_south",
@@ -428,7 +387,9 @@
         "distance_from_resort_km": 8.1,
         "station_elevation_m": 519,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     },
     {
       "id": "akakura_onsen",
@@ -549,7 +510,9 @@
         "distance_from_resort_km": 6.2,
         "station_elevation_m": 350,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     },
     {
       "id": "akakura_kanko",
@@ -671,7 +634,9 @@
         "distance_from_resort_km": 7.3,
         "station_elevation_m": 350,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     },
     {
       "id": "myoko_suginohara",
@@ -794,7 +759,9 @@
         "distance_from_resort_km": 9.2,
         "station_elevation_m": 350,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     },
     {
       "id": "ikenotaira",
@@ -916,7 +883,9 @@
         "distance_from_resort_km": 8.8,
         "station_elevation_m": 350,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     },
     {
       "id": "iwappara",
@@ -1037,7 +1006,9 @@
         "distance_from_resort_km": 3.1,
         "station_elevation_m": 340,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     },
     {
       "id": "ishiuchi_maruyama",
@@ -1161,7 +1132,9 @@
         "distance_from_resort_km": 3.6,
         "station_elevation_m": 340,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     },
     {
       "id": "kagura",
@@ -1287,10 +1260,53 @@
         "distance_from_resort_km": 10.3,
         "station_elevation_m": 340,
         "status": "observed"
-      }
+      },
+      "data_status": "stale",
+      "data_error": "HTTP Error 429: Too Many Requests"
     }
   ],
-  "errors": [],
+  "errors": [
+    {
+      "resort": "grandeco",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "resort": "nekoma_north",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "resort": "nekoma_south",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "resort": "akakura_onsen",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "resort": "akakura_kanko",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "resort": "myoko_suginohara",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "resort": "ikenotaira",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "resort": "iwappara",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "resort": "ishiuchi_maruyama",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "resort": "kagura",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
   "data_notes": [
     "Open-Meteo snowfall and snow depth are model outputs, not resort measurements.",
     "JMA snow depth is an official station observation, not the snow depth at the ski resort.",
