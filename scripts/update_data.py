@@ -180,7 +180,7 @@ def parse_official_snow_report(resort, url):
             report["reported_at"] = f"{int(date_only.group(1)):04d}-{int(date_only.group(2)):02d}-{int(date_only.group(3)):02d} 00:00"
     # NEKOMA uses "Last updated: MM/DD HH:MM" without the year.
     if not report["reported_at"] and resort.get("id") == "nekoma_north":
-        short_stamp = re.search(r"Last updated\s*[:：]?\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
+        short_stamp = re.search(r"(?:Last updated|最終更新)\s*[:：]?\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
         if short_stamp:
             year = datetime.now(TZ).year
             report["reported_at"] = f"{year:04d}-{int(short_stamp.group(1)):02d}-{int(short_stamp.group(2)):02d} {int(short_stamp.group(3)):02d}:{short_stamp.group(4)}"
@@ -205,8 +205,8 @@ def parse_official_snow_report(resort, url):
                 "note": "官方首頁的積雪欄位未標示為南區數據；南區積雪深度不明，不沿用北區讀值。"}
     if rid == "nekoma_north" or rid == "nekoma_south":
         # NEKOMA publishes separate summit/base readings. Do not infer summit depth from base depth.
-        m_top = re.search(r"積雪（山頂）\s*(\d+(?:\.\d+)?)\s*cm", text)
-        m_base = re.search(r"積雪（山麓）\s*(\d+(?:\.\d+)?)\s*cm", text)
+        m_top = re.search(r"積雪\s*[（(]\s*山頂\s*[）)]\s*(\d+(?:\.\d+)?)\s*(?:cm|㎝)", text)
+        m_base = re.search(r"積雪\s*[（(]\s*山麓\s*[）)]\s*(\d+(?:\.\d+)?)\s*(?:cm|㎝)", text)
         if m_top: report["summit_snow_depth_cm"] = float(m_top.group(1))
         if m_base: report["base_snow_depth_cm"] = float(m_base.group(1))
         depth = float(m_top.group(1)) if m_top else (float(m_base.group(1)) if m_base else None)
@@ -223,13 +223,13 @@ def parse_official_snow_report(resort, url):
         if temp: report["temperature_c"] = float(temp.group(1))
     elif rid == "akakura_onsen":
         # The official page has a dated "本日の営業" block; require its own update stamp.
-        m = re.search(r"(?:UPDATE|最終更新).*?\b(\d{1,3})\s*cm", text, re.IGNORECASE)
+        m = re.search(r"(?:UPDATE|最終更新).*?\b(\d{1,3})\s*(?:cm|㎝)", text, re.IGNORECASE)
         if m: depth = float(m.group(1))
         temp = re.search(r"\b(-?\d{1,2})\s*℃", text)
         if temp: report["temperature_c"] = float(temp.group(1))
     elif rid == "ikenotaira":
         # Official page labels the value as 積雪 but may omit the "cm" suffix.
-        m = re.search(r"積\s*雪\s*[:：]?\s*(\d+(?:\.\d+)?)", text)
+        m = re.search(r"\[?\s*積\s*雪\s*\]?\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(?:cm|㎝)?", text)
         if m: depth = float(m.group(1))
         weather = re.search(r"天気\s*([晴曇雪雨強風]+)", text)
         if weather: report["weather"] = weather.group(1)
@@ -390,7 +390,7 @@ def fetch_operating_status(resort):
             return {"status": "not_open", "label": "今日未營業",
                     "reason": "雪場官方今日營業欄位標示 CLOSE。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "iwappara" and re.search(r"12月19日のオープンは延期", searchable):
+        if rid == "iwappara" and re.search(r"(?:12月19日のオープンは延期|オープンは延期しております|オープンを延期しております)", searchable):
             return {"status": "not_open", "label": "尚未開幕｜12/19 開幕延期",
                     "reason": "官方 12/17 公告：因降雪不足，原定 12/19 開幕延期；新的開放日期待官方公布。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
@@ -405,6 +405,16 @@ def fetch_operating_status(resort):
             reason = ("官方 12/17 08:00 更新：原定 12/18 的滑雪營業目前暫緩，待降雪使雪道條件具備後才開始；12/18 預定開始的是冬季觀光設施／觀光纜車，並非滑雪營業。"
                       if delayed else "官方公告滑雪營業須待降雪及雪道條件具備後開始。")
             return {"status": "not_open", "label": label, "reason": reason,
+                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "kagura" and re.search(r"12月23日（水）より営業を再開", searchable):
+            reopen_date = datetime(2026, 12, 23).date()
+            today = datetime.now(TZ).date()
+            if today < reopen_date:
+                return {"status": "scheduled", "label": "12/23 預定恢復營業",
+                        "reason": "官方 12/21 公告：神樂區 12/23 起恢復營業；田代區預計 12/26 以後開放。恢復當日仍以即時纜車與雪道資訊為準。",
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+            return {"status": "unknown", "label": "已到公告恢復日｜待確認即時運行",
+                    "reason": "官方公告神樂區自 12/23 恢復營業；此頁為恢復公告，尚不能代替當日纜車及雪道即時運行資訊。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         if rid == "kagura" and re.search(r"12月19日（土）・20日（日）のかぐらエリアの営業を見合わせ", searchable):
             return {"status": "suspended", "label": "暫停營業｜12/19–20 已公告停運",
