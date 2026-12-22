@@ -139,7 +139,7 @@
     "season_schedule_source_type": "official_start_secondary_end",
     "season_schedule_note": "官方 12/16 公告：原定 12/19 開幕因積雪不足延期，目前暫定 12/26，仍以雪場正式公告為準。",
     "live_camera_url": "https://www.princehotels.co.jp/ski/myoko/livecamera/",
-    "operating_status_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation"
+    "operating_status_url": "https://www.princehotels.co.jp/ski/myoko/winter/"
   },
   {
     "id": "ikenotaira",
@@ -232,7 +232,7 @@
     "official_snow_report_url": "https://www.princehotels.co.jp/ski/kagura/winter/",
     "forecast_location_note": "神樂滑雪場代表預報點；官方雪場海拔範圍 620–1,845 m，模式取樣點海拔暫設約 1,200 m",
     "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/133",
-    "operating_status_url": "https://www.princehotels.co.jp/ski/kagura/informations/2026winter_notice/",
+    "operating_status_url": "https://www.princehotels.co.jp/ski/kagura/informations/2026winter_reopen/",
     "season_start_date": "2026-12-02",
     "season_end_date": "2027-05-16",
     "season_date_label": "2026/12/02–2027/05/16",
