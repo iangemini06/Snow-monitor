@@ -232,13 +232,13 @@
     "jma_station_status": "verified_snow_station",
     "official_snow_report_url": "https://iwa-ppara.com/",
     "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/131",
-    "season_start_date": "2026-12-19",
+    "season_start_date": "2026-12-28",
     "season_end_date": "2027-03-28",
-    "season_date_label": "2026/12/19–2027/03/28",
-    "season_schedule_source_url": "https://japowguides.com/news/iwappara-open-2627-en",
-    "season_schedule_source_type": "secondary",
-    "season_schedule_note": "官方 12/17 公告：原定 12/19 開幕因積雪不足延期，新的開放日期待官方公布。",
-    "operating_status_url": "https://iwa-ppara.com/price/"
+    "season_date_label": "2026/12/28–2027/03/28",
+    "season_schedule_source_url": "https://iwa-ppara.com/",
+    "season_schedule_source_type": "official",
+    "season_schedule_note": "官方首頁最新公告：2026/12/28 起於中腹區域開放；接駁及定期巴士自開放日起運行。12/26 官方雪況頁仍提示積雪不足、營業延期，請留意官網最新營運公告。",
+    "operating_status_url": "https://iwa-ppara.com/"
   },
   {
     "id": "ishiuchi_maruyama",
