@@ -160,6 +160,51 @@ def parse_snow_report_page(url, source_name):
     return result
 
 
+
+def parse_snowjapan_report(resort):
+    """Fallback compiled from ski areas' own published reports; missing rows stay unknown."""
+    aliases = {
+        "grandeco": "Grandeco Snow Resort",
+        "nekoma_north": "Hoshino Resorts NEKOMA Mountain",
+        "akakura_kanko": "Akakura Kanko Resort",
+        "ikenotaira": "Ikenotaira Onsen Alpen Blick",
+        "shirakaba_kokusai": "Shirakaba Kogen Kokusai",
+        "shirakaba_2in1": "Shirakaba 2in1",
+        "kurumayama": "Kurumayama Kogen SKYPARK",
+        "kagura": "Kagura",
+    }
+    name = aliases.get(resort.get("id"))
+    if not name:
+        return None
+    url = "https://www.snowjapan.com/official-ski-area-snow-depth"
+    raw = get_bytes(url)
+    page = html.unescape(raw.decode("utf-8", errors="replace"))
+    text = re.sub(r"<[^>]+>", " ", page)
+    text = re.sub(r"\\s+", " ", text)
+    pos = text.lower().find(name.lower())
+    if pos < 0:
+        return None
+    # In this table the first depth value immediately before the resort name is
+    # the resort-reported depth; the following value is the change since last report.
+    before = text[max(0, pos - 140):pos]
+    values = re.findall(r"(\\d+(?:\\.\\d+)?)\\s*cm", before, re.IGNORECASE)
+    if not values:
+        return None
+    depth = float(values[-2] if len(values) >= 2 else values[-1])
+    stamp = re.search(r"Updated at\\s+(\\d{1,2}):(\\d{2})(am|pm)\\s+on\\s+(\\d{1,2})(?:st|nd|rd|th)\\s+([A-Za-z]+)\\s+(20\\d{2})", text, re.IGNORECASE)
+    reported_at = None
+    if stamp:
+        month = datetime.strptime(stamp.group(5), "%B").month
+        hour = int(stamp.group(1)) % 12 + (12 if stamp.group(3).lower() == "pm" else 0)
+        reported_at = f"{int(stamp.group(6)):04d}-{month:02d}-{int(stamp.group(4)):02d} {hour:02d}:{stamp.group(2)}"
+    result = {"snow_depth_cm": depth, "status": "reported", "reported_at": reported_at,
+              "source": "SnowJapan（雪場官方資料彙整）", "source_url": url}
+    if reported_at:
+        report_time = datetime.strptime(reported_at, "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+        result["age_hours"] = round((datetime.now(TZ) - report_time).total_seconds() / 3600, 1)
+    return result
+
+
 def parse_official_snow_report(resort, url):
     raw = get_bytes(url)
     page = html.unescape(raw.decode("utf-8", errors="replace"))
@@ -283,6 +328,14 @@ def fetch_resort_snow_report(resort):
                 return official
         except Exception as exc:
             errors.append("官方網站: " + str(exc))
+    # SnowJapan compiles dated resort-published readings and is checked before app reports.
+    # A missing row means unavailable, not zero.
+    try:
+        compiled = parse_snowjapan_report(resort)
+        if compiled and compiled.get("snow_depth_cm") is not None:
+            return compiled
+    except Exception as exc:
+        errors.append("SnowJapan: " + str(exc))
     # Yukiyama is a secondary resort-report source, not the resort's own website.
     # Accept only timestamped observations so historical values cannot appear current.
     yukiyama_url = resort.get("yukiyama_snow_url")
@@ -290,11 +343,17 @@ def fetch_resort_snow_report(resort):
         try:
             secondary = parse_snow_report_page(yukiyama_url, "Yukiyama（第三方雪場回報）")
             if secondary.get("snow_depth_cm") is not None and secondary.get("reported_at"):
+                # Yukiyama's 0 cm can mean no current user report; do not present it
+                # as measured resort depth. Official/compiled resort readings take precedence.
+                if float(secondary["snow_depth_cm"]) == 0:
+                    secondary = None
+                if secondary is None:
+                    pass
                 # Use Yukiyama only after the official page was successfully read
                 # and did not publish a numeric depth (or no official URL exists).
-                if not official_url or (official is not None and official.get("snow_depth_cm") is None):
+                if secondary is not None and (not official_url or (official is not None and official.get("snow_depth_cm") is None)):
                     return secondary
-                if secondary.get("age_hours", 1e9) < official.get("age_hours", 1e9):
+                if secondary is not None and secondary.get("age_hours", 1e9) < official.get("age_hours", 1e9):
                     return secondary
         except Exception as exc:
             errors.append("Yukiyama: " + str(exc))
