@@ -180,18 +180,18 @@ def parse_snowjapan_report(resort):
     raw = get_bytes(url)
     page = html.unescape(raw.decode("utf-8", errors="replace"))
     text = re.sub(r"<[^>]+>", " ", page)
-    text = re.sub(r"\\s+", " ", text)
+    text = re.sub(r"\s+", " ", text)
     pos = text.lower().find(name.lower())
     if pos < 0:
         return None
     # In this table the first depth value immediately before the resort name is
     # the resort-reported depth; the following value is the change since last report.
     before = text[max(0, pos - 140):pos]
-    values = re.findall(r"(\\d+(?:\\.\\d+)?)\\s*cm", before, re.IGNORECASE)
+    values = re.findall(r"(\d+(?:\.\d+)?)\s*cm", before, re.IGNORECASE)
     if not values:
         return None
     depth = float(values[-2] if len(values) >= 2 else values[-1])
-    stamp = re.search(r"Updated at\\s+(\\d{1,2}):(\\d{2})(am|pm)\\s+on\\s+(\\d{1,2})(?:st|nd|rd|th)\\s+([A-Za-z]+)\\s+(20\\d{2})", text, re.IGNORECASE)
+    stamp = re.search(r"Updated at\s+(\d{1,2}):(\d{2})(am|pm)\s+on\s+(\d{1,2})(?:st|nd|rd|th)\s+([A-Za-z]+)\s+(20\d{2})", text, re.IGNORECASE)
     reported_at = None
     if stamp:
         month = datetime.strptime(stamp.group(5), "%B").month
