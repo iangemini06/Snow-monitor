@@ -425,6 +425,29 @@ def fetch_operating_status(resort):
                     "reason": "官方公告雪場目前暫停營業；恢復日期依最新營運公告及雪況另行確認。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
 
+        if rid == "kurumayama":
+            # The official live report lists snow depth, open courses and operating lifts.
+            depth_match = re.search(r"積雪\s*[：:]?\s*(\d+)\s*cm", searchable)
+            course_open = bool(re.search(r"ファミリーコース\s*[：:]?\s*[◯○〇]", searchable))
+            lift_open = bool(re.search(r"スカイライナー\s*[：:]?\s*[◯○〇]", searchable))
+            if course_open or lift_open:
+                return {"status": "partial", "label": "營業中｜部分雪道開放",
+                        "reason": "官方即時頁面列出開放雪道及纜車；請查看官方頁面確認各項目。"
+                                  + (f" 官方積雪 {depth_match.group(1)} cm。" if depth_match else ""),
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "shirakaba_kokusai":
+            if re.search(r"12月26日（土）よりオープン|12月26日.*オープン決定", searchable):
+                return {"status": "partial", "label": "開幕｜初期部分開放",
+                        "reason": "官方公告 12/26 開幕，初期以主雪道及四人纜車營運；開放範圍依官方即時公告。",
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "shirakaba_2in1":
+            if re.search(r"プレジャーコース", searchable) and re.search(r"OPEN|オープン", searchable, re.IGNORECASE):
+                holiday_open = bool(re.search(r"ホリデーコース.{0,20}OPEN|ホリデーコース.{0,20}オープン", searchable, re.IGNORECASE))
+                label = "部分開放｜2 條雪道" if holiday_open else "營業中｜部分雪道開放"
+                return {"status": "partial", "label": label,
+                        "reason": "官方頁面列出 Pleasure Course 開放；Holiday Course 與纜車增開情況以官網即時資訊為準。",
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+
         if resort.get("id") == "grandeco":
             running_lifts = len(re.findall(r"運行中", searchable))
             closed_lifts = len(re.findall(r"運休", searchable))

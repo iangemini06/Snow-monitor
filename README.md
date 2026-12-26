@@ -1,6 +1,6 @@
 # Snow Monitor｜日本雪場雪況監測
 
-公開版靜態網站，監測 10 個日本雪場／分區：Grandeco Snow Resort、NEKOMA Mountain 北區與南區、赤倉溫泉、赤倉觀光 AKAKAN、妙高杉之原、池之平溫泉、岩原、石打丸山及神樂。
+公開版靜態網站，監測 13 個日本雪場／分區：Grandeco Snow Resort、NEKOMA Mountain 北區與南區、赤倉溫泉、赤倉觀光 AKAKAN、妙高杉之原、池之平溫泉、岩原、池之平溫泉後新增白樺高原國際、白樺 2in1、車山高原，另含岩原、石打丸山及神樂。
 
 ## 功能
 - Open-Meteo 逐小時天氣及降雪預測

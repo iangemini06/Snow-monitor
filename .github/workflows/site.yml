@@ -3,6 +3,8 @@ name: Snow Monitor refresh and deploy
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'data/**'
   schedule:
     - cron: "7 */3 * * *"
   workflow_dispatch:
