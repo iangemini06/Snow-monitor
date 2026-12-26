@@ -67,7 +67,9 @@ function renderChart(resorts,generatedAt){
  const max=Math.max(1,...values);
  $('#chartNote').textContent='每個雪場依各自的經緯度與預報代表點海拔進行 Open-Meteo 預測；表格直接列出各雪場每日預測值，不混算成單一地區。';
  const head='<thead><tr><th>雪場／預報位置</th>'+dates.map(d=>'<th>'+d.slice(5)+'</th>').join('')+'</tr></thead>';
+ const shortNames={grandeco:'Grandeco',nekoma_north:'NEKOMA 北區',nekoma_south:'NEKOMA 南區',akakura_onsen:'赤倉溫泉',akakura_kanko:'赤倉觀光',myoko_suginohara:'妙高杉之原',ikenotaira:'池之平',shirakaba_kokusai:'白樺國際',shirakaba_2in1:'白樺 2in1',kurumayama:'車山高原',iwappara:'岩原',ishiuchi_maruyama:'石打丸山',kagura:'神樂'};
  const rows=resorts.map(r=>{
+   const displayName=shortNames[r.id]||r.name;
    const loc=[r.region||r.area||'',r.elevation_m?Number(r.elevation_m).toLocaleString()+' m':''].filter(Boolean).join(' · ');
    const cells=dates.map((_,i)=>{
      const raw=r.daily?.snowfall_sum?.[dateIndexes[i]];
@@ -77,7 +79,7 @@ function renderChart(resorts,generatedAt){
      const color=ratio>.62?'#fff':'var(--ink)';
      return '<td style="background:rgba(54,127,174,'+alpha.toFixed(2)+');color:'+color+'"><strong>'+fmt(v,1)+'</strong></td>';
    }).join('');
-   return '<tr><td>'+r.name+(loc?'<div class="small" style="font-weight:400;margin-top:3px">'+loc+'</div>':'')+'</td>'+cells+'</tr>';
+   return '<tr><td>'+displayName+(loc?'<div class="small" style="font-weight:400;margin-top:3px">'+loc+'</div>':'')+'</td>'+cells+'</tr>';
  }).join('');
  $('#chart').innerHTML='<table class="forecast">'+head+'<tbody>'+rows+'</tbody></table>';
 }
