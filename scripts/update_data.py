@@ -449,14 +449,19 @@ def fetch_operating_status(resort):
             return {"status": "not_open", "label": "今日未營業",
                     "reason": "雪場官方今日營業欄位標示 CLOSE。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "iwappara" and re.search(r"2026年12月28日.{0,40}中腹エリア.{0,20}オープン", searchable):
+            if datetime.now(TZ).date().isoformat() < "2026-12-28":
+                return {"status": "not_open", "label": "尚未開放｜12/28 中腹區域開放",
+                        "reason": "官方首頁公告：2026/12/28 起於中腹區域開放；接駁及定期巴士自開放日起運行。12/26 官方雪況頁仍提示積雪不足、營業延期，請以最新營運公告為準。",
+                        "source_url": "https://iwa-ppara.com/", "checked_at": datetime.now(TZ).isoformat()}
         if rid == "iwappara" and re.search(r"(?:12月19日のオープンは延期|オープンは延期しております|オープンを延期しております)", searchable):
-            return {"status": "not_open", "label": "尚未開幕｜12/19 開幕延期",
-                    "reason": "官方 12/17 公告：因降雪不足，原定 12/19 開幕延期；新的開放日期待官方公布。",
+            return {"status": "not_open", "label": "尚未開放｜官方公告延期",
+                    "reason": "官方雪況頁表示目前積雪不足、營業延期；首頁另公告預定 12/28 起中腹區域開放，請以最新即時營運資訊為準。",
                     "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         if rid == "iwappara" and resort.get("season_start_date"):
             if datetime.now(TZ).date().isoformat() < resort["season_start_date"]:
-                return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
-                        "reason": "官方 2026–27 雪季營業期間自 12/19 開始。",
+                return {"status": "not_open", "label": "尚未開放｜預定 12/28 中腹區域",
+                        "reason": "官方公告營業自 2026/12/28 起於中腹區域開始。",
                         "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         if rid == "ishiuchi_maruyama" and re.search(r"スキー営業開始につきましては", searchable):
             delayed = bool(re.search(r"現在見合わせしております|営業開始を見合わせ", searchable))
