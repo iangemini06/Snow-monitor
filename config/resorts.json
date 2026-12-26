@@ -167,6 +167,7 @@
   },
   {
     "id": "shirakaba_kokusai",
+    "live_camera_url": "https://whitebirch.co.jp/winter-season/live-camera/",
     "name": "白樺高原國際滑雪場 Shirakaba Kogen Kokusai",
     "area": "長野・立科／白樺高原",
     "lat": 36.12731,
@@ -183,6 +184,7 @@
   },
   {
     "id": "shirakaba_2in1",
+    "live_camera_url": "https://whitebirch.co.jp/winter-season/live-camera/",
     "name": "白樺 2in1 滑雪場 Shirakaba 2in1",
     "area": "長野・立科／白樺高原",
     "lat": 36.0951,
@@ -199,6 +201,7 @@
   },
   {
     "id": "kurumayama",
+    "live_camera_url": "https://winter.kurumayama-skypark.com/livecamera",
     "name": "車山高原滑雪場 Kurumayama Kogen SKYPARK",
     "area": "長野・茅野／車山高原",
     "lat": 36.1016655,
