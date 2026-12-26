@@ -499,7 +499,7 @@ def fetch_operating_status(resort):
             main_lower_open = bool(re.search(r"メインコース.{0,80}下部のみOPEN", searchable))
             quad_open = bool(re.search(r"クワッドリフト.{0,30}OPEN", searchable))
             if main_lower_open or quad_open:
-                return {"status": "partial", "label": "營業中｜主雪道下部開放",
+                return {"status": "partial", "label": "部分開放｜主雪道下部",
                         "reason": "官方即時資訊：主雪道僅下部開放；四人纜車運行。其他雪道及纜車尚未開放，請以官網即時頁面為準。",
                         "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
                         "details": {"main_course_lower_open": main_lower_open,
