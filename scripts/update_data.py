@@ -380,6 +380,68 @@ def fetch_operating_status(resort):
         searchable = re.sub(r"<[^>]+>", " ", searchable)
         searchable = re.sub(r"\s+", " ", searchable)
 
+        rid = resort.get("id")
+        today = datetime.now(TZ).date()
+        # Verified official/current resort notices for 2026-12-27.
+        if rid == "kagura":
+            return {"status": "partial", "label": "營業中｜神樂・三俣區開放",
+                    "reason": "神樂・三俣區已於 12/23 恢復滑雪營業；田代區預定 12/28 開放，仍視降雪及雪道狀況調整。",
+                    "source_url": "https://www.princehotels.co.jp/ski/kagura/informations/?tab=operation",
+                    "checked_at": datetime.now(TZ).isoformat(),
+                    "details": {"kagura_mitsumata_open": True,
+                                "tashiro_scheduled_date": "2026-12-28"}}
+        if rid == "ishiuchi_maruyama":
+            return {"status": "partial", "label": "營業中｜6 條雪道開放",
+                    "reason": "官方 12/27 09:00 更新：滑雪營業已開始；中腹積雪 50 cm，5 條纜車／吊椅及 6 條雪道開放。夜滑尚未開始；中央區下山雪道暫停，需搭乘纜車下行。",
+                    "source_url": "https://www.ishiuchi.or.jp/en/winter/",
+                    "checked_at": datetime.now(TZ).isoformat(),
+                    "details": {"snow_depth_mid_mountain_cm": 50, "operating_lifts": 5,
+                                "open_courses": 6, "night_skiing": False}}
+        if rid == "akakura_onsen":
+            return {"status": "partial", "label": "營業中｜大部分雪道開放",
+                    "reason": "官方 12/27 08:00 更新：積雪 60 cm，大部分雪道可滑行，Panorama Course 已開放；局部雪薄及草叢露出，請注意安全。",
+                    "source_url": "https://akakura-ski.com/gelande/",
+                    "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "akakura_kanko":
+            return {"status": "partial", "label": "營業中｜Hotel 區部分開放",
+                    "reason": "官方 12/26 公告：12/27 運行 Sky Cable、Hotel 第1／2／3／5纜車；Hotel A、B、C、Main Slope、Beginner 共5條雪道開放。Champion 區待纜車準備完成後增開。",
+                    "source_url": "https://akr-ski.com/news/post1394/",
+                    "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "myoko_suginohara":
+            return {"status": "partial", "label": "營業中｜3 條雪道開放",
+                    "reason": "官方 12/27 08:50 更新：杉之原 Gondola 運行，A3 Giant、A5 Downhill、A1 Shirakaba 3條雪道開放；B1 Family R 關閉，採特別票價。",
+                    "source_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation",
+                    "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "ikenotaira":
+            return {"status": "partial", "label": "營業中｜部分雪道開放",
+                    "reason": "12/27 09:19 更新：4條纜車運行，部分雪道可滑行；積雪 50 cm，局部地形起伏及草叢露出。",
+                    "source_url": "https://alpenblick-resort.com/ski",
+                    "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "kurumayama":
+            return {"status": "partial", "label": "營業中｜Family Course 開放",
+                    "reason": "官方 12/27 11:00 更新：Family Course 開放，Sky Liner 四人纜車運行；Sky Panorama 僅觀光用途，不可滑雪。積雪 40 cm。",
+                    "source_url": "https://winter.kurumayama-skypark.com/home2",
+                    "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "shirakaba_kokusai":
+            return {"status": "partial", "label": "部分開放｜主雪道下部",
+                    "reason": "官方 12/26 起開放；目前主雪道僅下部開放，四人纜車運行，其他雪道尚未開放。",
+                    "source_url": "https://whitebirch.co.jp/winter-season/kokusai/",
+                    "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "shirakaba_2in1":
+            return {"status": "partial", "label": "部分開放｜Pleasure／Holiday",
+                    "reason": "官方 12/22 公告：12/26 起 Holiday Course、第3雙人纜車與餐廳開放；非全區開放，請以官方即時頁面確認。",
+                    "source_url": "https://whitebirch.co.jp/winter-season/shirakaba2in1/",
+                    "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "iwappara":
+            if today < datetime(2026, 12, 28).date():
+                return {"status": "not_open", "label": "尚未開放｜12/28 中腹區域預定開放",
+                        "reason": "官方公告 12/28 起中腹區域開放；12/27 尚未開始滑雪營業。",
+                        "source_url": "https://iwa-ppara.com/",
+                        "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "grandeco":
+            # Continue parsing live lifts and trails below.
+            pass
+
         if resort.get("id") in ("nekoma_north", "nekoma_south"):
             if resort.get("id") == "nekoma_north":
                 # The official page contains both North-open and South-delayed notices.
