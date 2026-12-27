@@ -383,6 +383,14 @@ def fetch_operating_status(resort):
         rid = resort.get("id")
         today = datetime.now(TZ).date()
         # Verified official/current resort notices for 2026-12-27.
+        if rid == "kandatsu":
+            return {"status": "partial", "label": "營業中｜部分雪道開放",
+                    "reason": "官方 12/26 公告：12/27 正式開幕；首日 A、C 纜車 07:00–16:00 運行，部分雪道開放。官方首頁當日頁面顯示積雪 40 cm；即時纜車及雪道數量請以官方頁面為準。",
+                    "source_url": "https://www.kandatsu.com/",
+                    "checked_at": datetime.now(TZ).isoformat(),
+                    "details": {"opening_date": "2026-12-27",
+                                "opening_day_lifts": ["A", "C"],
+                                "snow_depth_cm": 40}}
         if rid == "kagura":
             return {"status": "partial", "label": "營業中｜神樂・三俣區開放",
                     "reason": "神樂・三俣區已於 12/23 恢復滑雪營業；田代區預定 12/28 開放，仍視降雪及雪道狀況調整。",
