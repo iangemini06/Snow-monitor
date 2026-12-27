@@ -90,7 +90,9 @@
     "season_end_date": "2027-03-31",
     "season_date_label": "2026/12/12–2027/03/31",
     "season_schedule_source_url": "https://akakura-ski.com/",
-    "season_schedule_source_type": "official"
+    "season_schedule_source_type": "official",
+    "operating_status_url": "https://akakura-ski.com/gelande/",
+    "season_schedule_note": "官方 12/27 08:00 更新：大部分雪道可滑行，Panorama Course 已開放；仍有雪薄及草叢露出區域，滑行須注意。"
   },
   {
     "id": "akakura_kanko",
@@ -114,7 +116,8 @@
     "season_schedule_source_url": "https://akr-ski.com/slope/",
     "season_schedule_source_type": "official",
     "live_camera_url": "https://akr-ski.com/",
-    "operating_status_url": "https://akr-ski.com/news/post1688/"
+    "operating_status_url": "https://akr-ski.com/news/post1394/",
+    "season_schedule_note": "官方 12/26 公告：12/26 起開放；12/27 運行 Sky Cable、Hotel 第1/2/3/5 纜車，5 條 Hotel 區雪道開放；Champion 區待纜車準備完成後增開。"
   },
   {
     "id": "myoko_suginohara",
@@ -132,14 +135,14 @@
     "jma_station_status": "nearby_reference_station",
     "official_snow_report_url": "https://www.princehotels.co.jp/ski/myoko/",
     "forecast_location_note": "雪場海拔範圍約 731–1,855 m；模式代表預報點暫設約 1,300 m，非實測雪深位置",
-    "season_start_date": "2026-12-19",
+    "season_start_date": "2026-12-27",
     "season_end_date": "2027-03-28",
-    "season_date_label": "2026/12/19–2027/03/28",
+    "season_date_label": "2026/12/27–2027/03/28",
     "season_schedule_source_url": "https://www.princehotels.com/en/ski/myoko_kogen/resort.html",
     "season_schedule_source_type": "official_start_secondary_end",
-    "season_schedule_note": "官方 12/16 公告：原定 12/19 開幕因積雪不足延期，目前暫定 12/26，仍以雪場正式公告為準。",
+    "season_schedule_note": "官方 12/27 08:50 更新：杉之原 Gondola 運行，A3 Giant、A5 Downhill、A1 Shirakaba 3 條雪道開放；B1 Family R 關閉，採特別票價。",
     "live_camera_url": "https://www.princehotels.co.jp/ski/myoko/livecamera/",
-    "operating_status_url": "https://www.princehotels.co.jp/ski/myoko/winter/"
+    "operating_status_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation"
   },
   {
     "id": "ikenotaira",
@@ -157,13 +160,14 @@
     "jma_station_status": "nearby_reference_station",
     "official_snow_report_url": "https://alpenblick-resort.com/ski",
     "forecast_location_note": "雪場海拔約 759–1,487 m；模式代表預報點暫設約 1,100 m，非實測雪深位置",
-    "season_start_date": "2026-12-19",
+    "season_start_date": "2026-12-26",
     "season_end_date": "2027-03-28",
-    "season_date_label": "2026/12/19–2027/03/28",
+    "season_date_label": "2026/12/26–2027/03/28",
     "season_schedule_source_url": "https://www.snowjapan.com/ski-areas-in-japan/niigata-prefecture/myoko-city/ikenotaira-onsen-alpen-blick",
     "season_schedule_source_type": "secondary",
-    "season_schedule_note": "預定日期，仍須以雪場當日公告為準",
-    "live_camera_url": "https://alpenblick-resort.com/livecam"
+    "season_schedule_note": "官方／妙高觀光局 12/27 09:19 更新：4 條纜車運行、部分雪道可滑行；積雪 50 cm，局部地形起伏及草叢露出。",
+    "live_camera_url": "https://alpenblick-resort.com/livecam",
+    "operating_status_url": "https://alpenblick-resort.com/ski"
   },
   {
     "id": "shirakaba_kokusai",
@@ -180,7 +184,7 @@
     "season_date_label": "2026/12/26–2027/03/28",
     "season_schedule_source_url": "https://whitebirch.co.jp/winter-season/news/",
     "season_schedule_source_type": "official",
-    "season_schedule_note": "官方 12/27 更新：12/27 主雪道下部開放、四人纜車運行；12/28 起新增纜車運行，滑行範圍仍為主雪道。其他雪道依官方即時頁面。"
+    "season_schedule_note": "官方 12/26 公告開放；目前主雪道僅下部開放，四人纜車運行。其他雪道未開放。"
   },
   {
     "id": "shirakaba_2in1",
@@ -197,7 +201,7 @@
     "season_date_label": "2026/11/21–2027/03/29",
     "season_schedule_source_url": "https://whitebirch.co.jp/winter-season/shirakaba2in1/",
     "season_schedule_source_type": "official",
-    "season_schedule_note": "官方 12/21 更新：目前開放 Pleasure Course；12/26 預定新增 Holiday Course 及第 3 雙人纜車，依官網當日狀態為準。"
+    "season_schedule_note": "官方 12/22 公告：12/26 起 Holiday Course、第3雙人纜車及餐廳同步開放；全區仍非全開，請依官方即時頁面確認。"
   },
   {
     "id": "kurumayama",
@@ -208,13 +212,13 @@
     "lon": 138.212682,
     "elevation_m": 1740,
     "official_snow_report_url": "https://winter.kurumayama-skypark.com/today",
-    "operating_status_url": "https://winter.kurumayama-skypark.com/today",
+    "operating_status_url": "https://winter.kurumayama-skypark.com/home2",
     "season_start_date": "2026-12-23",
     "season_end_date": "2027-03-31",
     "season_date_label": "2026/12/23–2027/03/31",
     "season_schedule_source_url": "https://winter.kurumayama-skypark.com/archives/4605",
     "season_schedule_source_type": "official",
-    "season_schedule_note": "官方公告 12/23 開幕；目前官方即時狀況頁顯示積雪及開放雪道、纜車資訊。"
+    "season_schedule_note": "官方 12/27 11:00 更新：雪場營業中，Family Course 開放，Sky Liner 四人纜車運行；Sky Panorama 纜車僅觀光用途，不可滑雪。積雪 40 cm。"
   },
   {
     "id": "iwappara",
@@ -257,13 +261,13 @@
     "official_snow_report_url": "https://www.ishiuchi.or.jp/winter/ski/lift-course/",
     "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/136",
     "forecast_location_note": "石打丸山滑雪場代表預報點，座標約 36.9707, 138.7922；模式取樣海拔暫設 700 m，非雪場實測雪深。JMA 湯澤站距離約 3.6 km，僅作附近參考。",
-    "operating_status_url": "https://www.ishiuchi.or.jp/winter/ski/lift-course/",
+    "operating_status_url": "https://www.ishiuchi.or.jp/en/winter/",
     "season_start_date": "2026-12-18",
     "season_end_date": "2027-04-04",
     "season_date_label": "2026/12/18–2027/04/04",
     "season_schedule_source_url": "https://www.ishiuchi.or.jp/winter/ski/lift-course/",
     "season_schedule_source_type": "official",
-    "season_schedule_note": "官方 12/26 公告：12/27 起正式開始滑雪營業；12/27 中腹積雪 50 cm，預定 5 條纜車／吊椅與 6 條雪道開放。夜滑暫未開始，下山路線請搭乘纜車下行。",
+    "season_schedule_note": "官方 12/27 09:00 更新：滑雪營業已開始；中腹積雪 50 cm，5 條纜車／吊椅及 6 條雪道開放。夜滑尚未開始，中央區下山雪道暫停，需搭乘纜車下行。",
     "live_camera_url": "https://ishiuchi.or.jp/livecamera/"
   },
   {
@@ -283,13 +287,13 @@
     "official_snow_report_url": "https://www.princehotels.co.jp/ski/kagura/winter/",
     "forecast_location_note": "神樂滑雪場代表預報點；官方雪場海拔範圍 620–1,845 m，模式取樣點海拔暫設約 1,200 m",
     "yukiyama_snow_url": "https://yukiyama-web.com/skiarea/133",
-    "operating_status_url": "https://www.princehotels.co.jp/ski/kagura/informations/2026winter_reopen/",
+    "operating_status_url": "https://www.princehotels.co.jp/ski/kagura/informations/?tab=operation",
     "season_start_date": "2026-12-02",
     "season_end_date": "2027-05-16",
     "season_date_label": "2026/12/02–2027/05/16",
     "season_schedule_source_url": "https://www.princehotels.co.jp/ski/kagura/informations/2026winter_open/",
     "season_schedule_source_type": "official",
-    "season_schedule_note": "官方公告實際於 12/2 開始營業；整體雪季預定至 5/16",
+    "season_schedule_note": "官方公告：神樂・三俣區 12/23 恢復營業；田代區預定 12/28 開放，視降雪狀況調整。",
     "live_camera_url": "https://www.princehotels.co.jp/ski/kagura/livecamera/"
   }
 ]
