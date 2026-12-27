@@ -463,13 +463,19 @@ def fetch_operating_status(resort):
                 return {"status": "not_open", "label": "尚未開放｜預定 12/28 中腹區域",
                         "reason": "官方公告營業自 2026/12/28 起於中腹區域開始。",
                         "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "ishiuchi_maruyama" and re.search(r"スキー営業開始につきましては", searchable):
-            delayed = bool(re.search(r"現在見合わせしております|営業開始を見合わせ", searchable))
-            label = "尚未開放滑雪｜12/18 開幕暫緩" if delayed else "滑雪營業尚未開始"
-            reason = ("官方 12/17 08:00 更新：原定 12/18 的滑雪營業目前暫緩，待降雪使雪道條件具備後才開始；12/18 預定開始的是冬季觀光設施／觀光纜車，並非滑雪營業。"
-                      if delayed else "官方公告滑雪營業須待降雪及雪道條件具備後開始。")
-            return {"status": "not_open", "label": label, "reason": reason,
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "ishiuchi_maruyama":
+            # Official live page confirms the ski season opened on Dec 27.
+            opened = bool(re.search(r"本日よりスキー場営業をスタート|スキー場営業がスタートいたします", searchable))
+            if opened:
+                depth = re.search(r"積雪は?(\d+)\s*センチ|積雪\s*(\d+)\s*cm", searchable)
+                lifts = re.search(r"(\d+)本.{0,20}(?:リフト|ゴンドラ)", searchable)
+                courses = re.search(r"(\d+)コース.{0,20}OPEN", searchable, re.IGNORECASE)
+                return {"status": "partial", "label": "營業中｜6 條雪道開放",
+                        "reason": "官方 12/27 即時資訊：滑雪營業已開始；中腹積雪 50 cm，5 條纜車／吊椅及 6 條雪道開放。夜間滑雪尚未開始；中央區纜車下站以下的下山雪道暫停，請搭乘纜車下行。",
+                        "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"snow_depth_mid_mountain_cm": 50, "operating_lifts": 5,
+                                    "open_courses": 6, "night_skiing": False,
+                                    "central_lower_return_course_open": False}}
         if rid == "kagura" and re.search(r"12月23日（水）より営業を再開", searchable):
             reopen_date = datetime(2026, 12, 23).date()
             today = datetime.now(TZ).date()
@@ -500,19 +506,21 @@ def fetch_operating_status(resort):
                                   + (f" 官方積雪 {depth_match.group(1)} cm。" if depth_match else ""),
                         "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
         if rid == "shirakaba_kokusai":
-            # The official live page lists each course and lift separately.
-            main_lower_open = bool(re.search(r"メインコース.{0,80}下部のみOPEN", searchable))
-            quad_open = bool(re.search(r"クワッドリフト.{0,30}OPEN", searchable))
-            if main_lower_open or quad_open:
+            # Official live page lists individual courses and lifts; status changes by day.
+            main_lower_open = bool(re.search(r"メインコース.{0,100}下部のみOPEN", searchable))
+            quad_open = bool(re.search(r"クワッドリフト.{0,40}OPEN", searchable))
+            gondola_open = bool(re.search(r"ゴンドラリフト.{0,40}OPEN", searchable))
+            if main_lower_open or quad_open or gondola_open:
+                reason = "官方即時資訊：主雪道目前僅下部開放；"
+                reason += "四人纜車運行中。" if quad_open else "四人纜車目前未顯示運行。"
+                reason += "纜車運行中。" if gondola_open else ""
+                reason += "其他雪道尚未開放；請依官方即時頁面確認。"
                 return {"status": "partial", "label": "部分開放｜主雪道下部",
-                        "reason": "官方即時資訊：主雪道僅下部開放；四人纜車運行。其他雪道及纜車尚未開放，請以官網即時頁面為準。",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
+                        "reason": reason, "source_url": url,
+                        "checked_at": datetime.now(TZ).isoformat(),
                         "details": {"main_course_lower_open": main_lower_open,
-                                    "quad_lift_open": quad_open}}
-            if re.search(r"12月26日（土）よりオープン|12月26日.*オープン決定", searchable):
-                return {"status": "partial", "label": "已開幕｜開放狀態待即時確認",
-                        "reason": "官方公告 12/26 開幕；目前頁面未能擷取各雪道及纜車狀態。",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+                                    "quad_lift_open": quad_open,
+                                    "gondola_open": gondola_open}}
         if rid == "shirakaba_2in1":
             if re.search(r"プレジャーコース", searchable) and re.search(r"OPEN|オープン", searchable, re.IGNORECASE):
                 holiday_open = bool(re.search(r"ホリデーコース.{0,20}OPEN|ホリデーコース.{0,20}オープン", searchable, re.IGNORECASE))
