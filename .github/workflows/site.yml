@@ -29,6 +29,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Sync latest main branch
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
+
       - name: Fetch forecast data
         run: python scripts/update_data.py
 
@@ -39,7 +44,21 @@ jobs:
           git add data/latest.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh snow forecast data"
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push raced with another main update; refreshing data on latest main (attempt $attempt)"
+              git fetch origin main
+              git reset --hard origin/main
+              python scripts/update_data.py
+              git add data/latest.json
+              if ! git diff --cached --quiet; then
+                git commit -m "Refresh snow forecast data (retry $attempt)"
+              else
+                exit 0
+              fi
+            done
+            echo "Could not publish refreshed data after 3 attempts"
+            exit 1
           fi
