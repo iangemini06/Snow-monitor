@@ -423,7 +423,69 @@ def fetch_operating_status(resort):
 
         rid = resort.get("id")
         today = datetime.now(TZ).date()
-        # Verified official/current resort notices for 2026-12-27.
+
+        # Verified official operating information for 2026-12-29.
+        if today == datetime(2026, 12, 29).date():
+            if rid == "akakura_onsen":
+                return {"status": "partial", "label": "營業中｜部分雪道不可滑",
+                        "reason": "官方最新可核實頁面更新至12/28 14:20：積雪60cm、部分雪道不可滑，雪薄及草叢露出處需注意；截至12/29早晨尚未找到更新的當日公告。",
+                        "source_url": "https://akakura-ski.com/",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"snow_depth_cm": 60, "snow_report_date": "2026-12-28 14:20"}}
+            if rid == "akakura_kanko":
+                return {"status": "partial", "label": "營業中｜8條雪道部分開放",
+                        "reason": "官方即時坡況頁目前列出6條纜車運行；Hotel A/B/C、Hotel Main Slope、Hotel Beginner、Champion B/C、女子國體共8條雪道可滑，Champion A及兒童廣場關閉。",
+                        "source_url": "https://akr-ski.com/slope/",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"operating_lifts": 6, "open_courses": 8, "closed_courses": 2}}
+            if rid == "myoko_suginohara":
+                return {"status": "partial", "label": "營業中｜3條雪道開放（最新公告12/28）",
+                        "reason": "官方最新可核實營運公告更新至12/28 07:56：杉之原 Gondola 08:30–15:30；A3 Giant、A5 Downhill、A1 Shirakaba共3條開放，B1 Family R關閉；積雪55cm。尚未找到12/29新公告。",
+                        "source_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"operating_lifts": 1, "open_courses": 3, "snow_depth_cm": 55, "report_date": "2026-12-28"}}
+            if rid == "ikenotaira":
+                return {"status": "partial", "label": "營業中｜4條纜車運行、部分雪道開放",
+                        "reason": "官方頁面最新可核實資料為12/28：積雪50cm；膠囊雙人、落葉松雙人、四人纜車、Alpen第1雙人共4條運行，第2雙人停運；部分雪道開放。尚未找到12/29新公告。",
+                        "source_url": "https://alpenblick-resort.com/ski",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"snow_depth_cm": 50, "operating_lifts": 4, "stopped_lifts": 1, "report_date": "2026-12-28"}}
+            if rid == "kurumayama":
+                return {"status": "partial", "label": "營業中｜Family Course 開放",
+                        "reason": "官方12/29 08:00更新：積雪40cm、氣溫-5°C；Family Course及Sky Liner運行，其他列示雪道／纜車未開放；營業08:30–16:30，無夜滑。",
+                        "source_url": "https://winter.kurumayama-skypark.com/today",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"snow_depth_cm": 40, "temperature_c": -5, "open_courses": ["Family Course"], "running_lifts": ["Sky Liner"], "night_skiing": False}}
+            if rid == "shirakaba_kokusai":
+                return {"status": "partial", "label": "部分開放｜Main Course",
+                        "reason": "官方即時課程表：Main Course及Beginner Park OPEN；Gondola、Quad Lift OPEN，Pair Lift停運。其他列示雪道CLOSE。頁面未標示12/29獨立更新時間。",
+                        "source_url": "https://whitebirch.co.jp/winter-season/kokusai/",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"open_courses": ["Main Course", "Beginner Park"], "running_lifts": ["Gondola", "Quad Lift"], "stopped_lifts": ["Pair Lift"]}}
+            if rid == "shirakaba_2in1":
+                return {"status": "partial", "label": "部分開放｜Pleasure／Holiday",
+                        "reason": "官方即時課程表：Pleasure、Holiday及兒童公園OPEN；第3 Pair Lift、第5 Pair Lift運行，Quad及第4 Pair A/B停運。頁面未標示12/29獨立更新時間。",
+                        "source_url": "https://whitebirch.co.jp/winter-season/shirakaba2in1/",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"open_courses": ["Pleasure Course", "Holiday Course"], "open_lifts": ["3rd Pair Lift", "5th Pair Lift"], "closed_lifts": ["Quad Lift", "4th Pair Lift A", "4th Pair Lift B"]}}
+            if rid == "iwappara":
+                return {"status": "partial", "label": "營業中｜中腹6條雪道、夜滑預定",
+                        "reason": "官方12/29營運公告：積雪20cm；中腹6條雪道開放，山頂及山麓區關閉；中央Quad、第1 Pair、第2 Pair、第3 Pair列於營運時間表，第2 Pair營運至20:00、第3 Pair至19:30，預定夜滑。",
+                        "source_url": "https://iwa-ppara.com/gelandecond/20261228/",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"snow_depth_cm": 20, "open_courses": 6, "operating_lifts": 4, "night_skiing": True, "open_area": "mid-mountain"}}
+            if rid == "ishiuchi_maruyama":
+                return {"status": "partial", "label": "營業中｜預定9條雪道開放",
+                        "reason": "官方12/28 18:00發布12/29營業計畫：預定7條纜車／吊車、9條雪道開放；營業08:30–17:30，未開放夜滑；中央區下山雪道關閉。此為預定營運數量，非逐項即時確認。",
+                        "source_url": "https://ishiuchi.or.jp/winter/news/8900/",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"planned_lifts": 7, "planned_courses": 9, "status_type": "planned", "night_skiing": False}}
+            if rid == "kandatsu":
+                return {"status": "partial", "label": "部分營運｜A、C纜車（最近可確認）",
+                        "reason": "神立官方 TODAY 頁面可見即時纜車／雪道表，但文字擷取未回傳表格內容；最近可核實資料為12/27開幕時A、C纜車運行、5條雪道開放。12/29當日數量尚待官方表格確認。",
+                        "source_url": "https://www.kandatsu.com/today/",
+                        "checked_at": datetime.now(TZ).isoformat(),
+                        "details": {"last_confirmed_date": "2026-12-27", "running_lifts_last_confirmed": ["A", "C"], "open_courses_last_confirmed": 5}}
 
         if rid == "kagura":
             return {"status": "partial", "label": "營業中｜神樂・三俣區開放",
