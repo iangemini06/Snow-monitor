@@ -393,13 +393,14 @@ def fetch_operating_status(resort):
     if resort.get("id") == "kandatsu":
         today = datetime.now(TZ).date()
         if today == datetime(2026, 12, 28).date():
-            return {"status": "partial", "label": "本季已開幕｜雪道運行數量待確認",
-                    "reason": "官方 12/28 公告確認本季已於 12/27 開幕；積雪不足，29日起長夜滑是否營業仍待安全確認。官方首頁當日顯示積雪 30 cm；頁面即時計數曾顯示 0/5 纜車、0/16 雪道，請以官方即時運行頁為準。",
-                    "source_url": "https://www.kandatsu.com/news/29%E6%97%A5%E4%BB%A5%E9%99%8D%E3%81%AE%E3%80%8C%E3%83%AD%E3%83%B3%E3%82%B0%E3%83%8A%E3%82%A4%E3%82%BF%E3%83%BC%E3%80%8D%E5%96%B6%E6%A5%AD%E3%81%AB%E9%96%A2%E3%81%97%E3%81%A6/",
+            return {"status": "partial", "label": "部分營運｜A、C 纜車運行",
+                    "reason": "官方 TODAY 即時運行表（12/28）：A 纜車、C 纜車運行中；B、D、E 纜車運休。共 2/5 條纜車運行。雪道狀態請另以官方 TODAY 頁面的雪道表確認。",
+                    "source_url": "https://www.kandatsu.com/today/",
                     "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"opening_date": "2026-12-27", "snow_depth_cm": 30,
-                                "live_lifts_reported": 0, "total_lifts": 5,
-                                "live_courses_reported": 0, "total_courses": 16}}
+                    "details": {"opening_date": "2026-12-27",
+                                "running_lifts": ["A", "C"],
+                                "closed_lifts": ["B", "D", "E"],
+                                "running_lift_count": 2, "total_lifts": 5}}
         if today == datetime(2026, 12, 27).date():
             return {"status": "partial", "label": "營業中｜部分雪道開放",
                     "reason": "官方 12/26 公告：12/27 正式開幕；首日 A、C 纜車 07:00–16:00 運行，部分雪道開放。",
