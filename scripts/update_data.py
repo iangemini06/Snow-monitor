@@ -554,6 +554,15 @@ def fetch_operating_status(resort):
                         "reason": "官方公告 12/28 起中腹區域開放；12/27 尚未開始滑雪營業。",
                         "source_url": "https://iwa-ppara.com/",
                         "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "grandeco" and today == datetime(2026, 12, 29).date():
+            return {"status": "partial", "label": "部分營運｜4條纜車、4條雪道開放",
+                    "reason": "官方 Instagram 12/29 當日公告：積雪90cm、晴天、氣溫-5°C。開放雪道：Main Street、Forest、Waveline（舊SSP）、Tree View；Hotel Road標示△，雪薄需注意。運行纜車：Gondola、第1、第2、第3 Quad Lift，共4條。",
+                    "source_url": "https://www.instagram.com/grandeco_snow_resort_official/",
+                    "checked_at": datetime.now(TZ).isoformat(),
+                    "details": {"snow_depth_cm": 90, "temperature_c": -5, "weather": "sunny",
+                                "open_courses": ["Main Street", "Forest", "Waveline (former SSP)", "Tree View"],
+                                "caution_courses": ["Hotel Road"], "running_lifts": ["Gondola", "1st Quad Lift", "2nd Quad Lift", "3rd Quad Lift"],
+                                "running_lift_count": 4, "open_courses_count": 4, "caution_courses_count": 1}}
         if rid == "grandeco":
             # Continue parsing live lifts and trails below.
             pass
