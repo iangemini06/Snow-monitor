@@ -1,10 +1,55 @@
 {
-  "generated_at": "2026-12-28T21:59:55.849340+09:00",
+  "generated_at": "2026-12-29T01:00:52.931147+09:00",
   "source_status": "Official resort reports (explicit fields) + timestamped Yukiyama fallback + Open-Meteo forecast model + JMA station observations",
   "refresh_interval_hours": 3,
   "jma_source_status": "connected",
   "jma_source_error": null,
-  "jma_stations": [],
+  "jma_stations": [
+    {
+      "station_id": "36276",
+      "station_name": "猪苗代",
+      "resorts": [
+        "Grandeco Snow Resort",
+        "NEKOMA Mountain 北區",
+        "NEKOMA Mountain 南區"
+      ],
+      "distance_by_resort_km": {
+        "Grandeco Snow Resort": 17.2,
+        "NEKOMA Mountain 北區": 9.7,
+        "NEKOMA Mountain 南區": 8.1
+      }
+    },
+    {
+      "station_id": "54816",
+      "station_name": "関山",
+      "resorts": [
+        "妙高杉之原 Myoko Suginohara",
+        "池之平溫泉 ALPEN BLICK",
+        "赤倉溫泉 Akakura Onsen",
+        "赤倉觀光 AKAKAN"
+      ],
+      "distance_by_resort_km": {
+        "赤倉溫泉 Akakura Onsen": 6.2,
+        "赤倉觀光 AKAKAN": 7.3,
+        "妙高杉之原 Myoko Suginohara": 9.2,
+        "池之平溫泉 ALPEN BLICK": 8.8
+      }
+    },
+    {
+      "station_id": "54841",
+      "station_name": "湯沢",
+      "resorts": [
+        "岩原 Iwappara",
+        "石打丸山滑雪場 Ishiuchi Maruyama",
+        "神立滑雪場 Kandatsu Snow Resort"
+      ],
+      "distance_by_resort_km": {
+        "岩原 Iwappara": 3.1,
+        "石打丸山滑雪場 Ishiuchi Maruyama": 3.6,
+        "神立滑雪場 Kandatsu Snow Resort": 3.2
+      }
+    }
+  ],
   "resorts": [
     {
       "id": "grandeco",
@@ -30,68 +75,68 @@
       "season_schedule_source_type": "official",
       "season_schedule_note": "官方公告：12/1 開幕；雪季預定至 4/11",
       "live_camera_url": "https://grandecoresort.co.jp/snow/",
-      "retrieved_at": "2026-12-28T10:01:27.771105+00:00",
+      "retrieved_at": "2026-12-28T15:52:08.546156+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1192.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -3.0,
-        "snow_depth_m": 0.32,
-        "wind_speed_kmh": 9.4,
+        "time": "2026-12-29T00:00",
+        "temperature_c": -4.7,
+        "snow_depth_m": 0.33,
+        "wind_speed_kmh": 3.4,
         "precipitation_probability_pct": 100
       },
-      "forecast_next_24h_snowfall_cm": 9.0,
-      "model_previous_24h_snowfall_cm": 4.1,
+      "forecast_next_24h_snowfall_cm": 4.3,
+      "model_previous_24h_snowfall_cm": 8.2,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          0.49,
-          7.84,
-          5.74,
+          7.98,
+          4.27,
           4.2,
-          0.28,
-          15.54,
-          9.66,
-          10.22
+          0.14,
+          15.4,
+          7.77,
+          8.96,
+          20.44
         ],
         "temperature_2m_min": [
-          -10.7,
           -6.9,
-          -7.4,
+          -7.5,
           -7.6,
           -6.6,
-          -11.5,
+          -11.6,
           -11.8,
-          -11.3
+          -12.0,
+          -10.8
         ],
         "temperature_2m_max": [
-          -6.1,
           -2.3,
-          -4.1,
+          -3.7,
           -5.9,
-          1.7,
-          3.8,
-          -7.7,
-          -7.6
+          1.8,
+          1.2,
+          -8.8,
+          -7.6,
+          -4.1
         ],
         "wind_speed_10m_max": [
-          8.0,
-          14.7,
-          11.3,
+          16.1,
+          9.6,
           15.8,
-          8.0,
-          26.8,
-          26.3,
-          18.1
+          7.1,
+          24.8,
+          24.0,
+          18.1,
+          16.9
         ]
       },
       "official_snow_report": {
@@ -102,14 +147,14 @@
         "source_url": "https://grandecoresort.co.jp/snow/screen/",
         "weather": "晴れ",
         "temperature_c": -6.0,
-        "age_hours": 11.2
+        "age_hours": 17.1
       },
       "operating_status": {
         "status": "partial",
         "label": "部分營運",
         "reason": "纜車：3 條運行中、1 條準備中、1 條運休；雪道：3 條可滑行、13 條不可滑行",
         "source_url": "https://grandecoresort.co.jp/snow/screen/",
-        "checked_at": "2026-12-28T19:01:29.769785+09:00",
+        "checked_at": "2026-12-29T00:52:10.512186+09:00",
         "details": {
           "running_lifts": 3,
           "preparing_lifts": 1,
@@ -123,23 +168,21 @@
         "station_id": "36276",
         "station_name": "猪苗代",
         "prefecture": "福島県",
-        "snow_depth_cm": 0.0,
+        "snow_depth_cm": 6.0,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 2.0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 6.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 17.2,
         "station_elevation_m": 519,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     },
     {
       "id": "nekoma_north",
@@ -163,89 +206,89 @@
       "season_schedule_source_url": "https://en.nekoma.co.jp/liftguide/",
       "season_schedule_source_type": "official",
       "operating_status_url": "https://www.nekoma.co.jp/liftiframe/",
-      "retrieved_at": "2026-12-28T10:01:29.913226+00:00",
+      "retrieved_at": "2026-12-28T15:52:10.593408+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1170.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -3.1,
-        "snow_depth_m": 0.09,
-        "wind_speed_kmh": 10.1,
-        "precipitation_probability_pct": 98
+        "time": "2026-12-29T00:00",
+        "temperature_c": -4.4,
+        "snow_depth_m": 0.11,
+        "wind_speed_kmh": 3.6,
+        "precipitation_probability_pct": 100
       },
-      "forecast_next_24h_snowfall_cm": 9.8,
-      "model_previous_24h_snowfall_cm": 1.3,
+      "forecast_next_24h_snowfall_cm": 4.3,
+      "model_previous_24h_snowfall_cm": 6.0,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          0.0,
-          7.14,
-          4.48,
-          1.47,
-          0.14,
-          14.77,
-          10.85,
-          10.85
+          5.81,
+          4.13,
+          2.24,
+          0.07,
+          16.31,
+          9.52,
+          8.61,
+          30.52
         ],
         "temperature_2m_min": [
-          -10.6,
           -7.5,
           -7.1,
-          -7.1,
+          -7.2,
           -6.9,
-          -10.7,
           -10.8,
-          -10.1
+          -10.9,
+          -10.4,
+          -9.5
         ],
         "temperature_2m_max": [
-          -5.0,
           -0.9,
-          -3.6,
+          -2.4,
           -4.2,
-          2.4,
-          2.6,
+          2.5,
+          0.3,
+          -7.7,
           -7.1,
-          -7.1
+          -4.9
         ],
         "wind_speed_10m_max": [
-          9.0,
-          15.6,
-          9.9,
+          16.0,
+          11.4,
           19.3,
-          10.1,
-          29.3,
-          27.9,
-          20.3
+          8.2,
+          25.3,
+          24.2,
+          20.2,
+          14.7
         ]
       },
       "official_snow_report": {
         "snow_depth_cm": 73.0,
         "status": "reported",
-        "reported_at": "2026-12-28 07:34",
+        "reported_at": "2026-12-28 19:39",
         "source": "雪場官方網站",
         "source_url": "https://www.nekoma.co.jp/",
         "summit_snow_depth_cm": 73.0,
-        "base_snow_depth_cm": 41.0,
+        "base_snow_depth_cm": 38.0,
         "weather": "雪",
-        "temperature_min_c": -9.0,
-        "temperature_max_c": -3.0,
-        "age_hours": 11.5
+        "temperature_min_c": -7.0,
+        "temperature_max_c": -4.0,
+        "age_hours": 5.2
       },
       "operating_status": {
         "status": "partial",
         "label": "北區營業中｜部分開放",
         "reason": "官方公告北區營業中；官方提醒雪量偏薄、未壓雪且部分區域有管制",
         "source_url": "https://www.nekoma.co.jp/liftiframe/",
-        "checked_at": "2026-12-28T19:01:34.571823+09:00",
+        "checked_at": "2026-12-29T00:52:14.695722+09:00",
         "details": {
           "operating_lifts": null,
           "operating_courses": null
@@ -255,23 +298,21 @@
         "station_id": "36276",
         "station_name": "猪苗代",
         "prefecture": "福島県",
-        "snow_depth_cm": 0.0,
+        "snow_depth_cm": 6.0,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 2.0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 6.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 9.7,
         "station_elevation_m": 519,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     },
     {
       "id": "nekoma_south",
@@ -295,68 +336,68 @@
       "season_schedule_source_url": "https://en.nekoma.co.jp/liftguide/",
       "season_schedule_source_type": "official",
       "operating_status_url": "https://www.nekoma.co.jp/liftiframe/",
-      "retrieved_at": "2026-12-28T10:02:35.853001+00:00",
+      "retrieved_at": "2026-12-28T15:53:15.842614+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 990.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -1.9,
-        "snow_depth_m": 0.09,
-        "wind_speed_kmh": 10.1,
-        "precipitation_probability_pct": 98
+        "time": "2026-12-29T00:00",
+        "temperature_c": -3.2,
+        "snow_depth_m": 0.11,
+        "wind_speed_kmh": 3.6,
+        "precipitation_probability_pct": 100
       },
-      "forecast_next_24h_snowfall_cm": 9.8,
-      "model_previous_24h_snowfall_cm": 1.3,
+      "forecast_next_24h_snowfall_cm": 4.3,
+      "model_previous_24h_snowfall_cm": 6.0,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          0.0,
-          7.14,
-          4.48,
-          1.47,
-          0.14,
-          18.06,
-          10.85,
-          10.85
+          5.81,
+          4.13,
+          2.24,
+          0.07,
+          18.62,
+          9.52,
+          8.61,
+          30.52
         ],
         "temperature_2m_min": [
-          -9.4,
           -6.3,
           -5.9,
-          -5.9,
+          -6.1,
           -5.7,
-          -9.6,
           -9.7,
-          -8.9
+          -9.7,
+          -9.2,
+          -8.3
         ],
         "temperature_2m_max": [
-          -3.8,
           0.3,
-          -2.4,
+          -1.2,
           -3.0,
-          3.5,
           3.7,
+          1.5,
+          -6.5,
           -5.9,
-          -5.9
+          -3.8
         ],
         "wind_speed_10m_max": [
-          9.0,
-          15.6,
-          9.9,
+          16.0,
+          11.4,
           19.3,
-          10.1,
-          29.3,
-          27.9,
-          20.3
+          8.2,
+          25.3,
+          24.2,
+          20.2,
+          14.7
         ]
       },
       "official_snow_report": {
@@ -372,29 +413,27 @@
         "label": "南區尚未開幕｜開幕延期",
         "reason": "官方公告南區開幕延期；重新開放日期依官方最新公告為準。",
         "source_url": "https://www.nekoma.co.jp/liftiframe/",
-        "checked_at": "2026-12-28T19:02:36.085870+09:00"
+        "checked_at": "2026-12-29T00:53:16.208971+09:00"
       },
       "jma_observation": {
         "station_id": "36276",
         "station_name": "猪苗代",
         "prefecture": "福島県",
-        "snow_depth_cm": 0.0,
+        "snow_depth_cm": 6.0,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 2.0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 6.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 8.1,
         "station_elevation_m": 519,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     },
     {
       "id": "akakura_onsen",
@@ -419,68 +458,68 @@
       "season_schedule_source_type": "official",
       "operating_status_url": "https://akakura-ski.com/gelande/",
       "season_schedule_note": "官方 12/27 08:00 更新：大部分雪道可滑行，Panorama Course 已開放；仍有雪薄及草叢露出區域，滑行須注意。",
-      "retrieved_at": "2026-12-28T10:02:36.266556+00:00",
+      "retrieved_at": "2026-12-28T15:53:16.262305+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1149.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -2.5,
-        "snow_depth_m": 0.56,
-        "wind_speed_kmh": 2.2,
-        "precipitation_probability_pct": 83
+        "time": "2026-12-29T00:00",
+        "temperature_c": -3.1,
+        "snow_depth_m": 0.57,
+        "wind_speed_kmh": 4.1,
+        "precipitation_probability_pct": 100
       },
-      "forecast_next_24h_snowfall_cm": 20.1,
-      "model_previous_24h_snowfall_cm": 2.2,
+      "forecast_next_24h_snowfall_cm": 28.1,
+      "model_previous_24h_snowfall_cm": 3.9,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          2.52,
-          6.3,
-          24.5,
-          12.46,
-          3.22,
-          32.97,
-          9.17,
-          14.91
+          3.36,
+          27.3,
+          11.62,
+          1.03,
+          29.89,
+          9.87,
+          8.89,
+          3.64
         ],
         "temperature_2m_min": [
-          -9.5,
           -6.2,
-          -4.4,
+          -4.5,
           -5.4,
           -3.5,
-          -10.8,
-          -11.4,
-          -11.6
+          -10.6,
+          -11.5,
+          -11.6,
+          -9.7
         ],
         "temperature_2m_max": [
-          -4.9,
           -0.2,
           -2.2,
           -3.5,
           4.0,
-          0.8,
-          -4.4,
-          -6.5
+          1.1,
+          -4.6,
+          -4.8,
+          -0.2
         ],
         "wind_speed_10m_max": [
-          9.0,
-          9.9,
-          12.7,
-          12.6,
-          13.0,
-          15.9,
-          14.3,
-          10.5
+          11.8,
+          13.3,
+          8.4,
+          10.0,
+          16.6,
+          12.1,
+          9.8,
+          8.8
         ]
       },
       "official_snow_report": {
@@ -490,25 +529,19 @@
         "source": "雪場官方網站",
         "source_url": "https://akakura-ski.com/",
         "temperature_c": 2.0,
-        "age_hours": 4.7
+        "age_hours": 10.6
       },
       "operating_status": {
-        "status": "partial",
-        "label": "營業中｜部分區域不可滑",
-        "reason": "官方 12/28 07:40 更新：積雪 60 cm、氣溫 -5°C；部分區域不可滑，雪薄及草叢露出處請留意安全。",
+        "status": "unknown",
+        "label": "請確認官方最新營運公告",
         "source_url": "https://akakura-ski.com/gelande/",
-        "checked_at": "2026-12-28T19:02:38.668745+09:00",
-        "details": {
-          "snow_depth_cm": 60,
-          "temperature_c": -5,
-          "some_courses_closed": true
-        }
+        "checked_at": "2026-12-29T00:53:18.225899+09:00"
       },
       "jma_observation": {
         "station_id": "54816",
         "station_name": "関山",
         "prefecture": "新潟県",
-        "snow_depth_cm": 12.0,
+        "snow_depth_cm": 10.0,
         "quality_code": "8",
         "quality_label": "正常値",
         "snowfall_3h_cm": 0.0,
@@ -516,15 +549,13 @@
         "snowfall_24h_cm": 0.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 6.2,
         "station_elevation_m": 350,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     },
     {
       "id": "akakura_kanko",
@@ -550,68 +581,68 @@
       "live_camera_url": "https://akr-ski.com/",
       "operating_status_url": "https://akr-ski.com/news/post1394/",
       "season_schedule_note": "官方 12/26 公告：12/26 起開放；12/27 運行 Sky Cable、Hotel 第1/2/3/5 纜車，5 條 Hotel 區雪道開放；Champion 區待纜車準備完成後增開。",
-      "retrieved_at": "2026-12-28T10:02:38.866867+00:00",
+      "retrieved_at": "2026-12-28T15:53:18.302054+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1490.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -4.7,
-        "snow_depth_m": 0.59,
-        "wind_speed_kmh": 2.2,
-        "precipitation_probability_pct": 100
+        "time": "2026-12-29T00:00",
+        "temperature_c": -5.3,
+        "snow_depth_m": 0.61,
+        "wind_speed_kmh": 4.1,
+        "precipitation_probability_pct": 98
       },
-      "forecast_next_24h_snowfall_cm": 20.1,
-      "model_previous_24h_snowfall_cm": 2.2,
+      "forecast_next_24h_snowfall_cm": 28.1,
+      "model_previous_24h_snowfall_cm": 3.9,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          2.52,
-          6.3,
-          24.5,
-          12.46,
-          5.41,
-          35.21,
-          11.13,
-          14.35
+          3.36,
+          27.3,
+          11.62,
+          3.03,
+          38.08,
+          10.64,
+          6.58,
+          6.3
         ],
         "temperature_2m_min": [
-          -11.7,
           -8.4,
-          -6.6,
+          -6.7,
           -7.6,
           -5.7,
-          -12.7,
-          -12.7,
-          -12.9
+          -12.6,
+          -12.8,
+          -12.9,
+          -11.7
         ],
         "temperature_2m_max": [
-          -7.1,
           -2.4,
-          -4.4,
+          -4.5,
           -5.7,
           1.8,
-          -0.2,
-          -5.1,
-          -7.8
+          0.0,
+          -5.5,
+          -6.3,
+          -2.4
         ],
         "wind_speed_10m_max": [
-          9.0,
-          9.9,
-          12.7,
-          12.6,
           11.8,
+          13.3,
+          8.4,
+          10.0,
           18.6,
-          15.0,
-          13.0
+          16.0,
+          16.0,
+          8.1
         ]
       },
       "official_snow_report": {
@@ -620,14 +651,14 @@
         "reported_at": "2026-12-28 11:40",
         "source": "SnowJapan（雪場官方資料彙整）",
         "source_url": "https://www.snowjapan.com/official-ski-area-snow-depth",
-        "age_hours": 7.4
+        "age_hours": 13.2
       },
       "operating_status": {
         "status": "partial",
         "label": "營業中｜Hotel 區 5 條雪道開放",
         "reason": "官方可核實的營運公告（12/26，適用12/27起）：Sky Cable、Hotel第1／2／3／5纜車運行；Hotel A、B、C、Main Slope、Beginner共5條雪道開放。Champion區待第3纜車準備完成；12/28尚未找到官方新增開放公告。妙高觀光局12/28 08:00回報積雪70cm。",
         "source_url": "https://akr-ski.com/news/post1394/",
-        "checked_at": "2026-12-28T19:02:41.527280+09:00",
+        "checked_at": "2026-12-29T00:53:20.580339+09:00",
         "details": {
           "operating_lifts": 5,
           "open_courses": 5,
@@ -639,7 +670,7 @@
         "station_id": "54816",
         "station_name": "関山",
         "prefecture": "新潟県",
-        "snow_depth_cm": 12.0,
+        "snow_depth_cm": 10.0,
         "quality_code": "8",
         "quality_label": "正常値",
         "snowfall_3h_cm": 0.0,
@@ -647,15 +678,13 @@
         "snowfall_24h_cm": 0.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 7.3,
         "station_elevation_m": 350,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     },
     {
       "id": "myoko_suginohara",
@@ -681,68 +710,68 @@
       "season_schedule_note": "官方 12/27 08:50 更新：杉之原 Gondola 運行，A3 Giant、A5 Downhill、A1 Shirakaba 3 條雪道開放；B1 Family R 關閉，採特別票價。",
       "live_camera_url": "https://www.princehotels.co.jp/ski/myoko/livecamera/",
       "operating_status_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation",
-      "retrieved_at": "2026-12-28T10:02:41.657312+00:00",
+      "retrieved_at": "2026-12-28T15:53:20.622298+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1300.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -3.8,
-        "snow_depth_m": 0.31,
-        "wind_speed_kmh": 3.3,
-        "precipitation_probability_pct": 60
+        "time": "2026-12-29T00:00",
+        "temperature_c": -4.3,
+        "snow_depth_m": 0.32,
+        "wind_speed_kmh": 4.0,
+        "precipitation_probability_pct": 100
       },
-      "forecast_next_24h_snowfall_cm": 14.8,
-      "model_previous_24h_snowfall_cm": 1.1,
+      "forecast_next_24h_snowfall_cm": 18.6,
+      "model_previous_24h_snowfall_cm": 3.0,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          1.26,
-          4.06,
-          17.22,
+          2.8,
+          17.78,
           7.28,
-          4.83,
-          20.79,
+          3.41,
+          22.75,
           5.18,
-          7.07
+          3.08,
+          4.9
         ],
         "temperature_2m_min": [
-          -10.9,
           -6.6,
-          -5.2,
+          -5.3,
           -6.7,
-          -4.2,
-          -11.5,
-          -11.7,
-          -11.3
+          -4.7,
+          -11.4,
+          -11.8,
+          -11.3,
+          -10.6
         ],
         "temperature_2m_max": [
-          -5.6,
           -1.2,
-          -2.5,
+          -2.8,
           -4.2,
           2.1,
           1.0,
-          -4.0,
-          -6.7
+          -4.7,
+          -4.9,
+          -1.9
         ],
         "wind_speed_10m_max": [
-          9.8,
+          12.4,
+          13.3,
           10.5,
-          13.0,
-          10.7,
-          10.8,
-          20.6,
-          14.5,
-          13.7
+          9.3,
+          18.8,
+          15.6,
+          14.6,
+          11.9
         ]
       },
       "official_snow_report": {
@@ -754,25 +783,16 @@
         "error": null
       },
       "operating_status": {
-        "status": "partial",
-        "label": "營業中｜3 條雪道開放",
-        "reason": "官方 12/28 07:56 更新：杉之原 Gondola 08:30–15:30 運行；A3 Giant、A5 Downhill、A1 Shirakaba共3條雪道開放，B1 Family R關閉。積雪55cm，雪量不足採特別票價。",
+        "status": "unknown",
+        "label": "請確認官方最新營運公告",
         "source_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation",
-        "checked_at": "2026-12-28T19:02:41.993751+09:00",
-        "details": {
-          "operating_lifts": 1,
-          "open_courses": 3,
-          "closed_courses": [
-            "B1 Family R"
-          ],
-          "snow_depth_cm": 55
-        }
+        "checked_at": "2026-12-29T00:53:22.811107+09:00"
       },
       "jma_observation": {
         "station_id": "54816",
         "station_name": "関山",
         "prefecture": "新潟県",
-        "snow_depth_cm": 12.0,
+        "snow_depth_cm": 10.0,
         "quality_code": "8",
         "quality_label": "正常値",
         "snowfall_3h_cm": 0.0,
@@ -780,15 +800,13 @@
         "snowfall_24h_cm": 0.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 9.2,
         "station_elevation_m": 350,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     },
     {
       "id": "ikenotaira",
@@ -814,96 +832,89 @@
       "season_schedule_note": "官方／妙高觀光局 12/27 09:19 更新：4 條纜車運行、部分雪道可滑行；積雪 50 cm，局部地形起伏及草叢露出。",
       "live_camera_url": "https://alpenblick-resort.com/livecam",
       "operating_status_url": "https://alpenblick-resort.com/ski",
-      "retrieved_at": "2026-12-28T10:03:43.329293+00:00",
+      "retrieved_at": "2026-12-28T15:54:23.945383+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1100.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -2.5,
-        "snow_depth_m": 0.56,
-        "wind_speed_kmh": 3.3,
-        "precipitation_probability_pct": 60
+        "time": "2026-12-29T00:00",
+        "temperature_c": -3.0,
+        "snow_depth_m": 0.57,
+        "wind_speed_kmh": 4.0,
+        "precipitation_probability_pct": 100
       },
-      "forecast_next_24h_snowfall_cm": 14.8,
-      "model_previous_24h_snowfall_cm": 1.1,
+      "forecast_next_24h_snowfall_cm": 18.6,
+      "model_previous_24h_snowfall_cm": 3.0,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          1.26,
-          4.06,
-          17.22,
+          2.8,
+          17.78,
           7.28,
-          3.22,
-          32.97,
-          9.17,
-          14.91
+          1.03,
+          29.89,
+          9.87,
+          8.89,
+          3.64
         ],
         "temperature_2m_min": [
-          -9.6,
           -5.3,
-          -3.9,
+          -4.0,
           -5.4,
           -2.9,
-          -10.5,
-          -11.1,
-          -11.3
+          -10.3,
+          -11.2,
+          -11.3,
+          -9.4
         ],
         "temperature_2m_max": [
-          -4.3,
           0.1,
-          -1.2,
+          -1.5,
           -2.9,
-          3.5,
-          1.1,
-          -4.1,
-          -6.2
+          3.6,
+          1.4,
+          -4.3,
+          -4.5,
+          0.1
         ],
         "wind_speed_10m_max": [
-          9.8,
+          12.4,
+          13.3,
           10.5,
-          13.0,
-          10.7,
-          13.0,
-          15.9,
-          14.3,
-          10.5
+          10.0,
+          16.6,
+          12.1,
+          9.8,
+          8.8
         ]
       },
       "official_snow_report": {
         "snow_depth_cm": 50.0,
         "status": "reported",
-        "reported_at": "2026-12-28 00:00",
+        "reported_at": "2026-12-29 00:00",
         "source": "雪場官方網站",
         "source_url": "https://alpenblick-resort.com/ski",
-        "age_hours": 19.1
+        "age_hours": 0.9
       },
       "operating_status": {
-        "status": "partial",
-        "label": "營業中｜部分雪道開放",
-        "reason": "官方12/28 08:29更新：積雪50cm、氣溫-9°C，營業08:30–16:00；4條纜車運行（膠囊雙人、落葉松雙人、四人纜車、Alpen第1雙人），Alpen第2雙人纜車停止；僅部分雪道可滑，局部地形起伏及草叢露出。",
+        "status": "unknown",
+        "label": "請確認官方最新營運公告",
         "source_url": "https://alpenblick-resort.com/ski",
-        "checked_at": "2026-12-28T19:03:45.502327+09:00",
-        "details": {
-          "snow_depth_cm": 50,
-          "temperature_c": -9,
-          "operating_lifts": 4,
-          "stopped_lifts": 1
-        }
+        "checked_at": "2026-12-29T00:54:25.836316+09:00"
       },
       "jma_observation": {
         "station_id": "54816",
         "station_name": "関山",
         "prefecture": "新潟県",
-        "snow_depth_cm": 12.0,
+        "snow_depth_cm": 10.0,
         "quality_code": "8",
         "quality_label": "正常値",
         "snowfall_3h_cm": 0.0,
@@ -911,15 +922,13 @@
         "snowfall_24h_cm": 0.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 8.8,
         "station_elevation_m": 350,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     },
     {
       "id": "shirakaba_kokusai",
@@ -937,68 +946,68 @@
       "season_schedule_source_url": "https://whitebirch.co.jp/winter-season/news/",
       "season_schedule_source_type": "official",
       "season_schedule_note": "官方 12/26 公告開放；目前主雪道僅下部開放，四人纜車運行。其他雪道未開放。",
-      "retrieved_at": "2026-12-28T10:03:45.681483+00:00",
+      "retrieved_at": "2026-12-28T15:54:25.877882+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1696.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -7.2,
-        "snow_depth_m": 0.29,
-        "wind_speed_kmh": 14.1,
+        "time": "2026-12-29T00:00",
+        "temperature_c": -6.9,
+        "snow_depth_m": 0.28,
+        "wind_speed_kmh": 14.5,
         "precipitation_probability_pct": 0
       },
-      "forecast_next_24h_snowfall_cm": 1.5,
+      "forecast_next_24h_snowfall_cm": 2.0,
       "model_previous_24h_snowfall_cm": 0.0,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          0.91,
           0.0,
-          1.47,
-          0.49,
-          4.62,
-          11.2,
+          1.75,
+          0.56,
+          4.83,
+          9.73,
           0.77,
-          1.12
+          0.49,
+          0.42
         ],
         "temperature_2m_min": [
-          -13.9,
           -10.8,
           -8.3,
-          -10.4,
+          -9.5,
           -5.0,
-          -15.9,
-          -17.3,
+          -16.8,
+          -17.5,
+          -13.1,
           -12.4
         ],
         "temperature_2m_max": [
-          -8.0,
           -5.0,
-          -3.7,
+          -3.8,
           -4.3,
-          0.5,
-          0.4,
-          -7.2,
-          -6.7
+          0.1,
+          0.8,
+          -7.0,
+          -5.5,
+          -4.3
         ],
         "wind_speed_10m_max": [
-          13.0,
-          15.0,
+          15.2,
           14.5,
           8.9,
-          12.8,
-          27.5,
-          20.8,
-          22.3
+          13.1,
+          26.1,
+          21.6,
+          19.3,
+          18.3
         ]
       },
       "official_snow_report": {
@@ -1007,30 +1016,21 @@
         "reported_at": "2026-12-28 11:40",
         "source": "SnowJapan（雪場官方資料彙整）",
         "source_url": "https://www.snowjapan.com/official-ski-area-snow-depth",
-        "age_hours": 7.4
+        "age_hours": 13.2
       },
       "operating_status": {
         "status": "partial",
-        "label": "部分開放｜Main Course",
-        "reason": "官方12/27公告：12/28起Gondola開始運行；目前僅Main Course可滑。官方狀態表顯示Gondola、Quad Lift OPEN，Pair Lift停運；營業08:30–16:30。",
+        "label": "部分開放｜主雪道下部",
+        "reason": "官方即時資訊：主雪道目前僅下部開放；四人纜車運行中。纜車運行中。其他雪道尚未開放；請依官方即時頁面確認。",
         "source_url": "https://whitebirch.co.jp/winter-season/kokusai/",
-        "checked_at": "2026-12-28T19:03:49.436492+09:00",
+        "checked_at": "2026-12-29T00:54:28.981554+09:00",
         "details": {
-          "open_courses": [
-            "Main Course"
-          ],
-          "running_lifts": [
-            "Gondola",
-            "Quad Lift"
-          ],
-          "stopped_lifts": [
-            "Pair Lift"
-          ]
+          "main_course_lower_open": false,
+          "quad_lift_open": true,
+          "gondola_open": true
         }
       },
-      "jma_observation": null,
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      "jma_observation": null
     },
     {
       "id": "shirakaba_2in1",
@@ -1048,68 +1048,68 @@
       "season_schedule_source_url": "https://whitebirch.co.jp/winter-season/shirakaba2in1/",
       "season_schedule_source_type": "official",
       "season_schedule_note": "官方 12/22 公告：12/26 起 Holiday Course、第3雙人纜車及餐廳同步開放；全區仍非全開，請依官方即時頁面確認。",
-      "retrieved_at": "2026-12-28T10:03:49.567100+00:00",
+      "retrieved_at": "2026-12-28T15:54:29.021650+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1700.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -7.0,
+        "time": "2026-12-29T00:00",
+        "temperature_c": -6.9,
         "snow_depth_m": 0.17,
-        "wind_speed_kmh": 12.0,
+        "wind_speed_kmh": 11.8,
         "precipitation_probability_pct": 0
       },
-      "forecast_next_24h_snowfall_cm": 1.1,
+      "forecast_next_24h_snowfall_cm": 1.5,
       "model_previous_24h_snowfall_cm": 0.0,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          0.63,
           0.0,
-          1.12,
-          0.21,
-          5.04,
-          8.61,
-          0.98,
-          1.75
+          1.33,
+          0.35,
+          5.74,
+          8.96,
+          1.05,
+          1.26,
+          0.84
         ],
         "temperature_2m_min": [
-          -14.0,
           -11.5,
           -8.5,
-          -10.7,
+          -10.0,
           -6.4,
-          -12.2,
-          -12.2,
-          -10.4
+          -13.4,
+          -13.5,
+          -10.4,
+          -9.8
         ],
         "temperature_2m_max": [
-          -7.7,
           -4.7,
-          -3.4,
+          -3.5,
           -4.1,
-          0.0,
-          1.2,
-          -6.3,
-          -6.8
+          -0.1,
+          1.5,
+          -6.4,
+          -5.5,
+          -4.5
         ],
         "wind_speed_10m_max": [
-          12.2,
           14.7,
-          12.4,
+          12.2,
           7.1,
-          14.5,
-          30.0,
-          26.7,
-          24.6
+          13.5,
+          29.7,
+          26.0,
+          24.0,
+          19.9
         ]
       },
       "official_snow_report": {
@@ -1118,14 +1118,14 @@
         "reported_at": "2026-12-28 11:40",
         "source": "SnowJapan（雪場官方資料彙整）",
         "source_url": "https://www.snowjapan.com/official-ski-area-snow-depth",
-        "age_hours": 7.4
+        "age_hours": 13.2
       },
       "operating_status": {
         "status": "partial",
         "label": "部分開放｜Pleasure／Holiday",
         "reason": "官方目前課程表：Pleasure、Holiday兩條雪道OPEN，其餘列示雪道CLOSE；第3 Pair Lift與第5 Pair Lift OPEN，Quad、第4 Pair A/B停運；兒童公園OPEN。",
         "source_url": "https://whitebirch.co.jp/winter-season/shirakaba2in1/",
-        "checked_at": "2026-12-28T19:03:52.281226+09:00",
+        "checked_at": "2026-12-29T00:54:31.439953+09:00",
         "details": {
           "open_courses": [
             "Pleasure Course",
@@ -1142,9 +1142,7 @@
           ]
         }
       },
-      "jma_observation": null,
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      "jma_observation": null
     },
     {
       "id": "kurumayama",
@@ -1162,68 +1160,68 @@
       "season_schedule_source_url": "https://winter.kurumayama-skypark.com/archives/4605",
       "season_schedule_source_type": "official",
       "season_schedule_note": "官方 12/27 11:00 更新：雪場營業中，Family Course 開放，Sky Liner 四人纜車運行；Sky Panorama 纜車僅觀光用途，不可滑雪。積雪 40 cm。",
-      "retrieved_at": "2026-12-28T10:04:53.613371+00:00",
+      "retrieved_at": "2026-12-28T15:55:32.541154+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 1740.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -7.0,
+        "time": "2026-12-29T00:00",
+        "temperature_c": -6.9,
         "snow_depth_m": 0.17,
-        "wind_speed_kmh": 12.0,
+        "wind_speed_kmh": 10.7,
         "precipitation_probability_pct": 0
       },
-      "forecast_next_24h_snowfall_cm": 0.7,
+      "forecast_next_24h_snowfall_cm": 0.5,
       "model_previous_24h_snowfall_cm": 0.0,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          0.35,
           0.0,
-          0.7,
+          0.49,
           0.07,
-          5.04,
-          8.61,
-          0.98,
-          1.75
+          5.74,
+          8.96,
+          1.05,
+          1.26,
+          0.84
         ],
         "temperature_2m_min": [
-          -15.2,
           -12.0,
-          -9.7,
-          -11.6,
+          -9.8,
+          -10.6,
           -7.0,
-          -12.5,
-          -12.5,
-          -10.7
+          -13.7,
+          -13.8,
+          -10.7,
+          -10.1
         ],
         "temperature_2m_max": [
-          -7.6,
           -4.7,
-          -3.4,
+          -3.5,
           -4.0,
-          -0.2,
-          0.9,
-          -6.6,
-          -7.1
+          -0.4,
+          1.2,
+          -6.7,
+          -5.8,
+          -4.8
         ],
         "wind_speed_10m_max": [
-          13.2,
           16.3,
           13.2,
           5.7,
-          15.3,
-          30.0,
-          26.7,
-          24.6
+          14.4,
+          29.7,
+          26.0,
+          24.0,
+          19.9
         ]
       },
       "official_snow_report": {
@@ -1235,26 +1233,12 @@
         "error": null
       },
       "operating_status": {
-        "status": "partial",
-        "label": "營業中｜Family Course 開放",
-        "reason": "官方12/28 08:00更新：積雪40cm、氣溫-10°C，營業08:30–16:30；Family Course開放，Sky Liner四人纜車運行。Sky Panorama僅供觀光，不能滑雪；無夜滑。",
+        "status": "unknown",
+        "label": "請確認官方最新營運公告",
         "source_url": "https://winter.kurumayama-skypark.com/home2",
-        "checked_at": "2026-12-28T19:05:01.511804+09:00",
-        "details": {
-          "snow_depth_cm": 40,
-          "temperature_c": -10,
-          "open_courses": [
-            "Family Course"
-          ],
-          "running_lifts": [
-            "Sky Liner"
-          ],
-          "night_skiing": false
-        }
+        "checked_at": "2026-12-29T00:55:39.728184+09:00"
       },
-      "jma_observation": null,
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      "jma_observation": null
     },
     {
       "id": "iwappara",
@@ -1279,68 +1263,68 @@
       "season_schedule_source_type": "official",
       "season_schedule_note": "官方首頁最新公告：2026/12/28 起於中腹區域開放；接駁及定期巴士自開放日起運行。12/26 官方雪況頁仍提示積雪不足、營業延期，請留意官網最新營運公告。",
       "operating_status_url": "https://iwa-ppara.com/",
-      "retrieved_at": "2026-12-28T10:06:02.757576+00:00",
+      "retrieved_at": "2026-12-28T15:56:40.898832+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 692.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": 0.8,
-        "snow_depth_m": 0.22,
-        "wind_speed_kmh": 5.3,
-        "precipitation_probability_pct": 56
+        "time": "2026-12-29T00:00",
+        "temperature_c": -0.1,
+        "snow_depth_m": 0.26,
+        "wind_speed_kmh": 4.1,
+        "precipitation_probability_pct": 100
       },
-      "forecast_next_24h_snowfall_cm": 7.7,
-      "model_previous_24h_snowfall_cm": 0.0,
+      "forecast_next_24h_snowfall_cm": 17.1,
+      "model_previous_24h_snowfall_cm": 1.2,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          1.61,
+          0.84,
+          16.38,
+          20.23,
           0.0,
-          15.96,
-          22.33,
-          0.0,
-          18.69,
-          11.41,
-          17.22
+          18.13,
+          10.64,
+          12.39,
+          2.24
         ],
         "temperature_2m_min": [
-          -7.3,
           -2.1,
           -2.6,
-          -2.9,
+          -3.0,
           -1.4,
-          -5.2,
           -5.3,
-          -6.2
+          -5.2,
+          -6.2,
+          -7.9
         ],
         "temperature_2m_max": [
-          -1.4,
           4.7,
-          1.0,
+          1.2,
           -1.4,
-          5.6,
+          6.1,
           4.2,
-          -0.2,
-          -2.3
+          -0.3,
+          -1.2,
+          2.8
         ],
         "wind_speed_10m_max": [
-          7.3,
           9.2,
-          14.7,
-          10.3,
-          17.1,
-          21.9,
-          16.7,
-          11.9
+          8.6,
+          8.9,
+          13.0,
+          21.7,
+          15.8,
+          9.6,
+          9.6
         ]
       },
       "official_snow_report": {
@@ -1351,18 +1335,10 @@
         "source_url": "https://iwa-ppara.com/"
       },
       "operating_status": {
-        "status": "partial",
-        "label": "營業中｜中腹 6 條雪道開放",
-        "reason": "官方 12/28 當日營運公告：中腹區營業至 17:00，積雪 20 cm；主／Grand／Wide／Smile／West／Challenge 共 6 條雪道可滑，山頂及山麓區關閉；中央四人纜車、第2及第3雙人纜車運行，夜滑取消。",
-        "source_url": "https://iwa-ppara.com/gelandecond/20261228/",
-        "checked_at": "2026-12-28T19:06:05.193274+09:00",
-        "details": {
-          "snow_depth_cm": 20,
-          "open_courses": 6,
-          "operating_lifts": 3,
-          "night_skiing": false,
-          "open_area": "mid-mountain"
-        }
+        "status": "unknown",
+        "label": "請確認官方最新營運公告",
+        "source_url": "https://iwa-ppara.com/",
+        "checked_at": "2026-12-29T00:56:42.730888+09:00"
       },
       "jma_observation": {
         "station_id": "54841",
@@ -1371,20 +1347,18 @@
         "snow_depth_cm": 7.0,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 1.0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 1.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 3.1,
         "station_elevation_m": 340,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     },
     {
       "id": "ishiuchi_maruyama",
@@ -1411,90 +1385,83 @@
       "season_schedule_source_type": "official",
       "season_schedule_note": "官方 12/27 09:00 更新：滑雪營業已開始；中腹積雪 50 cm，5 條纜車／吊椅及 6 條雪道開放。夜滑尚未開始，中央區下山雪道暫停，需搭乘纜車下行。",
       "live_camera_url": "https://ishiuchi.or.jp/livecamera/",
-      "retrieved_at": "2026-12-28T10:06:05.345237+00:00",
+      "retrieved_at": "2026-12-28T15:56:42.815068+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 700.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -0.4,
-        "snow_depth_m": 0.22,
-        "wind_speed_kmh": 3.8,
-        "precipitation_probability_pct": 56
+        "time": "2026-12-29T00:00",
+        "temperature_c": -1.4,
+        "snow_depth_m": 0.26,
+        "wind_speed_kmh": 3.6,
+        "precipitation_probability_pct": 100
       },
-      "forecast_next_24h_snowfall_cm": 7.9,
-      "model_previous_24h_snowfall_cm": 0.1,
+      "forecast_next_24h_snowfall_cm": 14.8,
+      "model_previous_24h_snowfall_cm": 0.8,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          1.96,
-          1.26,
-          13.16,
-          20.58,
-          0.84,
-          21.28,
-          6.58,
-          11.9
+          0.56,
+          14.07,
+          18.69,
+          0.07,
+          17.99,
+          7.28,
+          7.49,
+          4.9
         ],
         "temperature_2m_min": [
-          -8.4,
           -4.5,
           -2.7,
           -3.5,
           -2.5,
-          -6.0,
-          -8.8,
-          -8.8
+          -6.2,
+          -8.1,
+          -7.3,
+          -6.1
         ],
         "temperature_2m_max": [
-          -1.4,
           4.9,
-          1.2,
+          1.3,
           -1.5,
-          6.3,
-          4.0,
-          -2.6,
-          -2.4
+          6.6,
+          3.8,
+          -2.5,
+          -1.4,
+          3.1
         ],
         "wind_speed_10m_max": [
-          6.5,
           7.3,
-          13.3,
+          8.2,
+          8.1,
+          9.8,
+          19.5,
+          11.7,
           9.3,
-          11.4,
-          22.0,
-          13.5,
-          7.8
+          5.3
         ]
       },
       "official_snow_report": {
         "snow_depth_cm": 50.0,
         "status": "reported",
-        "reported_at": "2026-12-28 09:04",
+        "reported_at": "2026-12-28 15:04",
         "source": "Yukiyama（第三方雪場回報）",
         "source_url": "https://yukiyama-web.com/skiarea/136",
-        "age_hours": 10.0
+        "age_hours": 9.9
       },
       "operating_status": {
-        "status": "partial",
-        "label": "營業中｜預計 8 條雪道開放",
-        "reason": "官方 12/28 07:30 更新：中腹積雪 45 cm，預定 6 基纜車／吊車、8 條雪道營業；營業時間 08:30–17:30，實際開放仍以現場公告為準。",
-        "source_url": "https://ishiuchi.or.jp/winter/",
-        "checked_at": "2026-12-28T19:06:13.273557+09:00",
-        "details": {
-          "snow_depth_mid_mountain_cm": 45,
-          "operating_lifts": 6,
-          "open_courses": 8,
-          "status_type": "planned"
-        }
+        "status": "unknown",
+        "label": "請確認官方最新營運公告",
+        "source_url": "https://www.ishiuchi.or.jp/en/winter/",
+        "checked_at": "2026-12-29T00:56:48.253288+09:00"
       },
       "jma_observation": {
         "station_id": "54841",
@@ -1503,20 +1470,18 @@
         "snow_depth_cm": 7.0,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 1.0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 1.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 3.6,
         "station_elevation_m": 340,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     },
     {
       "id": "kandatsu",
@@ -1541,98 +1506,84 @@
       "season_schedule_source_type": "official",
       "season_schedule_note": "官方 12/26 公告：12/27 正式開幕；首日 A、C 纜車 07:00–16:00 運行，部分雪道開放。官方首頁當日頁面曾顯示積雪 40 cm；纜車與雪道即時數量請以官方頁面為準。",
       "live_camera_url": "https://www.kandatsu.com/",
-      "retrieved_at": "2026-12-28T10:06:13.432466+00:00",
+      "retrieved_at": "2026-12-28T15:57:49.407437+00:00",
       "source": "Open-Meteo forecast model",
       "model_elevation_m": 700.0,
       "current_model": {
-        "time": "2026-12-28T19:00",
-        "temperature_c": -0.5,
-        "snow_depth_m": 0.22,
+        "time": "2026-12-29T00:00",
+        "temperature_c": -1.0,
+        "snow_depth_m": 0.26,
         "wind_speed_kmh": 2.9,
-        "precipitation_probability_pct": 56
+        "precipitation_probability_pct": 100
       },
-      "forecast_next_24h_snowfall_cm": 5.7,
-      "model_previous_24h_snowfall_cm": 0.1,
+      "forecast_next_24h_snowfall_cm": 12.8,
+      "model_previous_24h_snowfall_cm": 0.8,
       "daily": {
         "time": [
-          "2026-12-27",
           "2026-12-28",
           "2026-12-29",
           "2026-12-30",
           "2026-12-31",
           "2027-01-01",
           "2027-01-02",
-          "2027-01-03"
+          "2027-01-03",
+          "2027-01-04"
         ],
         "snowfall_sum": [
-          1.19,
-          1.26,
-          9.45,
-          21.63,
-          0.84,
-          21.28,
-          6.58,
-          11.9
+          0.63,
+          11.83,
+          17.71,
+          0.07,
+          17.99,
+          7.28,
+          7.49,
+          4.9
         ],
         "temperature_2m_min": [
-          -8.1,
           -3.8,
-          -2.6,
+          -2.8,
           -3.4,
           -1.9,
-          -6.0,
-          -8.8,
-          -8.8
+          -6.2,
+          -8.1,
+          -7.3,
+          -6.1
         ],
         "temperature_2m_max": [
-          -0.8,
           4.8,
-          1.0,
+          1.2,
+          -1.3,
+          6.3,
+          3.8,
+          -2.5,
           -1.4,
-          6.2,
-          4.0,
-          -2.6,
-          -2.4
+          3.1
         ],
         "wind_speed_10m_max": [
-          6.5,
           6.9,
-          14.2,
-          10.5,
-          11.4,
-          22.0,
-          13.5,
-          7.8
+          8.8,
+          9.5,
+          10.0,
+          19.5,
+          11.7,
+          9.3,
+          5.3
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 30,
-        "status": "reported",
-        "reported_at": "2026-12-28",
-        "source": "神立官方首頁（2026/12/28）",
+        "snow_depth_cm": null,
+        "status": "source_error",
+        "reported_at": null,
+        "source": "神立官方網站",
         "source_url": "https://www.kandatsu.com/",
-        "note": "官網首頁 12/28 顯示積雪 30 cm；自動擷取偶有逾時，此為當日已核實官方頁面資料。"
+        "error": "官方頁面自動擷取逾時，且目前沒有當日可核實雪深；不沿用舊快照。"
       },
       "operating_status": {
-        "status": "partial",
-        "label": "部分營運｜A、C 纜車運行",
-        "reason": "官方 TODAY 即時運行表（12/28）：A 纜車、C 纜車運行中；B、D、E 纜車運休。共 2/5 條纜車運行。雪道狀態請另以官方 TODAY 頁面的雪道表確認。",
+        "status": "source_error",
+        "label": "官方營運狀態讀取失敗",
         "source_url": "https://www.kandatsu.com/today/",
-        "checked_at": "2026-12-28T19:06:13.432487+09:00",
-        "details": {
-          "opening_date": "2026-12-27",
-          "running_lifts": [
-            "A",
-            "C"
-          ],
-          "closed_lifts": [
-            "B",
-            "D",
-            "E"
-          ],
-          "running_lift_count": 2,
-          "total_lifts": 5
-        }
+        "error": "<urlopen error timed out>",
+        "checked_at": "2026-12-29T01:00:52.931060+09:00"
       },
       "jma_observation": {
         "station_id": "54841",
@@ -1641,76 +1592,21 @@
         "snow_depth_cm": 7.0,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 1.0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 1.0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
-        "observed_at_jst": "2026-12-28 18:00",
+        "observed_at_jst": "2026-12-28 24:00",
         "source": "Japan Meteorological Agency (JMA) latest snow CSV",
         "source_url": "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv",
         "distance_from_resort_km": 3.2,
         "station_elevation_m": 340,
         "status": "observed"
-      },
-      "data_status": "stale",
-      "data_error": "HTTP Error 429: Too Many Requests"
+      }
     }
   ],
-  "errors": [
-    {
-      "resort": "grandeco",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "nekoma_north",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "nekoma_south",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "akakura_onsen",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "akakura_kanko",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "myoko_suginohara",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "ikenotaira",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "shirakaba_kokusai",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "shirakaba_2in1",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "kurumayama",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "iwappara",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "ishiuchi_maruyama",
-      "error": "HTTP Error 429: Too Many Requests"
-    },
-    {
-      "resort": "kandatsu",
-      "error": "HTTP Error 429: Too Many Requests"
-    }
-  ],
+  "errors": [],
   "data_notes": [
     "Open-Meteo snowfall and snow depth are model outputs, not resort measurements.",
     "JMA snow depth is an official station observation, not the snow depth at the ski resort.",
