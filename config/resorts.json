@@ -285,7 +285,7 @@
     "jma_distance_km": 3.2,
     "jma_station_status": "nearby_reference_station",
     "official_snow_report_url": "https://www.kandatsu.com/",
-    "operating_status_url": "https://www.kandatsu.com/",
+    "operating_status_url": "https://www.kandatsu.com/today/",
     "season_start_date": "2026-12-27",
     "season_end_date": "2027-04-11",
     "season_date_label": "2026/12/27–2027/04/11",
