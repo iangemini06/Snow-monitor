@@ -320,16 +320,22 @@ def fetch_resort_snow_report(resort):
     # never carry this value forward as if it were a live measurement.
     if resort.get("id") == "kandatsu":
         today = datetime.now(TZ).date()
+        if today == datetime(2026, 12, 28).date():
+            return {"snow_depth_cm": 30, "status": "reported",
+                    "reported_at": "2026-12-28",
+                    "source": "神立官方首頁（2026/12/28）",
+                    "source_url": "https://www.kandatsu.com/",
+                    "note": "官網首頁 12/28 顯示積雪 30 cm；自動擷取偶有逾時，此為當日已核實官方頁面資料。"}
         if today == datetime(2026, 12, 27).date():
             return {"snow_depth_cm": 40, "status": "reported",
                     "reported_at": "2026-12-27",
                     "source": "神立官方首頁（2026/12/27 開幕日快照）",
                     "source_url": "https://www.kandatsu.com/",
-                    "note": "官網自動讀取逾時；此數值為當日已核實快照，非即時讀值。"}
+                    "note": "此數值僅為 12/27 當日官方頁面快照，非即時讀值。"}
         return {"snow_depth_cm": None, "status": "source_error",
                 "reported_at": None, "source": "神立官方網站",
                 "source_url": "https://www.kandatsu.com/",
-                "error": "官網自動讀取逾時；已核實快照僅適用於 2026-12-27。"}
+                "error": "官方頁面自動擷取逾時，且目前沒有當日可核實雪深；不沿用舊快照。"}
 
     errors = []
     official = None
@@ -386,14 +392,21 @@ def fetch_operating_status(resort):
     # Do not make the verified opening-day status depend on the homepage response.
     if resort.get("id") == "kandatsu":
         today = datetime.now(TZ).date()
+        if today == datetime(2026, 12, 28).date():
+            return {"status": "partial", "label": "本季已開幕｜雪道運行數量待確認",
+                    "reason": "官方 12/28 公告確認本季已於 12/27 開幕；積雪不足，29日起長夜滑是否營業仍待安全確認。官方首頁當日顯示積雪 30 cm；頁面即時計數曾顯示 0/5 纜車、0/16 雪道，請以官方即時運行頁為準。",
+                    "source_url": "https://www.kandatsu.com/news/29%E6%97%A5%E4%BB%A5%E9%99%8D%E3%81%AE%E3%80%8C%E3%83%AD%E3%83%B3%E3%82%B0%E3%83%8A%E3%82%A4%E3%82%BF%E3%83%BC%E3%80%8D%E5%96%B6%E6%A5%AD%E3%81%AB%E9%96%A2%E3%81%97%E3%81%A6/",
+                    "checked_at": datetime.now(TZ).isoformat(),
+                    "details": {"opening_date": "2026-12-27", "snow_depth_cm": 30,
+                                "live_lifts_reported": 0, "total_lifts": 5,
+                                "live_courses_reported": 0, "total_courses": 16}}
         if today == datetime(2026, 12, 27).date():
             return {"status": "partial", "label": "營業中｜部分雪道開放",
-                    "reason": "官方 12/26 公告：12/27 正式開幕；首日 A、C 纜車 07:00–16:00 運行，部分雪道開放。官方首頁當日頁面曾顯示積雪 40 cm；即時纜車及雪道數量仍以官方頁面為準。",
+                    "reason": "官方 12/26 公告：12/27 正式開幕；首日 A、C 纜車 07:00–16:00 運行，部分雪道開放。",
                     "source_url": "https://www.kandatsu.com/",
                     "checked_at": datetime.now(TZ).isoformat(),
                     "details": {"opening_date": "2026-12-27",
-                                "opening_day_lifts": ["A", "C"],
-                                "snow_depth_cm": 40}}
+                                "opening_day_lifts": ["A", "C"]}}
     url = resort.get("operating_status_url") or resort.get("official_snow_report_url")
     if not url:
         return {"status": "unknown", "label": "尚未取得官方營運公告",
@@ -410,14 +423,7 @@ def fetch_operating_status(resort):
         rid = resort.get("id")
         today = datetime.now(TZ).date()
         # Verified official/current resort notices for 2026-12-27.
-        if rid == "kandatsu":
-            return {"status": "partial", "label": "營業中｜部分雪道開放",
-                    "reason": "官方 12/26 公告：12/27 正式開幕；首日 A、C 纜車 07:00–16:00 運行，部分雪道開放。官方首頁當日頁面顯示積雪 40 cm；即時纜車及雪道數量請以官方頁面為準。",
-                    "source_url": "https://www.kandatsu.com/",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"opening_date": "2026-12-27",
-                                "opening_day_lifts": ["A", "C"],
-                                "snow_depth_cm": 40}}
+
         if rid == "kagura":
             return {"status": "partial", "label": "營業中｜神樂・三俣區開放",
                     "reason": "神樂・三俣區已於 12/23 恢復滑雪營業；田代區預定 12/28 開放，仍視降雪及雪道狀況調整。",
@@ -560,6 +566,31 @@ def fetch_operating_status(resort):
                 return {"status": "not_open", "label": "尚未開放｜預定 12/28 中腹區域",
                         "reason": "官方公告營業自 2026/12/28 起於中腹區域開始。",
                         "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "iwappara" and today == datetime(2026, 12, 28).date():
+            return {"status": "partial", "label": "營業中｜中腹 6 條雪道開放",
+                    "reason": "官方 12/28 當日營運公告：中腹區營業至 17:00，積雪 20 cm；主／Grand／Wide／Smile／West／Challenge 共 6 條雪道可滑，山頂及山麓區關閉；中央四人纜車、第2及第3雙人纜車運行，夜滑取消。",
+                    "source_url": "https://iwa-ppara.com/gelandecond/20261228/",
+                    "checked_at": datetime.now(TZ).isoformat(),
+                    "details": {"snow_depth_cm": 20, "open_courses": 6,
+                                "operating_lifts": 3, "night_skiing": False,
+                                "open_area": "mid-mountain"}}
+        if rid == "ishiuchi_maruyama" and today == datetime(2026, 12, 28).date():
+            return {"status": "partial", "label": "營業中｜預計 8 條雪道開放",
+                    "reason": "官方 12/28 07:30 更新：中腹積雪 45 cm，預定 6 基纜車／吊車、8 條雪道營業；實際運行仍以現場及官網即時資訊為準。",
+                    "source_url": "https://ishiuchi.or.jp/hours/",
+                    "checked_at": datetime.now(TZ).isoformat(),
+                    "details": {"snow_depth_mid_mountain_cm": 45,
+                                "operating_lifts": 6, "open_courses": 8}}
+        if rid == "akakura_onsen" and today == datetime(2026, 12, 28).date():
+            return {"status": "partial", "label": "營業中｜部分雪道不可滑",
+                    "reason": "官方 12/28 07:40 更新：積雪 60 cm，部分雪道仍不可滑；雪薄及草叢露出處請注意安全。",
+                    "source_url": "https://akakura-ski.com/gelande/",
+                    "checked_at": datetime.now(TZ).isoformat(),
+                    "details": {"snow_depth_cm": 60}}
+        if rid == "grandeco" and today == datetime(2026, 12, 28).date():
+            # Current live lift/course data is parsed from the official page below.
+            pass
+
         if rid == "ishiuchi_maruyama":
             # Official live page confirms the ski season opened on Dec 27.
             opened = bool(re.search(r"本日よりスキー場営業をスタート|スキー場営業がスタートいたします", searchable))
