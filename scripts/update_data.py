@@ -322,7 +322,7 @@ def fetch_resort_snow_report(resort):
     if resort.get("id") == "iwappara":
         try:
             source_url, raw, text = fetch_iwappara_today_page(resort)
-            row = re.search(r"(?m)^\\s*(?:Image:\\s*)?([^|\\n]+?)\\s*\\|\\s*(\\d+(?:\\.\\d+)?)\\s*cm\\s*\\|\\s*(-?\\d+(?:\\.\\d+)?)\\s*℃\\s*$", text)
+            row = re.search(r"(?m)^\s*(?:Image:\s*)?([^|\n]+?)\s*\|\s*(\d+(?:\.\d+)?)\s*cm\s*\|\s*(-?\d+(?:\.\d+)?)\s*℃\s*$", text)
             if row and "本日のゲレンデ" in text and "積雪" in text:
                 return {"snow_depth_cm": float(row.group(2)), "status": "reported",
                         "reported_at": datetime.now(TZ).date().isoformat(),
@@ -371,13 +371,13 @@ def fetch_resort_snow_report(resort):
 def page_text(raw):
     """Extract readable text while preserving table row, cell and image-alt content."""
     page = html.unescape(raw.decode("utf-8", errors="replace"))
-    page = re.sub(r"<(script|style)\\b[^>]*>[\\s\\S]*?</\\1>", " ", page, flags=re.IGNORECASE)
-    page = re.sub(r"<img\\b[^>]*\\balt=['\\\"]([^'\\\"]*)['\\\"][^>]*>", r"Image: \\1", page, flags=re.IGNORECASE)
-    page = re.sub(r"</(?:tr|p|li|h[1-6])\\s*>", "\\n", page, flags=re.IGNORECASE)
-    page = re.sub(r"</(?:td|th)\\s*>", " | ", page, flags=re.IGNORECASE)
-    page = re.sub(r"<br\\s*/?>", "\\n", page, flags=re.IGNORECASE)
+    page = re.sub(r"<(script|style)\b[^>]*>[\s\S]*?</\1>", " ", page, flags=re.IGNORECASE)
+    page = re.sub(r"<img\b[^>]*\balt=['\\"]([^'\\"]*)['\\"][^>]*>", r"Image: \1", page, flags=re.IGNORECASE)
+    page = re.sub(r"</(?:tr|p|li|h[1-6])\s*>", "\n", page, flags=re.IGNORECASE)
+    page = re.sub(r"</(?:td|th)\s*>", " | ", page, flags=re.IGNORECASE)
+    page = re.sub(r"<br\s*/?>", "\n", page, flags=re.IGNORECASE)
     page = re.sub(r"<[^>]+>", " ", page)
-    return re.sub(r"[ \\t]+", " ", page)
+    return re.sub(r"[ \t]+", " ", page)
 
 
 
@@ -390,7 +390,7 @@ def fetch_iwappara_today_page(resort):
     category_url = "https://iwa-ppara.com/gelandecond/"
     listing_raw = get_bytes(category_url)
     listing = html.unescape(listing_raw.decode("utf-8", errors="replace"))
-    matches = re.findall(r'href=["\\']([^"\\']*gelandecond/(20\\d{6})/?)[ "\\']', listing, re.IGNORECASE)
+    matches = re.findall(r'href=["\']([^"\']*gelandecond/(20\d{6})/?)[ "\']', listing, re.IGNORECASE)
     candidates = {}
     for href, published in matches:
         candidates[urllib.parse.urljoin(category_url, href)] = published
@@ -416,8 +416,8 @@ def fetch_operating_status(resort):
         source_url = configured_url
         if rid == "iwappara":
             # Include every numbered row, including Main/Grand/Wide "バーン" entries.
-            course_rows = re.findall(r"(?m)^\\s*(\\d{1,2})\\s*\\|\\s*([^|\\n]+?)\\s*\\|\\s*([○◯〇×△])\\s*$", text)
-            lift_rows = re.findall(r"(?m)^\\s*([^|\\n]*リフト)\\s*\\|\\s*([^|\\n]+?)\\s*$", text)
+            course_rows = re.findall(r"(?m)^\s*(\d{1,2})\s*\|\s*([^|\n]+?)\s*\|\s*([○◯〇×△])\s*$", text)
+            lift_rows = re.findall(r"(?m)^\s*([^|\n]*リフト)\s*\|\s*([^|\n]+?)\s*$", text)
             course_data = [{"number": int(num), "name": name.strip(), "status": st} for num, name, st in course_rows]
             lift_data = [{"name": name.strip(), "hours_or_status": status.strip()}
                          for name, status in lift_rows if name.strip() != "リフト"]
@@ -427,9 +427,9 @@ def fetch_operating_status(resort):
                        "open_courses": open_courses, "closed_courses": closed_courses,
                        "open_courses_count": len(open_courses), "closed_courses_count": len(closed_courses),
                        "total_courses": len(course_data), "open_area": "中腹區"}
-            snow = re.search(r"本日のゲレンデ[\\s\\S]{0,180}?積雪[\\s\\S]{0,180}?(\\d+(?:\\.\\d+)?)\\s*cm", text)
-            temp = re.search(r"本日のゲレンデ[\\s\\S]{0,220}?(-?\\d+(?:\\.\\d+)?)\\s*℃", text)
-            weather = re.search(r"(?:Image:\\s*)?(晴れ|くもり|曇り|雪|みぞれ|雨)", text)
+            snow = re.search(r"本日のゲレンデ[\s\S]{0,180}?積雪[\s\S]{0,180}?(\d+(?:\.\d+)?)\s*cm", text)
+            temp = re.search(r"本日のゲレンデ[\s\S]{0,220}?(-?\d+(?:\.\d+)?)\s*℃", text)
+            weather = re.search(r"(?:Image:\s*)?(晴れ|くもり|曇り|雪|みぞれ|雨)", text)
             if snow: details["snow_depth_cm"] = float(snow.group(1))
             if temp: details["temperature_c"] = float(temp.group(1))
             if weather: details["weather"] = weather.group(1)
