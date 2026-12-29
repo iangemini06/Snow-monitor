@@ -395,11 +395,10 @@ def fetch_iwappara_today_page(resort):
     for href, published in matches:
         candidates[urllib.parse.urljoin(category_url, href)] = published
     heading = f"{target.year}年{target.month}月{target.day}日の営業について"
-    phrase = f"{target.month}月{target.day}日は"
     for url, _ in sorted(candidates.items(), key=lambda item: item[1], reverse=True)[:12]:
         raw = get_bytes(url)
         text = page_text(raw)
-        if heading in text or phrase in text:
+        if heading in text:
             IWAPARRA_DAILY_CACHE = (target.isoformat(), url, raw, text)
             return url, raw, text
     raise ValueError(f"岩原官方尚未找到 {target.isoformat()} 當日營運公告")
