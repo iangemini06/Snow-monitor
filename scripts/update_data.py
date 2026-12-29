@@ -220,6 +220,11 @@ def parse_official_snow_report(resort, url):
     stamp = re.search(r"(?:Last Update|UPDATE|最終更新)\s*[:：]?\s*(20\d{2})[年/-](\d{1,2})[月/-](\d{1,2})日?\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
     if stamp:
         report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
+    # AKAKAN's official homepage publishes the current date beside today's weather block.
+    if not report["reported_at"] and resort.get("id") == "akakura_kanko":
+        date_only = re.search(r"(20\\d{2})[./年](\\d{1,2})[./月](\\d{1,2})", text)
+        if date_only:
+            report["reported_at"] = f"{int(date_only.group(1)):04d}-{int(date_only.group(2)):02d}-{int(date_only.group(3)):02d}"
     # Ikenotaira's official page shows a date-only update such as 2026.12.09.
     if not report["reported_at"] and resort.get("id") == "ikenotaira":
         date_only = re.search(r"(20\d{2})[./年](\d{1,2})[./月](\d{1,2})", text)
