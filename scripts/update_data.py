@@ -15,16 +15,22 @@ OUT = ROOT / "data" / "latest.json"
 RESORT_CONFIG = ROOT / "config" / "resorts.json"
 TZ = ZoneInfo("Asia/Tokyo")
 IWAPARRA_DAILY_CACHE = None
+HTTP_BYTES_CACHE = {}
+SNOWJAPAN_TEXT_CACHE = None
 JMA_SNOW_CSV = "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv"
 JMA_SNOWFALL_CSV = "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv"
 
 def get_bytes(url):
+    if url in HTTP_BYTES_CACHE:
+        return HTTP_BYTES_CACHE[url]
     req = urllib.request.Request(url, headers={"User-Agent": "SnowMonitor/1.0 (public snow dashboard)"})
     last_error = None
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=60) as response:
-                return response.read()
+                payload = response.read()
+                HTTP_BYTES_CACHE[url] = payload
+                return payload
         except Exception as exc:
             last_error = exc
             if attempt < 2:
@@ -179,10 +185,13 @@ def parse_snowjapan_report(resort):
     if not name:
         return None
     url = "https://www.snowjapan.com/official-ski-area-snow-depth"
-    raw = get_bytes(url)
-    page = html.unescape(raw.decode("utf-8", errors="replace"))
-    text = re.sub(r"<[^>]+>", " ", page)
-    text = re.sub(r"\s+", " ", text)
+    global SNOWJAPAN_TEXT_CACHE
+    if SNOWJAPAN_TEXT_CACHE is None:
+        raw = get_bytes(url)
+        page = html.unescape(raw.decode("utf-8", errors="replace"))
+        page = re.sub(r"<(script|style)\b[^>]*>[\s\S]*?</\1>", " ", page, flags=re.IGNORECASE)
+        SNOWJAPAN_TEXT_CACHE = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+    text = SNOWJAPAN_TEXT_CACHE
     pos = text.lower().find(name.lower())
     if pos < 0:
         return None
