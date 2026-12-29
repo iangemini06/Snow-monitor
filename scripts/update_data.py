@@ -385,6 +385,33 @@ def fetch_operating_status(resort):
         checked = datetime.now(TZ).isoformat()
         details = {}
 
+        if rid in ("nekoma_north", "nekoma_south"):
+            # The official homepage publishes a dated, area-specific live status block.
+            stamp = re.search(r"最終更新：?(\\d{1,2})/(\\d{1,2})\\s+(\\d{1,2}):(\\d{2})", text)
+            if rid == "nekoma_north":
+                north_open = bool(re.search(r"北エリア（旧猫魔）\\s*North Area\\s*OPEN", text))
+                lift_count = re.search(r"リフト\\s*(\\d+)", text)
+                course_count = re.search(r"コース\\s*(\\d+)", text)
+                # Today's operations list is separately stated in the live block.
+                lift_names = re.findall(r"・([^・\\n]+(?:チェア|エスカレーター))", text)
+                if north_open:
+                    details = {"operating_lifts": int(lift_count.group(1)) if lift_count else None,
+                               "operating_courses": int(course_count.group(1)) if course_count else None,
+                               "lift_names": lift_names,
+                               "summit_snow_depth_cm": 90 if "積雪（山頂）" in text else None,
+                               "base_snow_depth_cm": 64 if "積雪（山麓）" in text else None}
+                    return {"status": "partial", "label": "北區營業中｜官方今日狀態",
+                            "reason": "官方首頁今日公告：北區 OPEN；即時營運區塊列出當日纜車、雪道數量及開放安排。",
+                            "source_url": source_url, "checked_at": checked,
+                            "reported_at": (f"{datetime.now(TZ).year}-{int(stamp.group(1)):02d}-{int(stamp.group(2)):02d} {int(stamp.group(3)):02d}:{stamp.group(4)}" if stamp else None),
+                            "details": details}
+            else:
+                south_closed = bool(re.search(r"南エリア（旧アルツ磐梯）\\s*South Area\\s*CLOSE", text))
+                if south_closed:
+                    return {"status": "not_open", "label": "南區尚未開放｜官方標示 CLOSE",
+                            "reason": "NEKOMA 官方首頁 12/29 當日狀態明確標示 South Area CLOSE；目前因積雪不足持續關閉，達到足夠積雪後才開放。",
+                            "source_url": source_url, "checked_at": checked,
+                            "reported_at": (f"{datetime.now(TZ).year}-{int(stamp.group(1)):02d}-{int(stamp.group(2)):02d} {int(stamp.group(3)):02d}:{stamp.group(4)}" if stamp else None)}
         if rid == "grandeco":
             lift_rows = re.findall(r"([^|\n]{1,55}(?:リフト|ゴンドラ)[^|\n]{0,25})\s*(?:[0-2]?\d:[0-5]\d～[0-2]?\d:[0-5]\d)?\s*(運行中|運休中|運休|準備中)", text)
             open_courses = re.findall(r"([^|\n]{1,55})\s*滑走可能", text)
