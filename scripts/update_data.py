@@ -350,18 +350,18 @@ def fetch_resort_snow_report(resort):
 def page_text(raw):
     """Extract readable text while preserving HTML table row and cell boundaries."""
     page = html.unescape(raw.decode("utf-8", errors="replace"))
-    page = re.sub(r"<(script|style)\\b[^>]*>[\\s\\S]*?</\\1>", " ", page, flags=re.IGNORECASE)
-    page = re.sub(r"</(?:tr|p|li|h[1-6])\\s*>", "\\n", page, flags=re.IGNORECASE)
-    page = re.sub(r"</(?:td|th)\\s*>", " | ", page, flags=re.IGNORECASE)
-    page = re.sub(r"<br\\s*/?>", "\\n", page, flags=re.IGNORECASE)
+    page = re.sub(r"<(script|style)\b[^>]*>[\s\S]*?</\1>", " ", page, flags=re.IGNORECASE)
+    page = re.sub(r"</(?:tr|p|li|h[1-6])\s*>", "\n", page, flags=re.IGNORECASE)
+    page = re.sub(r"</(?:td|th)\s*>", " | ", page, flags=re.IGNORECASE)
+    page = re.sub(r"<br\s*/?>", "\n", page, flags=re.IGNORECASE)
     page = re.sub(r"<[^>]+>", " ", page)
-    return re.sub(r"[ \\t]+", " ", page)
+    return re.sub(r"[ \t]+", " ", page)
 
 
 def dated_iwappara_url(raw, fallback):
     """Resolve the newest date-stamped daily report linked by Iwappara."""
     page = html.unescape(raw.decode("utf-8", errors="replace"))
-    matches = re.findall(r'href=["\\']([^"\\']*gelandecond/(20\\d{6})/?)[ "\\']', page, re.IGNORECASE)
+    matches = re.findall(r'href=["\']([^"\']*gelandecond/(20\d{6})/?)[ "\']', page, re.IGNORECASE)
     if not matches:
         return fallback
     return urllib.parse.urljoin(fallback, max(matches, key=lambda item: item[1])[0])
@@ -386,10 +386,10 @@ def fetch_operating_status(resort):
         details = {}
 
         if rid == "grandeco":
-            lift_rows = re.findall(r"([^|\\n]{1,55}(?:リフト|ゴンドラ)[^|\\n]{0,25})\\s*(?:[0-2]?\\d:[0-5]\\d～[0-2]?\\d:[0-5]\\d)?\\s*(運行中|運休中|運休|準備中)", text)
-            open_courses = re.findall(r"([^|\\n]{1,55})\\s*滑走可能", text)
-            partial_courses = re.findall(r"([^|\\n]{1,55})\\s*一部滑走可能", text)
-            closed_courses = re.findall(r"([^|\\n]{1,55})\\s*滑走不可", text)
+            lift_rows = re.findall(r"([^|\n]{1,55}(?:リフト|ゴンドラ)[^|\n]{0,25})\s*(?:[0-2]?\d:[0-5]\d～[0-2]?\d:[0-5]\d)?\s*(運行中|運休中|運休|準備中)", text)
+            open_courses = re.findall(r"([^|\n]{1,55})\s*滑走可能", text)
+            partial_courses = re.findall(r"([^|\n]{1,55})\s*一部滑走可能", text)
+            closed_courses = re.findall(r"([^|\n]{1,55})\s*滑走不可", text)
             if lift_rows or open_courses or partial_courses or closed_courses:
                 details = {"lifts": [{"name": n.strip(), "status": st} for n, st in lift_rows],
                            "running_lifts": sum(st == "運行中" for _, st in lift_rows),
@@ -402,8 +402,8 @@ def fetch_operating_status(resort):
                         "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "kurumayama":
-            course_rows = re.findall(r"(ファミリーコース|スラロームコース|パノラマコース|ビーナスコース|トレビアンコース|スポーツマンコース)\\s*[：:]\\s*([◯○〇×ー-])", text)
-            lift_rows = re.findall(r"(スカイライナー|スカイジェッター|スカイパノラマ|第\\d+ロマンス)\\s*[：:]\\s*([◯○〇×ー-])", text)
+            course_rows = re.findall(r"(ファミリーコース|スラロームコース|パノラマコース|ビーナスコース|トレビアンコース|スポーツマンコース)\s*[：:]\s*([◯○〇×ー-])", text)
+            lift_rows = re.findall(r"(スカイライナー|スカイジェッター|スカイパノラマ|第\d+ロマンス)\s*[：:]\s*([◯○〇×ー-])", text)
             if course_rows or lift_rows:
                 details = {"courses": [{"name": n, "status": st} for n, st in course_rows],
                            "lifts": [{"name": n, "status": st} for n, st in lift_rows],
@@ -414,8 +414,8 @@ def fetch_operating_status(resort):
                         "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "kandatsu":
-            lift_rows = re.findall(r"([A-E])リフト[^|\\n]{0,45}\\|?\\s*(運行中|運休|運休中)", text)
-            course_rows = re.findall(r"([^|\\n]{2,55}コース)[^|\\n]{0,30}\\|?\\s*(滑走可能|滑走不可|一部滑走可能)", text)
+            lift_rows = re.findall(r"([A-E])リフト[^|\n]{0,45}\|?\s*(運行中|運休|運休中)", text)
+            course_rows = re.findall(r"([^|\n]{2,55}コース)[^|\n]{0,30}\|?\s*(滑走可能|滑走不可|一部滑走可能)", text)
             if lift_rows or course_rows:
                 details = {"lifts": [{"name": n + " Lift", "status": st} for n, st in lift_rows],
                            "courses": [{"name": n.strip(), "status": st} for n, st in course_rows],
@@ -427,8 +427,8 @@ def fetch_operating_status(resort):
                         "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "iwappara":
-            course_rows = re.findall(r"([^|\\n]{2,55}コース)\\s*\\|\\s*([○◯〇×])", text)
-            lift_rows = re.findall(r"([^|\\n]{2,55}リフト)\\s*\\|\\s*([^|\\n]+)", text)
+            course_rows = re.findall(r"([^|\n]{2,55}コース)\s*\|\s*([○◯〇×])", text)
+            lift_rows = re.findall(r"([^|\n]{2,55}リフト)\s*\|\s*([^|\n]+)", text)
             if course_rows or lift_rows:
                 details = {"courses": [{"name": n.strip(), "status": st} for n, st in course_rows],
                            "lifts": [{"name": n.strip(), "hours_or_status": st.strip()} for n, st in lift_rows],
