@@ -40,12 +40,13 @@ function operationDetails(op){
   '山頂クワッドリフト':'山頂四人纜車','中央クワッドリフト':'中央四人纜車',
   '第1ペアパラレルリフト':'第1雙人平行纜車','第1ペアリフト':'第1雙人纜車',
   '第2ペアリフト':'第2雙人纜車','第3ペアリフト':'第3雙人纜車','第1ロマンスリフト':'第1浪漫纜車',
+  'メインバーン':'Main 雪道','グランドバーン':'Grand 雪道','ワイドバーン':'Wide 雪道',
   'スマイルコース':'Smile 雪道','ウエストコース':'West 雪道','チャレンジコース':'Challenge 雪道',
   'パノラマコース':'Panorama 雪道','ビギナーコース':'Beginner 雪道','テラスコース':'Terrace 雪道',
   'フロントコース':'Front 雪道','レーサーズコース':'Racers 雪道','ジャイアントコース':'Giant 雪道',
   'スカイコース':'Sky 雪道','ダイナミックコース':'Dynamic 雪道','テクニカルコース':'Technical 雪道',
   'クルーズコース':'Cruise 雪道','ナチュラルコース':'Natural 雪道','ロマンスコース':'Romance 雪道',
-  'アーチコース':'Arch 雪道','ゴンドラ':'Gondola','1 第一クワッドリフト':'第1四人纜車',
+  'アーチコース':'Arch 雪道','ファインスノーバーン':'Fine Snow 雪道','ゴンドラ':'Gondola','1 第一クワッドリフト':'第1四人纜車',
   '2 第二クワッドリフト':'第2四人纜車','3 第三クワッドリフト':'第3四人纜車',
   'PG PLAY GROUND':'PG 遊戲區','View':'View 雪道','Tree':'Tree 雪道','Main Street':'Main Street 雪道','Forest':'Forest 雪道'
  };
@@ -66,8 +67,7 @@ function operationDetails(op){
    const nowParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
    const val=k=>Number(nowParts.find(p=>p.type===k)?.value||0);
    const now=val('hour')*60+val('minute'),from=Number(m[1])*60+Number(m[2]),to=Number(m[3])*60+Number(m[4]);
-   const inHours=from<=to?(now>=from&&now<=to):(now>=from||now<=to);
-   return [inHours?'公告時段內':'非公告時段','schedule',m[1].padStart(2,'0')+':'+m[2]+'–'+m[3].padStart(2,'0')+':'+m[4]];
+   return ['公告營運時段','schedule',m[1].padStart(2,'0')+':'+m[2]+'–'+m[3].padStart(2,'0')+':'+m[4]];
   }
   return [x||'未提供','schedule'];
  };
@@ -93,12 +93,13 @@ function operationDetails(op){
  if(d.caution_courses_count!=null)summaries.push('注意 '+d.caution_courses_count+' 條');
  if(d.operating_lifts!=null&&!liftRows.length)summaries.push('運行纜車 '+d.operating_lifts+' 條');
  if(d.operating_courses!=null&&!courseRows.length)summaries.push('開放雪道 '+d.operating_courses+' 條');
+ if(d.total_courses!=null&&d.open_courses_count!=null)summaries.push('雪道總數 '+d.open_courses_count+'/'+d.total_courses+' 條開放');
  if(Array.isArray(d.lift_names)&&d.lift_names.length)d.lift_names.forEach(x=>liftRows.push(row(translate(x),'官方列示','schedule')));
  if(!liftRows.length&&!courseRows.length&&!summaries.length)return '';
  const liftBlock=liftRows.length?'<section class="op-detail-group"><div class="op-detail-head">纜車／吊車（逐項）</div><div class="op-detail-list">'+liftRows.join('')+'</div></section>':'';
  const courseBlock=courseRows.length?'<section class="op-detail-group"><div class="op-detail-head">雪道（逐項）</div><div class="op-detail-list">'+courseRows.join('')+'</div></section>':'';
  const summaryBlock=summaries.length?'<div class="op-detail-note">'+summaries.map(esc).join(' · ')+'</div>':'';
- const scheduleNote=liftRows.some(x=>x.includes('公告時段'))?'<div class="op-detail-note">「公告時段」代表官網列出的開放時間；官網未提供即時燈號時，不將時段直接標示為即時運行。</div>':'';
+ const scheduleNote=liftRows.some(x=>x.includes('公告營運時段'))?'<div class="op-detail-note">纜車若標示「公告營運時段」，表示官方當日表列出的時間；標示「停運」則為官方明確停運。各雪道開放／關閉狀態已逐條列出。</div>':'';
  return '<div class="op-detail"><div class="op-detail-title">今日營運明細</div><div class="op-detail-grid">'+liftBlock+courseBlock+'</div>'+summaryBlock+scheduleNote+'</div>';
 }
 function renderCard(r){
