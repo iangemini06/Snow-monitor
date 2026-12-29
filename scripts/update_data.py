@@ -387,13 +387,13 @@ def fetch_operating_status(resort):
 
         if rid in ("nekoma_north", "nekoma_south"):
             # The official homepage publishes a dated, area-specific live status block.
-            stamp = re.search(r"最終更新：?(\\d{1,2})/(\\d{1,2})\\s+(\\d{1,2}):(\\d{2})", text)
+            stamp = re.search(r"最終更新：?(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", text)
             if rid == "nekoma_north":
-                north_open = bool(re.search(r"北エリア（旧猫魔）\\s*North Area\\s*OPEN", text))
-                lift_count = re.search(r"リフト\\s*(\\d+)", text)
-                course_count = re.search(r"コース\\s*(\\d+)", text)
+                north_open = bool(re.search(r"北エリア（旧猫魔）\s*North Area\s*OPEN", text))
+                lift_count = re.search(r"リフト\s*(\d+)", text)
+                course_count = re.search(r"コース\s*(\d+)", text)
                 # Today's operations list is separately stated in the live block.
-                lift_names = re.findall(r"・([^・\\n]+(?:チェア|エスカレーター))", text)
+                lift_names = re.findall(r"・([^・\n]+(?:チェア|エスカレーター))", text)
                 if north_open:
                     details = {"operating_lifts": int(lift_count.group(1)) if lift_count else None,
                                "operating_courses": int(course_count.group(1)) if course_count else None,
@@ -406,7 +406,7 @@ def fetch_operating_status(resort):
                             "reported_at": (f"{datetime.now(TZ).year}-{int(stamp.group(1)):02d}-{int(stamp.group(2)):02d} {int(stamp.group(3)):02d}:{stamp.group(4)}" if stamp else None),
                             "details": details}
             else:
-                south_closed = bool(re.search(r"南エリア（旧アルツ磐梯）\\s*South Area\\s*CLOSE", text))
+                south_closed = bool(re.search(r"南エリア（旧アルツ磐梯）\s*South Area\s*CLOSE", text))
                 if south_closed:
                     return {"status": "not_open", "label": "南區尚未開放｜官方標示 CLOSE",
                             "reason": "NEKOMA 官方首頁 12/29 當日狀態明確標示 South Area CLOSE；目前因積雪不足持續關閉，達到足夠積雪後才開放。",
