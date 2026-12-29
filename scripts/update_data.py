@@ -372,7 +372,7 @@ def page_text(raw):
     """Extract readable text while preserving table row, cell and image-alt content."""
     page = html.unescape(raw.decode("utf-8", errors="replace"))
     page = re.sub(r"<(script|style)\b[^>]*>[\s\S]*?</\1>", " ", page, flags=re.IGNORECASE)
-    page = re.sub(r"""<img\\b[^>]*\\balt=(?:"([^"]*)"|'([^']*)')[^>]*>""", r"Image: \\1\\2", page, flags=re.IGNORECASE)
+    page = re.sub(r"""<img\b[^>]*\balt=(?:"([^"]*)"|'([^']*)')[^>]*>""", r"Image: \1\2", page, flags=re.IGNORECASE)
     page = re.sub(r"</(?:tr|p|li|h[1-6])\s*>", "\n", page, flags=re.IGNORECASE)
     page = re.sub(r"</(?:td|th)\s*>", " | ", page, flags=re.IGNORECASE)
     page = re.sub(r"<br\s*/?>", "\n", page, flags=re.IGNORECASE)
