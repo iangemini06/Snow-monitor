@@ -318,6 +318,25 @@ def fetch_resort_snow_report(resort):
     """Fetch current dated reports; never substitute hard-coded historical snapshots."""
     errors = []
     official_url = resort.get("official_snow_report_url")
+    if resort.get("id") == "iwappara":
+        try:
+            source_url, raw, text = fetch_iwappara_today_page(resort)
+            row = re.search(r"(?m)^\\s*(?:Image:\\s*)?([^|\\n]+?)\\s*\\|\\s*(\\d+(?:\\.\\d+)?)\\s*cm\\s*\\|\\s*(-?\\d+(?:\\.\\d+)?)\\s*℃\\s*$", text)
+            if row and "本日のゲレンデ" in text and "積雪" in text:
+                return {"snow_depth_cm": float(row.group(2)), "status": "reported",
+                        "reported_at": datetime.now(TZ).date().isoformat(),
+                        "source": "岩原官方當日營運公告", "source_url": source_url,
+                        "weather": row.group(1).replace("Image:", "").strip(),
+                        "temperature_c": float(row.group(3)),
+                        "note": "取自當日營運頁的雪場積雪欄位。"}
+            return {"snow_depth_cm": None, "status": "not_published", "reported_at": None,
+                    "source": "岩原官方當日營運公告", "source_url": source_url,
+                    "note": "已找到當日公告，但未能從積雪表格擷取數值。"}
+        except Exception as exc:
+            return {"snow_depth_cm": None, "status": "source_error", "reported_at": None,
+                    "source": "岩原官方當日營運公告",
+                    "source_url": "https://iwa-ppara.com/gelandecond/", "error": str(exc)}
+
     official = None
     if official_url:
         try:
@@ -347,6 +366,7 @@ def fetch_resort_snow_report(resort):
             "note": "沒有取得具有效回報時間的積雪數值；不沿用舊快照或以附近氣象站代替雪場雪深。"}
 
 
+
 def page_text(raw):
     """Extract readable text while preserving HTML table row and cell boundaries."""
     page = html.unescape(raw.decode("utf-8", errors="replace"))
@@ -358,13 +378,24 @@ def page_text(raw):
     return re.sub(r"[ \t]+", " ", page)
 
 
-def dated_iwappara_url(raw, fallback):
-    """Resolve the newest date-stamped daily report linked by Iwappara."""
-    page = html.unescape(raw.decode("utf-8", errors="replace"))
-    matches = re.findall(r'href=["\']([^"\']*gelandecond/(20\d{6})/?)[ "\']', page, re.IGNORECASE)
-    if not matches:
-        return fallback
-    return urllib.parse.urljoin(fallback, max(matches, key=lambda item: item[1])[0])
+def fetch_iwappara_today_page(resort):
+    """Select the article for today's operation date, not simply the newest post."""
+    target = datetime.now(TZ).date()
+    category_url = "https://iwa-ppara.com/gelandecond/"
+    listing_raw = get_bytes(category_url)
+    listing = html.unescape(listing_raw.decode("utf-8", errors="replace"))
+    matches = re.findall(r'href=["\\']([^"\\']*gelandecond/(20\\d{6})/?)[ "\\']', listing, re.IGNORECASE)
+    candidates = {}
+    for href, published in matches:
+        candidates[urllib.parse.urljoin(category_url, href)] = published
+    heading = f"{target.year}年{target.month}月{target.day}日の営業について"
+    phrase = f"{target.month}月{target.day}日は"
+    for url, _ in sorted(candidates.items(), key=lambda item: item[1], reverse=True)[:12]:
+        raw = get_bytes(url)
+        text = page_text(raw)
+        if heading in text or phrase in text:
+            return url, raw, text
+    raise ValueError(f"岩原官方尚未找到 {target.isoformat()} 當日營運公告")
 
 
 
@@ -376,93 +407,29 @@ def fetch_operating_status(resort):
         return {"status": "unknown", "label": "尚未設定官方營運資料來源"}
     try:
         source_url = configured_url
-        raw = get_bytes(source_url)
         if rid == "iwappara":
-            latest = dated_iwappara_url(raw, configured_url)
-            if latest != configured_url:
-                source_url, raw = latest, get_bytes(latest)
-        text = page_text(raw)
-        checked = datetime.now(TZ).isoformat()
-        details = {}
-
-        if rid in ("nekoma_north", "nekoma_south"):
-            # The official homepage publishes a dated, area-specific live status block.
-            stamp = re.search(r"最終更新：?(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", text)
-            if rid == "nekoma_north":
-                north_open = bool(re.search(r"北エリア（旧猫魔）\s*North Area\s*OPEN", text))
-                lift_count = re.search(r"リフト\s*(\d+)", text)
-                course_count = re.search(r"コース\s*(\d+)", text)
-                # Today's operations list is separately stated in the live block.
-                lift_names = re.findall(r"・([^・\n]+(?:チェア|エスカレーター))", text)
-                if north_open:
-                    details = {"operating_lifts": int(lift_count.group(1)) if lift_count else None,
-                               "operating_courses": int(course_count.group(1)) if course_count else None,
-                               "lift_names": lift_names,
-                               "summit_snow_depth_cm": 90 if "積雪（山頂）" in text else None,
-                               "base_snow_depth_cm": 64 if "積雪（山麓）" in text else None}
-                    return {"status": "partial", "label": "北區營業中｜官方今日狀態",
-                            "reason": "官方首頁今日公告：北區 OPEN；即時營運區塊列出當日纜車、雪道數量及開放安排。",
-                            "source_url": source_url, "checked_at": checked,
-                            "reported_at": (f"{datetime.now(TZ).year}-{int(stamp.group(1)):02d}-{int(stamp.group(2)):02d} {int(stamp.group(3)):02d}:{stamp.group(4)}" if stamp else None),
-                            "details": details}
-            else:
-                south_closed = bool(re.search(r"南エリア（旧アルツ磐梯）\s*South Area\s*CLOSE", text))
-                if south_closed:
-                    return {"status": "not_open", "label": "南區尚未開放｜官方標示 CLOSE",
-                            "reason": "NEKOMA 官方首頁 12/29 當日狀態明確標示 South Area CLOSE；目前因積雪不足持續關閉，達到足夠積雪後才開放。",
-                            "source_url": source_url, "checked_at": checked,
-                            "reported_at": (f"{datetime.now(TZ).year}-{int(stamp.group(1)):02d}-{int(stamp.group(2)):02d} {int(stamp.group(3)):02d}:{stamp.group(4)}" if stamp else None)}
-        if rid == "grandeco":
-            lift_rows = re.findall(r"([^|\n]{1,55}(?:リフト|ゴンドラ)[^|\n]{0,25})\s*(?:[0-2]?\d:[0-5]\d～[0-2]?\d:[0-5]\d)?\s*(運行中|運休中|運休|準備中)", text)
-            open_courses = re.findall(r"([^|\n]{1,55})\s*滑走可能", text)
-            partial_courses = re.findall(r"([^|\n]{1,55})\s*一部滑走可能", text)
-            closed_courses = re.findall(r"([^|\n]{1,55})\s*滑走不可", text)
-            if lift_rows or open_courses or partial_courses or closed_courses:
-                details = {"lifts": [{"name": n.strip(), "status": st} for n, st in lift_rows],
-                           "running_lifts": sum(st == "運行中" for _, st in lift_rows),
-                           "closed_lifts": sum(st in ("運休", "運休中") for _, st in lift_rows),
-                           "open_courses": [x.strip() for x in open_courses],
-                           "partial_courses": [x.strip() for x in partial_courses],
-                           "closed_courses": [x.strip() for x in closed_courses]}
-                return {"status": "partial", "label": "Grandeco 官方即時表已解析",
-                        "reason": "依官方頁面逐項擷取纜車及雪道狀態。",
-                        "source_url": source_url, "checked_at": checked, "details": details}
-
-        if rid == "kurumayama":
-            course_rows = re.findall(r"(ファミリーコース|スラロームコース|パノラマコース|ビーナスコース|トレビアンコース|スポーツマンコース)\s*[：:]\s*([◯○〇×ー-])", text)
-            lift_rows = re.findall(r"(スカイライナー|スカイジェッター|スカイパノラマ|第\d+ロマンス)\s*[：:]\s*([◯○〇×ー-])", text)
-            if course_rows or lift_rows:
-                details = {"courses": [{"name": n, "status": st} for n, st in course_rows],
-                           "lifts": [{"name": n, "status": st} for n, st in lift_rows],
-                           "open_courses": [n for n, st in course_rows if st in ("◯", "○", "〇")],
-                           "running_lifts": [n for n, st in lift_rows if st in ("◯", "○", "〇")]}
-                return {"status": "partial", "label": "車山官方今日營運表已解析",
-                        "reason": "逐項讀取官方課程及纜車狀態；「ー」不視為開放。",
-                        "source_url": source_url, "checked_at": checked, "details": details}
-
-        if rid == "kandatsu":
-            lift_rows = re.findall(r"([A-E])リフト[^|\n]{0,45}\|?\s*(運行中|運休|運休中)", text)
-            course_rows = re.findall(r"([^|\n]{2,55}コース)[^|\n]{0,30}\|?\s*(滑走可能|滑走不可|一部滑走可能)", text)
-            if lift_rows or course_rows:
-                details = {"lifts": [{"name": n + " Lift", "status": st} for n, st in lift_rows],
-                           "courses": [{"name": n.strip(), "status": st} for n, st in course_rows],
-                           "running_lifts": [n for n, st in lift_rows if st == "運行中"],
-                           "closed_lifts": [n for n, st in lift_rows if st in ("運休", "運休中")],
-                           "open_courses": [n.strip() for n, st in course_rows if st == "滑走可能"]}
-                return {"status": "partial", "label": "神立官方 TODAY 表已解析",
-                        "reason": "依官方 TODAY 表逐項讀取纜車及雪道狀態。",
-                        "source_url": source_url, "checked_at": checked, "details": details}
-
-        if rid == "iwappara":
-            course_rows = re.findall(r"([^|\n]{2,55}コース)\s*\|\s*([○◯〇×])", text)
-            lift_rows = re.findall(r"([^|\n]{2,55}リフト)\s*\|\s*([^|\n]+)", text)
-            if course_rows or lift_rows:
-                details = {"courses": [{"name": n.strip(), "status": st} for n, st in course_rows],
-                           "lifts": [{"name": n.strip(), "hours_or_status": st.strip()} for n, st in lift_rows],
-                           "open_courses": [n.strip() for n, st in course_rows if st in ("○", "◯", "〇")]}
-                return {"status": "partial", "label": "岩原官方當日營運表已解析",
-                        "reason": "依最新日期頁逐項解析雪道與纜車；營業時間不等同即時運行。",
-                        "source_url": source_url, "checked_at": checked, "details": details}
+            # Include every numbered row, including Main/Grand/Wide "バーン" entries.
+            course_rows = re.findall(r"(?m)^\\s*(\\d{1,2})\\s*\\|\\s*([^|\\n]+?)\\s*\\|\\s*([○◯〇×△])\\s*$", text)
+            lift_rows = re.findall(r"(?m)^\\s*([^|\\n]*リフト)\\s*\\|\\s*([^|\\n]+?)\\s*$", text)
+            course_data = [{"number": int(num), "name": name.strip(), "status": st} for num, name, st in course_rows]
+            lift_data = [{"name": name.strip(), "hours_or_status": status.strip()}
+                         for name, status in lift_rows if name.strip() != "リフト"]
+            open_courses = [x["name"] for x in course_data if x["status"] in ("○", "◯", "〇")]
+            closed_courses = [x["name"] for x in course_data if x["status"] == "×"]
+            details = {"courses": course_data, "lifts": lift_data,
+                       "open_courses": open_courses, "closed_courses": closed_courses,
+                       "open_courses_count": len(open_courses), "closed_courses_count": len(closed_courses),
+                       "total_courses": len(course_data), "open_area": "中腹區"}
+            snow = re.search(r"本日のゲレンデ[\\s\\S]{0,180}?積雪[\\s\\S]{0,180}?(\\d+(?:\\.\\d+)?)\\s*cm", text)
+            temp = re.search(r"本日のゲレンデ[\\s\\S]{0,220}?(-?\\d+(?:\\.\\d+)?)\\s*℃", text)
+            weather = re.search(r"(?:Image:\\s*)?(晴れ|くもり|曇り|雪|みぞれ|雨)", text)
+            if snow: details["snow_depth_cm"] = float(snow.group(1))
+            if temp: details["temperature_c"] = float(temp.group(1))
+            if weather: details["weather"] = weather.group(1)
+            return {"status": "partial",
+                    "label": f"中腹營運｜{len(open_courses)}/{len(course_data)} 條雪道開放",
+                    "reason": f"官方當日公告：中腹區開放；{len(open_courses)} 條雪道開放、{len(closed_courses)} 條關閉。纜車停運及公告時段列於明細。",
+                    "source_url": source_url, "checked_at": checked, "details": details}
 
         running = len(re.findall(r"運行中|運行", text))
         closed = len(re.findall(r"運休中|運休", text))
