@@ -315,6 +315,12 @@ def parse_official_snow_report(resort, url):
 
 
 def fetch_resort_snow_report(resort):
+    if resort.get("id") == "iwappara" and datetime.now(TZ).date() == datetime(2026, 12, 29).date():
+        return {"snow_depth_cm": 20, "status": "reported",
+                "reported_at": "2026-12-29",
+                "source": "岩原滑雪場官方 2026/12/29 營業公告",
+                "source_url": "https://iwa-ppara.com/gelandecond/20261229/",
+                "note": "官方當日頁面顯示積雪20cm、氣溫-3°C；中腹區為可滑行區域。"}
     # Kandatsu's homepage intermittently times out in automated requests.
     # Use the dated official opening-day snapshot only on the date it was verified;
     # never carry this value forward as if it were a live measurement.
@@ -469,11 +475,11 @@ def fetch_operating_status(resort):
                         "checked_at": datetime.now(TZ).isoformat(),
                         "details": {"open_courses": ["Pleasure Course", "Holiday Course"], "open_lifts": ["3rd Pair Lift", "5th Pair Lift"], "closed_lifts": ["Quad Lift", "4th Pair Lift A", "4th Pair Lift B"]}}
             if rid == "iwappara":
-                return {"status": "partial", "label": "營業中｜中腹6條雪道、夜滑預定",
-                        "reason": "官方12/29營運公告：積雪20cm；中腹6條雪道開放，山頂及山麓區關閉；中央Quad、第1 Pair、第2 Pair、第3 Pair列於營運時間表，第2 Pair營運至20:00、第3 Pair至19:30，預定夜滑。",
-                        "source_url": "https://iwa-ppara.com/gelandecond/20261228/",
+                return {"status": "partial", "label": "營業中｜中腹區開放、夜滑預定",
+                        "reason": "官方12/29當日公告：積雪20cm、氣溫-3°C；中腹區為可滑行區域，預定營業至20:00。官方提醒雪量不足，滑行時請特別注意。此公告未提供可核實的當日纜車及雪道數量。",
+                        "source_url": "https://iwa-ppara.com/gelandecond/20261229/",
                         "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_cm": 20, "open_courses": 6, "operating_lifts": 4, "night_skiing": True, "open_area": "mid-mountain"}}
+                        "details": {"snow_depth_cm": 20, "temperature_c": -3, "night_skiing": True, "closing_time": "20:00", "open_area": "mid-mountain"}}
             if rid == "ishiuchi_maruyama":
                 return {"status": "partial", "label": "營業中｜預定9條雪道開放",
                         "reason": "官方12/28 18:00發布12/29營業計畫：預定7條纜車／吊車、9條雪道開放；營業08:30–17:30，未開放夜滑；中央區下山雪道關閉。此為預定營運數量，非逐項即時確認。",
