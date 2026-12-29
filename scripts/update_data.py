@@ -419,42 +419,41 @@ def fetch_operating_status(resort):
             raw = get_bytes(source_url)
             text = page_text(raw)
         checked = datetime.now(TZ).isoformat()
-        details = {}
 
         if rid in ("nekoma_north", "nekoma_south"):
-            north_open = bool(re.search(r"North Area\\s*OPEN|北エリア[^\\n]{0,50}OPEN", text, re.IGNORECASE))
-            south_open = bool(re.search(r"South Area\\s*OPEN|南エリア[^\\n]{0,50}OPEN", text, re.IGNORECASE))
-            south_closed = bool(re.search(r"South Area\\s*CLOSE|南エリア[^\\n]{0,50}CLOSE", text, re.IGNORECASE))
-            stamp = re.search(r"Last updated:?\\s*(\\d{1,2})/(\\d{1,2})\\s+(\\d{1,2}):(\\d{2})", text, re.IGNORECASE)
+            north_open = bool(re.search(r"North Area\s*OPEN|北エリア[^\n]{0,50}OPEN", text, re.IGNORECASE))
+            south_open = bool(re.search(r"South Area\s*OPEN|南エリア[^\n]{0,50}OPEN", text, re.IGNORECASE))
+            south_closed = bool(re.search(r"South Area\s*CLOSE|南エリア[^\n]{0,50}CLOSE", text, re.IGNORECASE))
+            stamp = re.search(r"Last updated:?\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", text, re.IGNORECASE)
             stamp_text = (f"{datetime.now(TZ).year}-{int(stamp.group(1)):02d}-{int(stamp.group(2)):02d} {int(stamp.group(3)):02d}:{stamp.group(4)}" if stamp else None)
             if rid == "nekoma_north" and north_open:
-                lift_count = re.search(r"リフト\\s*(\\d+)", text)
-                course_count = re.search(r"コース\\s*(\\d+)", text)
+                lift_count = re.search(r"リフト\s*(\d+)", text)
+                course_count = re.search(r"コース\s*(\d+)", text)
                 return {"status": "operating", "label": "北區營業中｜近乎全區開放",
-                        "reason": "NEKOMA 官方今日狀態：北區 OPEN；官方表示北區幾乎全區開放，並列出今日運行設施及雪道。",
-                        "source_url": "https://www.nekoma.co.jp/liftguide/",
+                        "reason": "NEKOMA 官方今日狀態：北區 OPEN；官方表示北區幾乎全區開放，積雪較薄且部分區域未壓雪。",
+                        "source_url": "https://en.nekoma.co.jp/liftguide/",
                         "checked_at": checked, "reported_at": stamp_text,
                         "details": {"operating_lifts": int(lift_count.group(1)) if lift_count else None,
                                     "operating_courses": int(course_count.group(1)) if course_count else None}}
             if rid == "nekoma_south" and south_closed:
                 return {"status": "not_open", "label": "南區尚未開放",
-                        "reason": "NEKOMA 官方今日狀態明確標示 South Area CLOSE；因積雪不足，待雪量足夠後再開放。",
-                        "source_url": "https://www.nekoma.co.jp/liftguide/",
+                        "reason": "NEKOMA 官方今日狀態明確標示 South Area CLOSE；南區因積雪不足，待雪量足夠後再開放。",
+                        "source_url": "https://en.nekoma.co.jp/liftguide/",
                         "checked_at": checked, "reported_at": stamp_text}
             if rid == "nekoma_south" and south_open:
                 return {"status": "operating", "label": "南區營業中",
                         "reason": "NEKOMA 官方今日狀態標示 South Area OPEN。",
-                        "source_url": "https://www.nekoma.co.jp/liftguide/",
+                        "source_url": "https://en.nekoma.co.jp/liftguide/",
                         "checked_at": checked, "reported_at": stamp_text}
 
         if rid == "grandeco":
             lift_rows = re.findall(
-                r"(?m)^\\s*([^|\\n]*(?:ゴンドラ|クワッドリフト|リフト)[^|\\n]*?)\\s*(?:\\|\\s*)?(運行中|運休中|運休|準備中)\\s*$",
+                r"(?m)^\s*([^|\n]*(?:ゴンドラ|クワッドリフト|リフト)[^|\n]*?)\s*(?:\|\s*)?(運行中|運休中|運休|準備中)\s*$",
                 text
             )
-            open_courses = re.findall(r"(?m)^\\s*([^|\\n]+?)\\s+滑走可能\\s*$", text)
-            partial_courses = re.findall(r"(?m)^\\s*([^|\\n]+?)\\s+一部滑走可能\\s*$", text)
-            closed_courses = re.findall(r"(?m)^\\s*([^|\\n]+?)\\s+滑走不可\\s*$", text)
+            open_courses = re.findall(r"(?m)^\s*([^|\n]+?)\s*(?:\|\s*)?滑走可能\s*$", text)
+            partial_courses = re.findall(r"(?m)^\s*([^|\n]+?)\s*(?:\|\s*)?一部滑走可能\s*$", text)
+            closed_courses = re.findall(r"(?m)^\s*([^|\n]+?)\s*(?:\|\s*)?滑走不可\s*$", text)
             if lift_rows or open_courses or partial_courses or closed_courses:
                 details = {"lifts": [{"name": name.strip(), "status": status} for name, status in lift_rows],
                            "running_lifts": sum(status == "運行中" for _, status in lift_rows),
@@ -464,17 +463,20 @@ def fetch_operating_status(resort):
                            "partial_courses": [x.strip() for x in partial_courses],
                            "closed_courses": [x.strip() for x in closed_courses]}
                 summary = f"纜車 {details['running_lifts']} 條運行"
-                if details["preparing_lifts"]: summary += f"、{details['preparing_lifts']} 條準備中"
+                if details["preparing_lifts"]:
+                    summary += f"、{details['preparing_lifts']} 條準備中"
                 summary += f"；雪道 {len(open_courses)} 條開放"
-                if partial_courses: summary += f"、{len(partial_courses)} 條部分開放"
-                if closed_courses: summary += f"、{len(closed_courses)} 條關閉"
+                if partial_courses:
+                    summary += f"、{len(partial_courses)} 條部分開放"
+                if closed_courses:
+                    summary += f"、{len(closed_courses)} 條關閉"
                 return {"status": "partial", "label": "營業中｜" + summary,
-                        "reason": summary + "。逐項資訊以官方即時表為準。",
+                        "reason": summary + "。",
                         "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "kurumayama":
-            course_rows = re.findall(r"(ファミリーコース|スラロームコース|パノラマコース|ビーナスコース|トレビアンコース|スポーツマンコース)\\s*[：:]\\s*([◯○〇×ー-])", text)
-            lift_rows = re.findall(r"(スカイライナー|スカイジェッター|スカイパノラマ|第\\d+ロマンス)\\s*[：:]\\s*([◯○〇×ー-])", text)
+            course_rows = re.findall(r"(ファミリーコース|スラロームコース|パノラマコース|ビーナスコース|トレビアンコース|スポーツマンコース)\s*[：:]\s*([◯○〇×ー-])", text)
+            lift_rows = re.findall(r"(スカイライナー|スカイジェッター|スカイパノラマ|第\d+ロマンス)\s*[：:]\s*([◯○〇×ー-])", text)
             if course_rows or lift_rows:
                 details = {"courses": [{"name": n, "status": st} for n, st in course_rows],
                            "lifts": [{"name": n, "status": st} for n, st in lift_rows],
@@ -485,8 +487,8 @@ def fetch_operating_status(resort):
                         "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "kandatsu":
-            lift_rows = re.findall(r"([A-E])リフト[^|\\n]{0,45}\\|?\\s*(運行中|運休|運休中)", text)
-            course_rows = re.findall(r"([^|\\n]{2,55}コース)[^|\\n]{0,30}\\|?\\s*(滑走可能|滑走不可|一部滑走可能)", text)
+            lift_rows = re.findall(r"([A-E])リフト[^|\n]{0,45}\|?\s*(運行中|運休|運休中)", text)
+            course_rows = re.findall(r"([^|\n]{2,55}コース)[^|\n]{0,30}\|?\s*(滑走可能|滑走不可|一部滑走可能)", text)
             if lift_rows or course_rows:
                 details = {"lifts": [{"name": n + " Lift", "status": st} for n, st in lift_rows],
                            "courses": [{"name": n.strip(), "status": st} for n, st in course_rows],
@@ -498,8 +500,8 @@ def fetch_operating_status(resort):
                         "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "iwappara":
-            course_rows = re.findall(r"(?m)^\\s*(\\d{1,2})\\s*\\|\\s*([^|\\n]+?)\\s*\\|\\s*([○◯〇×△])\\s*$", text)
-            lift_rows = re.findall(r"(?m)^\\s*([^|\\n]*リフト)\\s*\\|\\s*([^|\\n]+?)\\s*$", text)
+            course_rows = re.findall(r"(?m)^\s*(\d{1,2})\s*\|\s*([^|\n]+?)\s*\|\s*([○◯〇×△])\s*$", text)
+            lift_rows = re.findall(r"(?m)^\s*([^|\n]*リフト)\s*\|\s*([^|\n]+?)\s*$", text)
             course_data = [{"number": int(num), "name": name.strip(), "status": st} for num, name, st in course_rows]
             lift_data = [{"name": name.strip(), "hours_or_status": st.strip()} for name, st in lift_rows if name.strip() != "リフト"]
             open_courses = [x["name"] for x in course_data if x["status"] in ("○", "◯", "〇")]
@@ -509,12 +511,12 @@ def fetch_operating_status(resort):
                        "open_courses_count": len(open_courses), "closed_courses_count": len(closed_courses),
                        "total_courses": len(course_data), "open_area": "中腹區"}
             summary = f"中腹區 {len(open_courses)}/{len(course_data)} 條雪道開放"
-            if lift_data: summary += f"；纜車共列出 {len(lift_data)} 項（含公告時段與停運）"
+            if lift_data:
+                summary += f"；纜車共列出 {len(lift_data)} 項（含公告時段與停運）"
             return {"status": "partial", "label": "營業中｜" + summary,
                     "reason": summary + "。纜車依官方公告分別列出營運時段或停運狀態。",
                     "source_url": source_url, "checked_at": checked, "details": details}
 
-        # Conservative fallback: report only explicit current statuses from this fetched page.
         running = len(re.findall(r"運行中|運行", text))
         closed = len(re.findall(r"運休中|運休", text))
         open_courses = len(re.findall(r"滑走可能|滑走可", text))
