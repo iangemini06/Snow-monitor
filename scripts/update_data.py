@@ -368,7 +368,7 @@ def fetch_resort_snow_report(resort):
     if resort.get("id") == "iwappara":
         try:
             source_url, raw, text = fetch_iwappara_today_page(resort)
-            row = re.search(r"(?m)^\s*(?:Image:\s*)?([^|\n]+?)\s*\|\s*(\d+(?:\.\d+)?)\s*cm\s*\|\s*(-?\d+(?:\.\d+)?)\s*℃\s*$", text)
+            row = re.search(r"(?:Image:\s*)?([^|\n]+?)\s*\|\s*(\d+(?:\.\d+)?)\s*cm\s*\|\s*(-?\d+(?:\.\d+)?)\s*℃", text)
             if row and "本日のゲレンデ" in text and "積雪" in text:
                 return {"snow_depth_cm": float(row.group(2)), "status": "reported",
                         "reported_at": datetime.now(TZ).date().isoformat(),
@@ -546,8 +546,8 @@ def fetch_operating_status(resort):
                         "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "iwappara":
-            course_rows = re.findall(r"(?m)^\s*(\d{1,2})\s*\|\s*([^|\n]+?)\s*\|\s*([○◯〇×△])\s*$", text)
-            lift_rows = re.findall(r"(?m)^\s*([^|\n]*リフト)\s*\|\s*([^|\n]+?)\s*$", text)
+            course_rows = re.findall(r"(?m)^\s*(\d{1,2})\s*\|\s*([^|\n]+?)\s*\|\s*([○◯〇×△])\s*(?:\|\s*)?$", text)
+            lift_rows = re.findall(r"(?m)^\s*([^|\n]*リフト)\s*\|\s*([^|\n]+?)\s*(?:\|\s*)?$", text)
             course_data = [{"number": int(num), "name": name.strip(), "status": st} for num, name, st in course_rows]
             lift_data = [{"name": name.strip(), "hours_or_status": st.strip()} for name, st in lift_rows if name.strip() != "リフト"]
             open_courses = [x["name"] for x in course_data if x["status"] in ("○", "◯", "〇")]
