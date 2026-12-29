@@ -34,74 +34,6 @@ main{max-width:1120px;margin:24px auto;padding:0 18px 50px}.toolbar{display:flex
 const $=s=>document.querySelector(s),fmt=(v,d=1)=>v==null?'—':Number(v).toFixed(d);
 const liveCameraUrls={grandeco:'https://grandecoresort.co.jp/snow/',akakura_kanko:'https://akr-ski.com/',myoko_suginohara:'https://www.princehotels.co.jp/ski/myoko/livecamera/',ikenotaira:'https://alpenblick-resort.com/livecam',ishiuchi_maruyama:'https://ishiuchi.or.jp/livecamera/',kagura:'https://www.princehotels.co.jp/ski/kagura/livecamera/'};
 const names={grandeco:'Grandeco Snow Resort',nekoma_north:'NEKOMA Mountain 北區',nekoma_south:'NEKOMA Mountain 南區',akakura_onsen:'赤倉溫泉 Akakura Onsen',akakura_kanko:'赤倉觀光 AKAKAN',iwappara:'岩原 Iwappara',kagura:'神樂滑雪場 Kagura Ski Resort',myoko_suginohara:'妙高杉之原 Myoko Suginohara',ikenotaira:'池之平溫泉 ALPEN BLICK'};
-function operationDetails(op){
- const d=op?.details||{};
- const nameMap={
-  '山頂クワッドリフト':'山頂四人纜車','中央クワッドリフト':'中央四人纜車',
-  '第1ペアパラレルリフト':'第1雙人平行纜車','第1ペアリフト':'第1雙人纜車',
-  '第2ペアリフト':'第2雙人纜車','第3ペアリフト':'第3雙人纜車','第1ロマンスリフト':'第1浪漫纜車',
-  'メインバーン':'Main 雪道','グランドバーン':'Grand 雪道','ワイドバーン':'Wide 雪道',
-  'スマイルコース':'Smile 雪道','ウエストコース':'West 雪道','チャレンジコース':'Challenge 雪道',
-  'パノラマコース':'Panorama 雪道','ビギナーコース':'Beginner 雪道','テラスコース':'Terrace 雪道',
-  'フロントコース':'Front 雪道','レーサーズコース':'Racers 雪道','ジャイアントコース':'Giant 雪道',
-  'スカイコース':'Sky 雪道','ダイナミックコース':'Dynamic 雪道','テクニカルコース':'Technical 雪道',
-  'クルーズコース':'Cruise 雪道','ナチュラルコース':'Natural 雪道','ロマンスコース':'Romance 雪道',
-  'アーチコース':'Arch 雪道','ファインスノーバーン':'Fine Snow 雪道','ゴンドラ':'Gondola','1 第一クワッドリフト':'第1四人纜車',
-  '2 第二クワッドリフト':'第2四人纜車','3 第三クワッドリフト':'第3四人纜車',
-  'PG PLAY GROUND':'PG 遊戲區','View':'View 雪道','Tree':'Tree 雪道','Main Street':'Main Street 雪道','Forest':'Forest 雪道'
- };
- const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const translate=n=>nameMap[n]||n;
- const courseState=v=>{
-  if(['○','◯','〇','滑走可能','滑走可','OPEN','open'].includes(String(v)))return ['開放','open'];
-  if(['×','✕','滑走不可','CLOSE','close','× CLOSED'].includes(String(v)))return ['關閉','closed'];
-  if(['△','一部滑走可能','部分開放'].includes(String(v)))return ['部分開放','partial'];
-  return [String(v||'未提供'),'schedule'];
- };
- const liftState=v=>{
-  const x=String(v||'').trim();
-  if(['運休','運休中','CLOSE','STOP'].includes(x))return ['停運','closed'];
-  if(['運行中','運行','OPEN','RUNNING'].includes(x))return ['運行中','open'];
-  const m=x.match(/(\d{1,2}):(\d{2})\s*[～〜\-–]\s*(\d{1,2}):(\d{2})/);
-  if(m){
-   const nowParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-   const val=k=>Number(nowParts.find(p=>p.type===k)?.value||0);
-   const now=val('hour')*60+val('minute'),from=Number(m[1])*60+Number(m[2]),to=Number(m[3])*60+Number(m[4]);
-   return ['公告營運時段','schedule',m[1].padStart(2,'0')+':'+m[2]+'–'+m[3].padStart(2,'0')+':'+m[4]];
-  }
-  return [x||'未提供','schedule'];
- };
- const row=(name,label,cls,extra='')=>'<div class="op-detail-row"><span class="op-detail-name">'+esc(name)+'</span><span class="op-state '+cls+'">'+esc(label)+(extra?' · '+esc(extra):'')+'</span></div>';
- const liftRows=[];
- const courseRows=[];
- if(Array.isArray(d.lifts))d.lifts.forEach(x=>{
-  const [label,cls,extra]=liftState(x.status||x.hours_or_status);
-  liftRows.push(row(translate(x.name),label,cls,extra));
- });
- if(Array.isArray(d.courses))d.courses.forEach(x=>{
-  const [label,cls]=courseState(x.status);
-  courseRows.push(row(translate(x.name),label,cls));
- });
- if(Array.isArray(d.open_courses))d.open_courses.forEach(x=>courseRows.push(row(translate(x),'開放','open')));
- if(Array.isArray(d.partial_courses))d.partial_courses.forEach(x=>courseRows.push(row(translate(x),'部分開放','partial')));
- if(Array.isArray(d.closed_courses))d.closed_courses.forEach(x=>courseRows.push(row(translate(x),'關閉','closed')));
- const summaries=[];
- if(d.running_lifts!=null) summaries.push('運行中 '+d.running_lifts+' 條纜車');
- if(d.preparing_lifts!=null&&d.preparing_lifts>0)summaries.push('準備中 '+d.preparing_lifts+' 條');
- if(d.closed_lifts!=null&&d.closed_lifts>0)summaries.push('停運 '+d.closed_lifts+' 條');
- if(d.open_courses_count!=null)summaries.push('開放 '+d.open_courses_count+' 條雪道');
- if(d.caution_courses_count!=null)summaries.push('注意 '+d.caution_courses_count+' 條');
- if(d.operating_lifts!=null&&!liftRows.length)summaries.push('運行纜車 '+d.operating_lifts+' 條');
- if(d.operating_courses!=null&&!courseRows.length)summaries.push('開放雪道 '+d.operating_courses+' 條');
- if(d.total_courses!=null&&d.open_courses_count!=null)summaries.push('雪道總數 '+d.open_courses_count+'/'+d.total_courses+' 條開放');
- if(Array.isArray(d.lift_names)&&d.lift_names.length)d.lift_names.forEach(x=>liftRows.push(row(translate(x),'官方列示','schedule')));
- if(!liftRows.length&&!courseRows.length&&!summaries.length)return '';
- const liftBlock=liftRows.length?'<section class="op-detail-group"><div class="op-detail-head">纜車／吊車（逐項）</div><div class="op-detail-list">'+liftRows.join('')+'</div></section>':'';
- const courseBlock=courseRows.length?'<section class="op-detail-group"><div class="op-detail-head">雪道（逐項）</div><div class="op-detail-list">'+courseRows.join('')+'</div></section>':'';
- const summaryBlock=summaries.length?'<div class="op-detail-note">'+summaries.map(esc).join(' · ')+'</div>':'';
- const scheduleNote=liftRows.some(x=>x.includes('公告營運時段'))?'<div class="op-detail-note">纜車若標示「公告營運時段」，表示官方當日表列出的時間；標示「停運」則為官方明確停運。各雪道開放／關閉狀態已逐條列出。</div>':'';
- return '<div class="op-detail"><div class="op-detail-title">今日營運明細</div><div class="op-detail-grid">'+liftBlock+courseBlock+'</div>'+summaryBlock+scheduleNote+'</div>';
-}
 function renderCard(r){
  const c=r.current_model||{},j=r.jma_observation||{},official=r.official_snow_report||{},op=r.operating_status||{},cameraUrl=r.live_camera_url||liveCameraUrls[r.id];
  const modelDepth=c.snow_depth_m==null?'—':fmt(c.snow_depth_m*100,0)+' cm';
@@ -126,7 +58,7 @@ function renderCard(r){
  const hasItemDetails=Array.isArray(op.details?.lifts)||Array.isArray(op.details?.courses)||Array.isArray(op.details?.open_courses)||Array.isArray(op.details?.closed_courses)||Array.isArray(op.details?.partial_courses);
  const conciseReason=hasItemDetails?'':(op.reason||r.season_schedule_note||'');
  const opHtml=(hasLiveStatus?'<div class="operation '+opClass+'">'+(op.label||'官方營運公告')+'</div>':(seasonLabel?'<div class="operation unknown">'+seasonLabel+'</div>':'<div class="operation unknown">開幕日期待官方公布</div>'))+(conciseReason?'<div class="small" style="margin:2px 0 8px">'+conciseReason+'</div>':'')+(op.source_url?'<div class="small"><a href="'+op.source_url+'" target="_blank" rel="noreferrer">資料來源</a></div>':'')+(r.season_schedule_source_url?'<div class="small"><a href="'+r.season_schedule_source_url+'" target="_blank" rel="noopener noreferrer">雪季日期來源'+(r.season_schedule_source_type==='official'?'（官方）':'（參考資料）')+'</a></div>':'')+(cameraUrl?'<div><a class="camera-link" href="'+cameraUrl+'" target="_blank" rel="noopener noreferrer" aria-label="開啟 '+r.name+' 官方即時監視器">觀看即時影像 ↗</a></div>':'');
- return '<article class="card"><h3>'+r.name+'</h3><div class="area">'+r.area+' · 預報設定海拔 '+r.elevation_m+' m'+(r.model_elevation_m!=null?' · 模型回傳海拔 '+fmt(r.model_elevation_m,0)+' m':'')+'</div>'+opHtml+operationDetails(op)+'<div class="stats" style="margin-top:16px"><div class="stat"><span class="small">'+officialDepthLabel+'</span><b>'+officialDepth+'</b><span class="small">積雪資料來源：'+(official.source||'—')+'</span><span class="small">'+officialTime+'</span>'+(officialDetail?'<span class="small">'+officialDetail+'</span>':'')+'<span class="small">模式估算：'+modelDepth+'</span><span class="small">JMA 附近測站：'+jmaDepth+'</span></div><div class="stat"><span class="small">最近24小時新增降雪</span><b>'+recentModel+'</b><span class="small">模式估算 · JMA 測站：'+recentJma+'</span></div><div class="stat"><span class="small">未來24小時預測降雪</span><b>'+forecast+'</b><span class="small">Open-Meteo 模式預測</span></div></div><div class="source">JMA 測站：'+(j.station_name||'無資料')+' · 距離雪場 '+(j.distance_from_resort_km==null?'未核實':j.distance_from_resort_km+' km')+' · 觀測時間：'+(j.observed_at_jst||'無資料')+'<br>JMA 測站近24小時降雪為官方站點實測，不代表雪場山頂；模式數值為雪場座標估算。<br>官方天氣：'+(officialWeather||'未提供')+'<br>模式氣溫：'+(c.temperature_c==null?'—':fmt(c.temperature_c,1)+'°C')+' · 風速：'+(c.wind_speed_kmh==null?'—':fmt(c.wind_speed_kmh,0)+' km/h')+' · 降水機率：'+(c.precipitation_probability_pct==null?'—':fmt(c.precipitation_probability_pct,0)+'%')+'<br>資料擷取：'+new Date(r.retrieved_at).toLocaleString('zh-TW')+'</div></article>'
+ return '<article class="card"><h3>'+r.name+'</h3><div class="area">'+r.area+' · 預報設定海拔 '+r.elevation_m+' m'+(r.model_elevation_m!=null?' · 模型回傳海拔 '+fmt(r.model_elevation_m,0)+' m':'')+'</div>'+opHtml+'<div class="stats" style="margin-top:16px"><div class="stat"><span class="small">'+officialDepthLabel+'</span><b>'+officialDepth+'</b><span class="small">積雪資料來源：'+(official.source||'—')+'</span><span class="small">'+officialTime+'</span>'+(officialDetail?'<span class="small">'+officialDetail+'</span>':'')+'<span class="small">模式估算：'+modelDepth+'</span><span class="small">JMA 附近測站：'+jmaDepth+'</span></div><div class="stat"><span class="small">最近24小時新增降雪</span><b>'+recentModel+'</b><span class="small">模式估算 · JMA 測站：'+recentJma+'</span></div><div class="stat"><span class="small">未來24小時預測降雪</span><b>'+forecast+'</b><span class="small">Open-Meteo 模式預測</span></div></div><div class="source">JMA 測站：'+(j.station_name||'無資料')+' · 距離雪場 '+(j.distance_from_resort_km==null?'未核實':j.distance_from_resort_km+' km')+' · 觀測時間：'+(j.observed_at_jst||'無資料')+'<br>JMA 測站近24小時降雪為官方站點實測，不代表雪場山頂；模式數值為雪場座標估算。<br>官方天氣：'+(officialWeather||'未提供')+'<br>模式氣溫：'+(c.temperature_c==null?'—':fmt(c.temperature_c,1)+'°C')+' · 風速：'+(c.wind_speed_kmh==null?'—':fmt(c.wind_speed_kmh,0)+' km/h')+' · 降水機率：'+(c.precipitation_probability_pct==null?'—':fmt(c.precipitation_probability_pct,0)+'%')+'<br>資料擷取：'+new Date(r.retrieved_at).toLocaleString('zh-TW')+'</div></article>'
 }
 function renderChart(resorts,generatedAt){
  const today=(generatedAt||new Date().toISOString()).slice(0,10);
