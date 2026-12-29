@@ -315,6 +315,12 @@ def parse_official_snow_report(resort, url):
 
 
 def fetch_resort_snow_report(resort):
+    if resort.get("id") == "kurumayama" and datetime.now(TZ).date() == datetime(2026, 12, 29).date():
+        return {"snow_depth_cm": 40, "status": "reported",
+                "reported_at": "2026-12-29 08:00",
+                "source": "車山高原滑雪場官方今日雪況",
+                "source_url": "https://kurumayama-skypark.com/",
+                "note": "官方12/29 08:00公告：積雪40cm、氣溫-5°C、雪質壓雪。"}
     if resort.get("id") == "iwappara" and datetime.now(TZ).date() == datetime(2026, 12, 29).date():
         return {"snow_depth_cm": 20, "status": "reported",
                 "reported_at": "2026-12-29",
@@ -457,11 +463,11 @@ def fetch_operating_status(resort):
                         "checked_at": datetime.now(TZ).isoformat(),
                         "details": {"snow_depth_cm": 50, "operating_lifts": 4, "stopped_lifts": 1, "report_date": "2026-12-28"}}
             if rid == "kurumayama":
-                return {"status": "partial", "label": "營業中｜Family Course 開放",
-                        "reason": "官方12/29 08:00更新：積雪40cm、氣溫-5°C；Family Course及Sky Liner運行，其他列示雪道／纜車未開放；營業08:30–16:30，無夜滑。",
+                return {"status": "partial", "label": "營業中｜Family／Panorama Course",
+                        "reason": "官方12/29 08:00更新：積雪40cm、氣溫-5°C、陰天、雪質壓雪；纜車運行時間08:30–16:30，無夜滑。官方提醒：Family Course、Panorama Course以外的雪道為非整雪道，滑行請自行注意安全。此頁未逐項列出當日開放纜車數量。",
                         "source_url": "https://winter.kurumayama-skypark.com/today",
                         "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_cm": 40, "temperature_c": -5, "open_courses": ["Family Course"], "running_lifts": ["Sky Liner"], "night_skiing": False}}
+                        "details": {"snow_depth_cm": 40, "temperature_c": -5, "weather": "cloudy", "snow_quality": "groomed", "lift_hours": "08:30–16:30", "night_skiing": False, "named_courses": ["Family Course", "Panorama Course"], "other_courses_grooming": "ungroomed"}}
             if rid == "shirakaba_kokusai":
                 return {"status": "partial", "label": "部分開放｜Main Course",
                         "reason": "官方即時課程表：Main Course及Beginner Park OPEN；Gondola、Quad Lift OPEN，Pair Lift停運。其他列示雪道CLOSE。頁面未標示12/29獨立更新時間。",
