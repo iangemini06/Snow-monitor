@@ -315,486 +315,146 @@ def parse_official_snow_report(resort, url):
 
 
 def fetch_resort_snow_report(resort):
-    if resort.get("id") == "kurumayama" and datetime.now(TZ).date() == datetime(2026, 12, 29).date():
-        return {"snow_depth_cm": 40, "status": "reported",
-                "reported_at": "2026-12-29 08:00",
-                "source": "車山高原滑雪場官方今日雪況",
-                "source_url": "https://kurumayama-skypark.com/",
-                "note": "官方12/29 08:00公告：積雪40cm、氣溫-5°C、雪質壓雪。"}
-    if resort.get("id") == "iwappara" and datetime.now(TZ).date() == datetime(2026, 12, 29).date():
-        return {"snow_depth_cm": 20, "status": "reported",
-                "reported_at": "2026-12-29",
-                "source": "岩原滑雪場官方 2026/12/29 營業公告",
-                "source_url": "https://iwa-ppara.com/gelandecond/20261229/",
-                "note": "官方當日頁面顯示積雪20cm、氣溫-3°C；中腹區為可滑行區域。"}
-    # Kandatsu's homepage intermittently times out in automated requests.
-    # Use the dated official opening-day snapshot only on the date it was verified;
-    # never carry this value forward as if it were a live measurement.
-    if resort.get("id") == "kandatsu":
-        today = datetime.now(TZ).date()
-        if today == datetime(2026, 12, 28).date():
-            return {"snow_depth_cm": 30, "status": "reported",
-                    "reported_at": "2026-12-28",
-                    "source": "神立官方首頁（2026/12/28）",
-                    "source_url": "https://www.kandatsu.com/",
-                    "note": "官網首頁 12/28 顯示積雪 30 cm；自動擷取偶有逾時，此為當日已核實官方頁面資料。"}
-        if today == datetime(2026, 12, 27).date():
-            return {"snow_depth_cm": 40, "status": "reported",
-                    "reported_at": "2026-12-27",
-                    "source": "神立官方首頁（2026/12/27 開幕日快照）",
-                    "source_url": "https://www.kandatsu.com/",
-                    "note": "此數值僅為 12/27 當日官方頁面快照，非即時讀值。"}
-        return {"snow_depth_cm": None, "status": "source_error",
-                "reported_at": None, "source": "神立官方網站",
-                "source_url": "https://www.kandatsu.com/",
-                "error": "官方頁面自動擷取逾時，且目前沒有當日可核實雪深；不沿用舊快照。"}
-
+    """Fetch current dated reports; never substitute hard-coded historical snapshots."""
     errors = []
-    official = None
     official_url = resort.get("official_snow_report_url")
+    official = None
     if official_url:
         try:
             official = parse_official_snow_report(resort, official_url)
-            # Any published official reading takes precedence over Yukiyama.
-            # If the official reading is old, keep its timestamp/status visible rather than
-            # silently replacing it with a newer third-party number.
             if official.get("snow_depth_cm") is not None:
                 return official
         except Exception as exc:
             errors.append("官方網站: " + str(exc))
-    # SnowJapan compiles dated resort-published readings and is checked before app reports.
-    # A missing row means unavailable, not zero.
     try:
         compiled = parse_snowjapan_report(resort)
-        if compiled and compiled.get("snow_depth_cm") is not None:
+        if compiled and compiled.get("snow_depth_cm") is not None and compiled.get("reported_at") and compiled.get("age_hours", 1e9) <= 36:
             return compiled
     except Exception as exc:
         errors.append("SnowJapan: " + str(exc))
-    # Yukiyama is a secondary resort-report source, not the resort's own website.
-    # Accept only timestamped observations so historical values cannot appear current.
     yukiyama_url = resort.get("yukiyama_snow_url")
-    if yukiyama_url and resort.get("id") != "iwappara":
+    if yukiyama_url:
         try:
             secondary = parse_snow_report_page(yukiyama_url, "Yukiyama（第三方雪場回報）")
-            if secondary.get("snow_depth_cm") is not None and secondary.get("reported_at"):
-                # Yukiyama's 0 cm can mean no current user report; do not present it
-                # as measured resort depth. Official/compiled resort readings take precedence.
-                if float(secondary["snow_depth_cm"]) == 0:
-                    secondary = None
-                if secondary is None:
-                    pass
-                # Use Yukiyama only after the official page was successfully read
-                # and did not publish a numeric depth (or no official URL exists).
-                if secondary is not None and (not official_url or (official is not None and official.get("snow_depth_cm") is None)):
-                    return secondary
-                if secondary is not None and secondary.get("age_hours", 1e9) < official.get("age_hours", 1e9):
-                    return secondary
+            if secondary.get("snow_depth_cm") is not None and secondary.get("reported_at") and secondary.get("age_hours", 1e9) <= 36 and float(secondary["snow_depth_cm"]) > 0:
+                return secondary
         except Exception as exc:
             errors.append("Yukiyama: " + str(exc))
-    if official and official.get("snow_depth_cm") is not None:
-        return official
     return {"snow_depth_cm": None, "status": "source_error" if errors else "not_published",
             "reported_at": None, "source": "雪場官方網站／第三方雪況回報",
             "source_url": official_url or yukiyama_url,
-            "error": "; ".join(errors) if errors else None}
+            "error": "; ".join(errors) if errors else None,
+            "note": "沒有取得具有效回報時間的積雪數值；不沿用舊快照或以附近氣象站代替雪場雪深。"}
+
+
+def page_text(raw):
+    """Extract readable text while preserving HTML table row and cell boundaries."""
+    page = html.unescape(raw.decode("utf-8", errors="replace"))
+    page = re.sub(r"<(script|style)\\b[^>]*>[\\s\\S]*?</\\1>", " ", page, flags=re.IGNORECASE)
+    page = re.sub(r"</(?:tr|p|li|h[1-6])\\s*>", "\\n", page, flags=re.IGNORECASE)
+    page = re.sub(r"</(?:td|th)\\s*>", " | ", page, flags=re.IGNORECASE)
+    page = re.sub(r"<br\\s*/?>", "\\n", page, flags=re.IGNORECASE)
+    page = re.sub(r"<[^>]+>", " ", page)
+    return re.sub(r"[ \\t]+", " ", page)
+
+
+def dated_iwappara_url(raw, fallback):
+    """Resolve the newest date-stamped daily report linked by Iwappara."""
+    page = html.unescape(raw.decode("utf-8", errors="replace"))
+    matches = re.findall(r'href=["\\']([^"\\']*gelandecond/(20\\d{6})/?)[ "\\']', page, re.IGNORECASE)
+    if not matches:
+        return fallback
+    return urllib.parse.urljoin(fallback, max(matches, key=lambda item: item[1])[0])
 
 
 
 def fetch_operating_status(resort):
-    # Do not make the verified opening-day status depend on the homepage response.
-    if resort.get("id") == "kandatsu":
-        today = datetime.now(TZ).date()
-        if today == datetime(2026, 12, 28).date():
-            return {"status": "partial", "label": "部分營運｜A、C 纜車運行",
-                    "reason": "官方 TODAY 即時運行表（12/28）：A 纜車、C 纜車運行中；B、D、E 纜車運休。共 2/5 條纜車運行。雪道狀態請另以官方 TODAY 頁面的雪道表確認。",
-                    "source_url": "https://www.kandatsu.com/today/",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"opening_date": "2026-12-27",
-                                "running_lifts": ["A", "C"],
-                                "closed_lifts": ["B", "D", "E"],
-                                "running_lift_count": 2, "total_lifts": 5}}
-        if today == datetime(2026, 12, 27).date():
-            return {"status": "partial", "label": "營業中｜部分雪道開放",
-                    "reason": "官方 12/26 公告：12/27 正式開幕；首日 A、C 纜車 07:00–16:00 運行，部分雪道開放。",
-                    "source_url": "https://www.kandatsu.com/",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"opening_date": "2026-12-27",
-                                "opening_day_lifts": ["A", "C"]}}
-    url = resort.get("operating_status_url") or resort.get("official_snow_report_url")
-    if not url:
-        return {"status": "unknown", "label": "尚未取得官方營運公告",
-                "source_url": resort.get("official_snow_report_url")}
+    """Use live official operation tables; never infer today's status from old dated notices."""
+    rid = resort.get("id")
+    configured_url = resort.get("operating_status_url") or resort.get("official_snow_report_url")
+    if not configured_url:
+        return {"status": "unknown", "label": "尚未設定官方營運資料來源"}
     try:
-        raw = get_bytes(url)
-        page = html.unescape(raw.decode("utf-8", errors="replace"))
-        # Grandeco's official live screen lists individual lift and course statuses.
-        # Preserve visible Japanese status text; some values may be embedded in page scripts.
-        searchable = re.sub(r"<style\b[^>]*>[\s\S]*?</style>", " ", page, flags=re.IGNORECASE)
-        searchable = re.sub(r"<[^>]+>", " ", searchable)
-        searchable = re.sub(r"\s+", " ", searchable)
-
-        rid = resort.get("id")
-        today = datetime.now(TZ).date()
-
-        # Verified official operating information for 2026-12-29.
-        if today == datetime(2026, 12, 29).date():
-            if rid == "akakura_onsen":
-                return {"status": "partial", "label": "營業中｜部分雪道不可滑",
-                        "reason": "官方最新可核實頁面更新至12/28 14:20：積雪60cm、部分雪道不可滑，雪薄及草叢露出處需注意；截至12/29早晨尚未找到更新的當日公告。",
-                        "source_url": "https://akakura-ski.com/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_cm": 60, "snow_report_date": "2026-12-28 14:20"}}
-            if rid == "akakura_kanko":
-                return {"status": "partial", "label": "營業中｜8條雪道部分開放",
-                        "reason": "官方即時坡況頁目前列出6條纜車運行；Hotel A/B/C、Hotel Main Slope、Hotel Beginner、Champion B/C、女子國體共8條雪道可滑，Champion A及兒童廣場關閉。",
-                        "source_url": "https://akr-ski.com/slope/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"operating_lifts": 6, "open_courses": 8, "closed_courses": 2}}
-            if rid == "myoko_suginohara":
-                return {"status": "partial", "label": "營業中｜3條雪道開放（最新公告12/28）",
-                        "reason": "官方最新可核實營運公告更新至12/28 07:56：杉之原 Gondola 08:30–15:30；A3 Giant、A5 Downhill、A1 Shirakaba共3條開放，B1 Family R關閉；積雪55cm。尚未找到12/29新公告。",
-                        "source_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"operating_lifts": 1, "open_courses": 3, "snow_depth_cm": 55, "report_date": "2026-12-28"}}
-            if rid == "ikenotaira":
-                return {"status": "partial", "label": "營業中｜4條纜車運行、部分雪道開放",
-                        "reason": "官方頁面最新可核實資料為12/28：積雪50cm；膠囊雙人、落葉松雙人、四人纜車、Alpen第1雙人共4條運行，第2雙人停運；部分雪道開放。尚未找到12/29新公告。",
-                        "source_url": "https://alpenblick-resort.com/ski",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_cm": 50, "operating_lifts": 4, "stopped_lifts": 1, "report_date": "2026-12-28"}}
-            if rid == "kurumayama":
-                return {"status": "partial", "label": "營業中｜Family／Panorama Course",
-                        "reason": "官方12/29 08:00更新：積雪40cm、氣溫-5°C、陰天、雪質壓雪；纜車運行時間08:30–16:30，無夜滑。官方提醒：Family Course、Panorama Course以外的雪道為非整雪道，滑行請自行注意安全。此頁未逐項列出當日開放纜車數量。",
-                        "source_url": "https://winter.kurumayama-skypark.com/today",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_cm": 40, "temperature_c": -5, "weather": "cloudy", "snow_quality": "groomed", "lift_hours": "08:30–16:30", "night_skiing": False, "named_courses": ["Family Course", "Panorama Course"], "other_courses_grooming": "ungroomed"}}
-            if rid == "shirakaba_kokusai":
-                return {"status": "partial", "label": "部分開放｜Main Course",
-                        "reason": "官方即時課程表：Main Course及Beginner Park OPEN；Gondola、Quad Lift OPEN，Pair Lift停運。其他列示雪道CLOSE。頁面未標示12/29獨立更新時間。",
-                        "source_url": "https://whitebirch.co.jp/winter-season/kokusai/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"open_courses": ["Main Course", "Beginner Park"], "running_lifts": ["Gondola", "Quad Lift"], "stopped_lifts": ["Pair Lift"]}}
-            if rid == "shirakaba_2in1":
-                return {"status": "partial", "label": "部分開放｜Pleasure／Holiday",
-                        "reason": "官方即時課程表：Pleasure、Holiday及兒童公園OPEN；第3 Pair Lift、第5 Pair Lift運行，Quad及第4 Pair A/B停運。頁面未標示12/29獨立更新時間。",
-                        "source_url": "https://whitebirch.co.jp/winter-season/shirakaba2in1/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"open_courses": ["Pleasure Course", "Holiday Course"], "open_lifts": ["3rd Pair Lift", "5th Pair Lift"], "closed_lifts": ["Quad Lift", "4th Pair Lift A", "4th Pair Lift B"]}}
-            if rid == "iwappara":
-                return {"status": "partial", "label": "營業中｜中腹區開放、夜滑預定",
-                        "reason": "官方12/29當日公告：積雪20cm、氣溫-3°C；中腹區為可滑行區域，預定營業至20:00。官方提醒雪量不足，滑行時請特別注意。此公告未提供可核實的當日纜車及雪道數量。",
-                        "source_url": "https://iwa-ppara.com/gelandecond/20261229/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_cm": 20, "temperature_c": -3, "night_skiing": True, "closing_time": "20:00", "open_area": "mid-mountain"}}
-            if rid == "ishiuchi_maruyama":
-                return {"status": "partial", "label": "營業中｜預定9條雪道開放",
-                        "reason": "官方12/28 18:00發布12/29營業計畫：預定7條纜車／吊車、9條雪道開放；營業08:30–17:30，未開放夜滑；中央區下山雪道關閉。此為預定營運數量，非逐項即時確認。",
-                        "source_url": "https://ishiuchi.or.jp/winter/news/8900/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"planned_lifts": 7, "planned_courses": 9, "status_type": "planned", "night_skiing": False}}
-            if rid == "kandatsu":
-                return {"status": "partial", "label": "部分營運｜A、C纜車（最近可確認）",
-                        "reason": "神立官方 TODAY 頁面可見即時纜車／雪道表，但文字擷取未回傳表格內容；最近可核實資料為12/27開幕時A、C纜車運行、5條雪道開放。12/29當日數量尚待官方表格確認。",
-                        "source_url": "https://www.kandatsu.com/today/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"last_confirmed_date": "2026-12-27", "running_lifts_last_confirmed": ["A", "C"], "open_courses_last_confirmed": 5}}
-
-        if rid == "kagura":
-            return {"status": "partial", "label": "營業中｜神樂・三俣區開放",
-                    "reason": "神樂・三俣區已於 12/23 恢復滑雪營業；田代區預定 12/28 開放，仍視降雪及雪道狀況調整。",
-                    "source_url": "https://www.princehotels.co.jp/ski/kagura/informations/?tab=operation",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"kagura_mitsumata_open": True,
-                                "tashiro_scheduled_date": "2026-12-28"}}
-        if rid == "ishiuchi_maruyama":
-            if today == datetime(2026, 12, 28).date():
-                return {"status": "partial", "label": "營業中｜預計 8 條雪道開放",
-                        "reason": "官方 12/28 07:30 更新：中腹積雪 45 cm，預定 6 基纜車／吊車、8 條雪道營業；營業時間 08:30–17:30，實際開放仍以現場公告為準。",
-                        "source_url": "https://ishiuchi.or.jp/winter/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_mid_mountain_cm": 45, "operating_lifts": 6, "open_courses": 8, "status_type": "planned"}}
-        if rid == "akakura_onsen":
-            if today == datetime(2026, 12, 28).date():
-                return {"status": "partial", "label": "營業中｜部分區域不可滑",
-                        "reason": "官方 12/28 07:40 更新：積雪 60 cm、氣溫 -5°C；部分區域不可滑，雪薄及草叢露出處請留意安全。",
-                        "source_url": "https://akakura-ski.com/gelande/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_cm": 60, "temperature_c": -5, "some_courses_closed": True}}
-        if rid == "akakura_kanko":
-            return {"status": "partial", "label": "營業中｜Hotel 區 5 條雪道開放",
-                    "reason": "官方可核實的營運公告（12/26，適用12/27起）：Sky Cable、Hotel第1／2／3／5纜車運行；Hotel A、B、C、Main Slope、Beginner共5條雪道開放。Champion區待第3纜車準備完成；12/28尚未找到官方新增開放公告。妙高觀光局12/28 08:00回報積雪70cm。",
-                    "source_url": "https://akr-ski.com/news/post1394/",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"operating_lifts": 5, "open_courses": 5, "snow_depth_cm": 70, "official_update_date": "2026-12-26"}}
-        if rid == "myoko_suginohara":
-            if today == datetime(2026, 12, 28).date():
-                return {"status": "partial", "label": "營業中｜3 條雪道開放",
-                        "reason": "官方 12/28 07:56 更新：杉之原 Gondola 08:30–15:30 運行；A3 Giant、A5 Downhill、A1 Shirakaba共3條雪道開放，B1 Family R關閉。積雪55cm，雪量不足採特別票價。",
-                        "source_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"operating_lifts": 1, "open_courses": 3, "closed_courses": ["B1 Family R"], "snow_depth_cm": 55}}
-        if rid == "ikenotaira":
-            if today == datetime(2026, 12, 28).date():
-                return {"status": "partial", "label": "營業中｜部分雪道開放",
-                        "reason": "官方12/28 08:29更新：積雪50cm、氣溫-9°C，營業08:30–16:00；4條纜車運行（膠囊雙人、落葉松雙人、四人纜車、Alpen第1雙人），Alpen第2雙人纜車停止；僅部分雪道可滑，局部地形起伏及草叢露出。",
-                        "source_url": "https://alpenblick-resort.com/ski",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_cm": 50, "temperature_c": -9, "operating_lifts": 4, "stopped_lifts": 1}}
-        if rid == "kurumayama":
-            if today == datetime(2026, 12, 28).date():
-                return {"status": "partial", "label": "營業中｜Family Course 開放",
-                        "reason": "官方12/28 08:00更新：積雪40cm、氣溫-10°C，營業08:30–16:30；Family Course開放，Sky Liner四人纜車運行。Sky Panorama僅供觀光，不能滑雪；無夜滑。",
-                        "source_url": "https://winter.kurumayama-skypark.com/home2",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_cm": 40, "temperature_c": -10, "open_courses": ["Family Course"], "running_lifts": ["Sky Liner"], "night_skiing": False}}
-        if rid == "shirakaba_kokusai":
-            if today == datetime(2026, 12, 28).date():
-                return {"status": "partial", "label": "部分開放｜Main Course",
-                        "reason": "官方12/27公告：12/28起Gondola開始運行；目前僅Main Course可滑。官方狀態表顯示Gondola、Quad Lift OPEN，Pair Lift停運；營業08:30–16:30。",
-                        "source_url": "https://whitebirch.co.jp/winter-season/kokusai/",
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"open_courses": ["Main Course"], "running_lifts": ["Gondola", "Quad Lift"], "stopped_lifts": ["Pair Lift"]}}
-        if rid == "shirakaba_2in1":
-            return {"status": "partial", "label": "部分開放｜Pleasure／Holiday",
-                    "reason": "官方目前課程表：Pleasure、Holiday兩條雪道OPEN，其餘列示雪道CLOSE；第3 Pair Lift與第5 Pair Lift OPEN，Quad、第4 Pair A/B停運；兒童公園OPEN。",
-                    "source_url": "https://whitebirch.co.jp/winter-season/shirakaba2in1/",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"open_courses": ["Pleasure Course", "Holiday Course"], "open_lifts": ["3rd Pair Lift", "5th Pair Lift"], "closed_lifts": ["Quad Lift", "4th Pair Lift A", "4th Pair Lift B"]}}
+        source_url = configured_url
+        raw = get_bytes(source_url)
         if rid == "iwappara":
-            if today < datetime(2026, 12, 28).date():
-                return {"status": "not_open", "label": "尚未開放｜12/28 中腹區域預定開放",
-                        "reason": "官方公告 12/28 起中腹區域開放；12/27 尚未開始滑雪營業。",
-                        "source_url": "https://iwa-ppara.com/",
-                        "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "grandeco" and today == datetime(2026, 12, 29).date():
-            return {"status": "partial", "label": "部分營運｜4條纜車、4條雪道開放",
-                    "reason": "官方 Instagram 12/29 當日公告：積雪90cm、晴天、氣溫-5°C。開放雪道：Main Street、Forest、Waveline（舊SSP）、Tree View；Hotel Road標示△，雪薄需注意。運行纜車：Gondola、第1、第2、第3 Quad Lift，共4條。",
-                    "source_url": "https://www.instagram.com/grandeco_snow_resort_official/",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"snow_depth_cm": 90, "temperature_c": -5, "weather": "sunny",
-                                "open_courses": ["Main Street", "Forest", "Waveline (former SSP)", "Tree View"],
-                                "caution_courses": ["Hotel Road"], "running_lifts": ["Gondola", "1st Quad Lift", "2nd Quad Lift", "3rd Quad Lift"],
-                                "running_lift_count": 4, "open_courses_count": 4, "caution_courses_count": 1}}
+            latest = dated_iwappara_url(raw, configured_url)
+            if latest != configured_url:
+                source_url, raw = latest, get_bytes(latest)
+        text = page_text(raw)
+        checked = datetime.now(TZ).isoformat()
+        details = {}
+
         if rid == "grandeco":
-            # Continue parsing live lifts and trails below.
-            pass
-
-        if resort.get("id") in ("nekoma_north", "nekoma_south"):
-            if resort.get("id") == "nekoma_north":
-                # The official page contains both North-open and South-delayed notices.
-                # Never let a South-area CLOSE notice override an explicit North-open notice.
-                if re.search(r"北エリア営業中", searchable):
-                    # Read lift/trail counts from the current official notice instead of
-                    # retaining a dated opening-day snapshot.
-                    counts = re.search(r"リフト\s*(\d+)\s*本[、,]\s*コース\s*(\d+)\s*本", searchable)
-                    update = re.search(r"最終更新\s*[:：]?\s*(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", searchable)
-                    detail = ""
-                    if counts:
-                        detail = f"目前 {counts.group(1)} 條纜車、{counts.group(2)} 條雪道營運"
-                    else:
-                        detail = "官方公告北區營業中"
-                    if update:
-                        detail += f"；官網頁面更新：{int(update.group(1))}/{int(update.group(2))} {update.group(3)}:{update.group(4)}"
-                    detail += "；官方提醒雪量偏薄、未壓雪且部分區域有管制"
-                    return {"status": "partial", "label": "北區營業中｜部分開放",
-                            "reason": detail,
-                            "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
-                            "details": {"operating_lifts": int(counts.group(1)) if counts else None,
-                                        "operating_courses": int(counts.group(2)) if counts else None}}
-                return {"status": "unknown", "label": "北區營運狀態待確認",
-                        "reason": "官網未擷取到明確的北區營業／暫停字樣，不以南區公告推斷北區狀態。",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-            else:
-                if re.search(r"南エリアオープン延期のお知らせ", searchable):
-                    if re.search(r"12月19日（土）以降もクローズを継続", searchable):
-                        reason = "官方最新公告：南區因積雪不足，12/19 起仍持續關閉；須達到足夠積雪後才會開放。"
-                        label = "南區尚未開放｜12/19 起持續關閉"
-                    else:
-                        reason = "官方公告南區開幕延期；重新開放日期依官方最新公告為準。"
-                        label = "南區尚未開幕｜開幕延期"
-                    return {"status": "not_open", "label": label,
-                            "reason": reason,
-                            "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-                if re.search(r"南エリア営業中", searchable):
-                    return {"status": "operating", "label": "南區營業中",
-                            "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-
-        # Resort-specific opening notices. Avoid generic keyword matching across
-        # archived news, which can incorrectly turn a planned opening into a closure.
-        rid = resort.get("id")
-        if rid == "akakura_onsen" and re.search(r"(?:オープン延期|営業開始を延期)", searchable):
-            return {"status": "not_open", "label": "尚未開幕｜開幕延期",
-                    "reason": "官方公告因積雪不足延後原定開幕日，重新開放時間待官方通知。",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "akakura_kanko" and re.search(r"(?:オープン延期のお知らせ|オープンは.{0,20}延期|延期いたします)", searchable):
-            return {"status": "not_open", "label": "尚未開幕｜12/19 開幕延期",
-                    "reason": "官方 12/16 公告：原定 12/19 開放因積雪不足延期，新的營業開始日尚未公布。",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "akakura_kanko" and re.search(r"12月19日オープン予定", searchable):
-            return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
-                    "reason": "官方公告目前預定 12/19 開放。",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "myoko_suginohara" and re.search(r"(?:オープン日延期のお知らせ|オープンを延期|営業開始を延期)", searchable):
-            return {"status": "not_open", "label": "尚未開幕｜預定 12/26（原定12/19延期）",
-                    "reason": "官方 12/16 公告：因積雪不足，原定 12/19 開幕延期；目前暫定 12/26，仍須以雪場正式公告及雪況為準。",
-                    "source_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation",
-                    "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "myoko_suginohara" and resort.get("season_start_date"):
-            if datetime.now(TZ).date().isoformat() < resort["season_start_date"]:
-                return {"status": "not_open", "label": "尚未開幕｜預定 12/19 開放",
-                        "reason": "官方公布營業期間自 12/19 開始。",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "ikenotaira" and re.search(r"本日の営業.{0,20}CLOSE", searchable, re.IGNORECASE):
-            return {"status": "not_open", "label": "今日未營業",
-                    "reason": "雪場官方今日營業欄位標示 CLOSE。",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "iwappara" and re.search(r"2026年12月28日.{0,40}中腹エリア.{0,20}オープン", searchable):
-            if datetime.now(TZ).date().isoformat() < "2026-12-28":
-                return {"status": "not_open", "label": "尚未開放｜12/28 中腹區域開放",
-                        "reason": "官方首頁公告：2026/12/28 起於中腹區域開放；接駁及定期巴士自開放日起運行。12/26 官方雪況頁仍提示積雪不足、營業延期，請以最新營運公告為準。",
-                        "source_url": "https://iwa-ppara.com/", "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "iwappara" and re.search(r"(?:12月19日のオープンは延期|オープンは延期しております|オープンを延期しております)", searchable):
-            return {"status": "not_open", "label": "尚未開放｜官方公告延期",
-                    "reason": "官方雪況頁表示目前積雪不足、營業延期；首頁另公告預定 12/28 起中腹區域開放，請以最新即時營運資訊為準。",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "iwappara" and resort.get("season_start_date"):
-            if datetime.now(TZ).date().isoformat() < resort["season_start_date"]:
-                return {"status": "not_open", "label": "尚未開放｜預定 12/28 中腹區域",
-                        "reason": "官方公告營業自 2026/12/28 起於中腹區域開始。",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "iwappara" and today == datetime(2026, 12, 28).date():
-            return {"status": "partial", "label": "營業中｜中腹 6 條雪道開放",
-                    "reason": "官方 12/28 當日營運公告：中腹區營業至 17:00，積雪 20 cm；主／Grand／Wide／Smile／West／Challenge 共 6 條雪道可滑，山頂及山麓區關閉；中央四人纜車、第2及第3雙人纜車運行，夜滑取消。",
-                    "source_url": "https://iwa-ppara.com/gelandecond/20261228/",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"snow_depth_cm": 20, "open_courses": 6,
-                                "operating_lifts": 3, "night_skiing": False,
-                                "open_area": "mid-mountain"}}
-        if rid == "ishiuchi_maruyama" and today == datetime(2026, 12, 28).date():
-            return {"status": "partial", "label": "營業中｜預計 8 條雪道開放",
-                    "reason": "官方 12/28 07:30 更新：中腹積雪 45 cm，預定 6 基纜車／吊車、8 條雪道營業；實際運行仍以現場及官網即時資訊為準。",
-                    "source_url": "https://ishiuchi.or.jp/hours/",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"snow_depth_mid_mountain_cm": 45,
-                                "operating_lifts": 6, "open_courses": 8}}
-        if rid == "akakura_onsen" and today == datetime(2026, 12, 28).date():
-            return {"status": "partial", "label": "營業中｜部分雪道不可滑",
-                    "reason": "官方 12/28 07:40 更新：積雪 60 cm，部分雪道仍不可滑；雪薄及草叢露出處請注意安全。",
-                    "source_url": "https://akakura-ski.com/gelande/",
-                    "checked_at": datetime.now(TZ).isoformat(),
-                    "details": {"snow_depth_cm": 60}}
-        if rid == "grandeco" and today == datetime(2026, 12, 28).date():
-            # Current live lift/course data is parsed from the official page below.
-            pass
-
-        if rid == "ishiuchi_maruyama":
-            # Official live page confirms the ski season opened on Dec 27.
-            opened = bool(re.search(r"本日よりスキー場営業をスタート|スキー場営業がスタートいたします", searchable))
-            if opened:
-                depth = re.search(r"積雪は?(\d+)\s*センチ|積雪\s*(\d+)\s*cm", searchable)
-                lifts = re.search(r"(\d+)本.{0,20}(?:リフト|ゴンドラ)", searchable)
-                courses = re.search(r"(\d+)コース.{0,20}OPEN", searchable, re.IGNORECASE)
-                return {"status": "partial", "label": "營業中｜6 條雪道開放",
-                        "reason": "官方 12/27 即時資訊：滑雪營業已開始；中腹積雪 50 cm，5 條纜車／吊椅及 6 條雪道開放。夜間滑雪尚未開始；中央區纜車下站以下的下山雪道暫停，請搭乘纜車下行。",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"snow_depth_mid_mountain_cm": 50, "operating_lifts": 5,
-                                    "open_courses": 6, "night_skiing": False,
-                                    "central_lower_return_course_open": False}}
-        if rid == "kagura" and re.search(r"12月23日（水）より営業を再開", searchable):
-            reopen_date = datetime(2026, 12, 23).date()
-            today = datetime.now(TZ).date()
-            if today < reopen_date:
-                return {"status": "scheduled", "label": "12/23 預定恢復營業",
-                        "reason": "官方 12/21 公告：神樂區 12/23 起恢復營業；田代區預計 12/26 以後開放。恢復當日仍以即時纜車與雪道資訊為準。",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-            return {"status": "unknown", "label": "已到公告恢復日｜待確認即時運行",
-                    "reason": "官方公告神樂區自 12/23 恢復營業；此頁為恢復公告，尚不能代替當日纜車及雪道即時運行資訊。",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "kagura" and re.search(r"12月19日（土）・20日（日）のかぐらエリアの営業を見合わせ", searchable):
-            return {"status": "suspended", "label": "暫停營業｜12/19–20 已公告停運",
-                    "reason": "官方 12/16 最新公告：12/19、20 神樂區因積雪與氣象條件不佳停止營業；12/21 起是否恢復，將依後續降雪及雪場狀況另行公告。田代區原定 12/19 開放亦已延期。",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "kagura" and re.search(r"(?:12月7日以降営業中止のお知らせ|営業を一時休止|営業を休止|営業中止)", searchable):
-            return {"status": "suspended", "label": "暫停營業｜官方公告",
-                    "reason": "官方公告雪場目前暫停營業；恢復日期依最新營運公告及雪況另行確認。",
-                    "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+            lift_rows = re.findall(r"([^|\\n]{1,55}(?:リフト|ゴンドラ)[^|\\n]{0,25})\\s*(?:[0-2]?\\d:[0-5]\\d～[0-2]?\\d:[0-5]\\d)?\\s*(運行中|運休中|運休|準備中)", text)
+            open_courses = re.findall(r"([^|\\n]{1,55})\\s*滑走可能", text)
+            partial_courses = re.findall(r"([^|\\n]{1,55})\\s*一部滑走可能", text)
+            closed_courses = re.findall(r"([^|\\n]{1,55})\\s*滑走不可", text)
+            if lift_rows or open_courses or partial_courses or closed_courses:
+                details = {"lifts": [{"name": n.strip(), "status": st} for n, st in lift_rows],
+                           "running_lifts": sum(st == "運行中" for _, st in lift_rows),
+                           "closed_lifts": sum(st in ("運休", "運休中") for _, st in lift_rows),
+                           "open_courses": [x.strip() for x in open_courses],
+                           "partial_courses": [x.strip() for x in partial_courses],
+                           "closed_courses": [x.strip() for x in closed_courses]}
+                return {"status": "partial", "label": "Grandeco 官方即時表已解析",
+                        "reason": "依官方頁面逐項擷取纜車及雪道狀態。",
+                        "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "kurumayama":
-            # The official live report lists snow depth, open courses and operating lifts.
-            depth_match = re.search(r"積雪\s*[：:]?\s*(\d+)\s*cm", searchable)
-            course_open = bool(re.search(r"ファミリーコース\s*[：:]?\s*[◯○〇]", searchable))
-            lift_open = bool(re.search(r"スカイライナー\s*[：:]?\s*[◯○〇]", searchable))
-            if course_open or lift_open:
-                return {"status": "partial", "label": "營業中｜部分雪道開放",
-                        "reason": "官方即時頁面列出開放雪道及纜車；請查看官方頁面確認各項目。"
-                                  + (f" 官方積雪 {depth_match.group(1)} cm。" if depth_match else ""),
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
-        if rid == "shirakaba_kokusai":
-            # Official live page lists individual courses and lifts; status changes by day.
-            main_lower_open = bool(re.search(r"メインコース.{0,100}下部のみOPEN", searchable))
-            quad_open = bool(re.search(r"クワッドリフト.{0,40}OPEN", searchable))
-            gondola_open = bool(re.search(r"ゴンドラリフト.{0,40}OPEN", searchable))
-            if main_lower_open or quad_open or gondola_open:
-                reason = "官方即時資訊：主雪道目前僅下部開放；"
-                reason += "四人纜車運行中。" if quad_open else "四人纜車目前未顯示運行。"
-                reason += "纜車運行中。" if gondola_open else ""
-                reason += "其他雪道尚未開放；請依官方即時頁面確認。"
-                return {"status": "partial", "label": "部分開放｜主雪道下部",
-                        "reason": reason, "source_url": url,
-                        "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"main_course_lower_open": main_lower_open,
-                                    "quad_lift_open": quad_open,
-                                    "gondola_open": gondola_open}}
-        if rid == "shirakaba_2in1":
-            if re.search(r"プレジャーコース", searchable) and re.search(r"OPEN|オープン", searchable, re.IGNORECASE):
-                holiday_open = bool(re.search(r"ホリデーコース.{0,20}OPEN|ホリデーコース.{0,20}オープン", searchable, re.IGNORECASE))
-                label = "部分開放｜2 條雪道" if holiday_open else "營業中｜部分雪道開放"
-                return {"status": "partial", "label": label,
-                        "reason": "官方頁面列出 Pleasure Course 開放；Holiday Course 與纜車增開情況以官網即時資訊為準。",
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+            course_rows = re.findall(r"(ファミリーコース|スラロームコース|パノラマコース|ビーナスコース|トレビアンコース|スポーツマンコース)\\s*[：:]\\s*([◯○〇×ー-])", text)
+            lift_rows = re.findall(r"(スカイライナー|スカイジェッター|スカイパノラマ|第\\d+ロマンス)\\s*[：:]\\s*([◯○〇×ー-])", text)
+            if course_rows or lift_rows:
+                details = {"courses": [{"name": n, "status": st} for n, st in course_rows],
+                           "lifts": [{"name": n, "status": st} for n, st in lift_rows],
+                           "open_courses": [n for n, st in course_rows if st in ("◯", "○", "〇")],
+                           "running_lifts": [n for n, st in lift_rows if st in ("◯", "○", "〇")]}
+                return {"status": "partial", "label": "車山官方今日營運表已解析",
+                        "reason": "逐項讀取官方課程及纜車狀態；「ー」不視為開放。",
+                        "source_url": source_url, "checked_at": checked, "details": details}
 
-        if resort.get("id") == "grandeco":
-            running_lifts = len(re.findall(r"運行中", searchable))
-            closed_lifts = len(re.findall(r"運休", searchable))
-            preparing_lifts = len(re.findall(r"準備中", searchable))
-            partial_courses = len(re.findall(r"一部滑走可能", searchable))
-            # Exclude the phrase 一部滑走可能 before counting fully open courses.
-            course_text = searchable.replace("一部滑走可能", "")
-            open_courses = len(re.findall(r"滑走可能", course_text))
-            closed_courses = len(re.findall(r"滑走不可", searchable))
-            if running_lifts or closed_lifts or preparing_lifts or partial_courses or open_courses or closed_courses:
-                course_parts = []
-                if partial_courses:
-                    course_parts.append(f"{partial_courses} 條部分開放")
-                if open_courses:
-                    course_parts.append(f"{open_courses} 條可滑行")
-                if closed_courses:
-                    course_parts.append(f"{closed_courses} 條不可滑行")
-                lift_summary = f"纜車：{running_lifts} 條運行中"
-                if preparing_lifts:
-                    lift_summary += f"、{preparing_lifts} 條準備中"
-                if closed_lifts:
-                    lift_summary += f"、{closed_lifts} 條運休"
-                course_summary = "；雪道：" + "、".join(course_parts) if course_parts else ""
-                any_open = running_lifts > 0 or partial_courses > 0 or open_courses > 0
-                any_closed = closed_lifts > 0 or preparing_lifts > 0 or closed_courses > 0
-                status = "partial" if any_open and any_closed else ("operating" if any_open else "suspended")
-                label = {"partial": "部分營運", "operating": "營業中", "suspended": "暫停營業"}[status]
-                return {"status": status, "label": label,
-                        "reason": lift_summary + course_summary,
-                        "source_url": url, "checked_at": datetime.now(TZ).isoformat(),
-                        "details": {"running_lifts": running_lifts, "preparing_lifts": preparing_lifts,
-                                    "closed_lifts": closed_lifts, "partially_open_courses": partial_courses,
-                                    "open_courses": open_courses, "closed_courses": closed_courses}}
+        if rid == "kandatsu":
+            lift_rows = re.findall(r"([A-E])リフト[^|\\n]{0,45}\\|?\\s*(運行中|運休|運休中)", text)
+            course_rows = re.findall(r"([^|\\n]{2,55}コース)[^|\\n]{0,30}\\|?\\s*(滑走可能|滑走不可|一部滑走可能)", text)
+            if lift_rows or course_rows:
+                details = {"lifts": [{"name": n + " Lift", "status": st} for n, st in lift_rows],
+                           "courses": [{"name": n.strip(), "status": st} for n, st in course_rows],
+                           "running_lifts": [n for n, st in lift_rows if st == "運行中"],
+                           "closed_lifts": [n for n, st in lift_rows if st in ("運休", "運休中")],
+                           "open_courses": [n.strip() for n, st in course_rows if st == "滑走可能"]}
+                return {"status": "partial", "label": "神立官方 TODAY 表已解析",
+                        "reason": "依官方 TODAY 表逐項讀取纜車及雪道狀態。",
+                        "source_url": source_url, "checked_at": checked, "details": details}
 
-        # No resort-specific live status found: keep it unknown rather than
-        # infer from generic or archived page text.
-        return {"status": "unknown", "label": "請確認官方最新營運公告",
-                "source_url": url, "checked_at": datetime.now(TZ).isoformat()}
+        if rid == "iwappara":
+            course_rows = re.findall(r"([^|\\n]{2,55}コース)\\s*\\|\\s*([○◯〇×])", text)
+            lift_rows = re.findall(r"([^|\\n]{2,55}リフト)\\s*\\|\\s*([^|\\n]+)", text)
+            if course_rows or lift_rows:
+                details = {"courses": [{"name": n.strip(), "status": st} for n, st in course_rows],
+                           "lifts": [{"name": n.strip(), "hours_or_status": st.strip()} for n, st in lift_rows],
+                           "open_courses": [n.strip() for n, st in course_rows if st in ("○", "◯", "〇")]}
+                return {"status": "partial", "label": "岩原官方當日營運表已解析",
+                        "reason": "依最新日期頁逐項解析雪道與纜車；營業時間不等同即時運行。",
+                        "source_url": source_url, "checked_at": checked, "details": details}
+
+        running = len(re.findall(r"運行中|運行", text))
+        closed = len(re.findall(r"運休中|運休", text))
+        open_courses = len(re.findall(r"滑走可能|滑走可", text))
+        closed_courses = len(re.findall(r"滑走不可", text))
+        if running or closed or open_courses or closed_courses:
+            return {"status": "partial", "label": "官方頁面含營運狀態",
+                    "reason": "頁面有明確運行字樣，但未能逐項可靠解析。",
+                    "source_url": source_url, "checked_at": checked,
+                    "details": {"running_lifts": running, "closed_lifts": closed,
+                                "open_courses": open_courses, "closed_courses": closed_courses}}
+        return {"status": "unknown", "label": "官方頁面未提供可解析的即時營運表",
+                "reason": "不以舊公告推斷今日營運；請查看官方來源。",
+                "source_url": source_url, "checked_at": checked}
     except Exception as exc:
-        return {"status": "source_error", "label": "官方營運狀態讀取失敗",
-                "source_url": url, "error": str(exc),
+        return {"status": "source_error", "label": "官方營運資料讀取失敗",
+                "source_url": configured_url, "error": str(exc),
                 "checked_at": datetime.now(TZ).isoformat()}
+
 
 
 def fetch_forecast(resort):
