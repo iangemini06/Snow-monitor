@@ -282,50 +282,50 @@ def parse_official_snow_report(resort, url):
         if weather: report["weather"] = weather.group(1)
     elif rid == "akakura_kanko":
         # AKAKAN's official homepage explicitly shows today's snow depth and weather.
-        m = re.search(r"積雪量\\s*snowfall\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text, re.IGNORECASE)
+        m = re.search(r"積雪量\s*snowfall\s*(\d+(?:\.\d+)?)\s*cm", text, re.IGNORECASE)
         if not m:
-            m = re.search(r"snowfall\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text, re.IGNORECASE)
+            m = re.search(r"snowfall\s*(\d+(?:\.\d+)?)\s*cm", text, re.IGNORECASE)
         if m: depth = float(m.group(1))
-        temp = re.search(r"気温temperature\\s*(-?\\d+(?:\\.\\d+)?)\\s*℃", text, re.IGNORECASE)
+        temp = re.search(r"気温temperature\s*(-?\d+(?:\.\d+)?)\s*℃", text, re.IGNORECASE)
         if temp: report["temperature_c"] = float(temp.group(1))
-        weather = re.search(r"(?:Image:\\s*)?(雪|晴れ|曇り|くもり|雨)", text)
+        weather = re.search(r"(?:Image:\s*)?(雪|晴れ|曇り|くもり|雨)", text)
         if weather: report["weather"] = weather.group(1)
     elif rid == "kurumayama":
         # Official TODAY page publishes the exact observation time and snow depth.
-        stamp = re.search(r"(20\\d{2})年(\\d{1,2})月(\\d{1,2})日[^0-9]{0,20}(\\d{1,2}):(\\d{2})", text)
+        stamp = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日[^0-9]{0,20}(\d{1,2}):(\d{2})", text)
         if stamp:
             report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
-        m = re.search(r"積雪\\s*[：:]\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m = re.search(r"積雪\s*[：:]\s*(\d+(?:\.\d+)?)\s*cm", text)
         if m: depth = float(m.group(1))
-        temp = re.search(r"現在の気温\\s*(-?\\d+(?:\\.\\d+)?)\\s*°?C", text)
+        temp = re.search(r"現在の気温\s*(-?\d+(?:\.\d+)?)\s*°?C", text)
         if temp: report["temperature_c"] = float(temp.group(1))
-        weather = re.search(r"天気\\s*([晴曇雪雨]+)", text)
+        weather = re.search(r"天気\s*([晴曇雪雨]+)", text)
         if weather: report["weather"] = weather.group(1)
-        quality = re.search(r"雪質\\s*([圧雪新雪湿雪]+)", text)
+        quality = re.search(r"雪質\s*([圧雪新雪湿雪]+)", text)
         if quality: report["snow_quality"] = quality.group(1)
     elif rid == "kandatsu":
         # Official homepage publishes a date-stamped snow-depth block.
-        stamp = re.search(r"(20\\d{2})年(\\d{1,2})月(\\d{1,2})日[^更新]{0,12}更新", text)
+        stamp = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日[^更新]{0,12}更新", text)
         if stamp:
             report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d}"
-        m = re.search(r"積雪\\s*(\\d+(?:\\.\\d+)?)\\s*cm", text)
+        m = re.search(r"積雪\s*(\d+(?:\.\d+)?)\s*cm", text)
         if m: depth = float(m.group(1))
-        temp = re.search(r"気温\\s*(-?\\d+(?:\\.\\d+)?)\\s*°?C", text)
+        temp = re.search(r"気温\s*(-?\d+(?:\.\d+)?)\s*°?C", text)
         if temp: report["temperature_c"] = float(temp.group(1))
-        quality = re.search(r"雪質\\s*([圧雪新雪湿雪]+)", text)
+        quality = re.search(r"雪質\s*([圧雪新雪湿雪]+)", text)
         if quality: report["snow_quality"] = quality.group(1)
     elif rid == "ishiuchi_maruyama":
         # Official daily page provides mid-mountain snow depth and its update date.
-        m = re.search(r"積雪\\s*中腹\\s*(\\d+(?:\\.\\d+)?)\\s*(?:cm|センチ)", text)
+        m = re.search(r"積雪\s*中腹\s*(\d+(?:\.\d+)?)\s*(?:cm|センチ)", text)
         if not m:
-            m = re.search(r"積雪中腹(\\d+(?:\\.\\d+)?)\\s*(?:cm|センチ)", text)
+            m = re.search(r"積雪中腹(\d+(?:\.\d+)?)\s*(?:cm|センチ)", text)
         if m: depth = float(m.group(1))
-        stamp = re.search(r"(20\\d{2})年(\\d{1,2})月(\\d{1,2})日[^0-9]{0,18}(\\d{1,2}):(\\d{2})", text)
+        stamp = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日[^0-9]{0,18}(\d{1,2}):(\d{2})", text)
         if stamp:
             report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
-        elif re.search(r"12/29\\s*Tue", text, re.IGNORECASE):
+        elif re.search(r"12/29\s*Tue", text, re.IGNORECASE):
             report["reported_at"] = f"{datetime.now(TZ).year}-12-29"
-        temp = re.search(r"気温\\s*(-?\\d+(?:\\.\\d+)?)\\s*℃", text)
+        temp = re.search(r"気温\s*(-?\d+(?:\.\d+)?)\s*℃", text)
         if temp: report["temperature_c"] = float(temp.group(1))
         weather = re.search(r"今朝の天候は(晴|曇|雪|雨)", text)
         if weather: report["weather"] = weather.group(1)
