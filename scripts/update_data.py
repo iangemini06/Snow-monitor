@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "latest.json"
 RESORT_CONFIG = ROOT / "config" / "resorts.json"
 TZ = ZoneInfo("Asia/Tokyo")
+IWAPARRA_DAILY_CACHE = None
 JMA_SNOW_CSV = "https://www.data.jma.go.jp/stats/mdrr/snc_rct/alltable/snc00_rct.csv"
 JMA_SNOWFALL_CSV = "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv"
 
@@ -368,19 +369,24 @@ def fetch_resort_snow_report(resort):
 
 
 def page_text(raw):
-    """Extract readable text while preserving HTML table row and cell boundaries."""
+    """Extract readable text while preserving table row, cell and image-alt content."""
     page = html.unescape(raw.decode("utf-8", errors="replace"))
-    page = re.sub(r"<(script|style)\b[^>]*>[\s\S]*?</\1>", " ", page, flags=re.IGNORECASE)
-    page = re.sub(r"</(?:tr|p|li|h[1-6])\s*>", "\n", page, flags=re.IGNORECASE)
-    page = re.sub(r"</(?:td|th)\s*>", " | ", page, flags=re.IGNORECASE)
-    page = re.sub(r"<br\s*/?>", "\n", page, flags=re.IGNORECASE)
+    page = re.sub(r"<(script|style)\\b[^>]*>[\\s\\S]*?</\\1>", " ", page, flags=re.IGNORECASE)
+    page = re.sub(r"<img\\b[^>]*\\balt=['\\\"]([^'\\\"]*)['\\\"][^>]*>", r"Image: \\1", page, flags=re.IGNORECASE)
+    page = re.sub(r"</(?:tr|p|li|h[1-6])\\s*>", "\\n", page, flags=re.IGNORECASE)
+    page = re.sub(r"</(?:td|th)\\s*>", " | ", page, flags=re.IGNORECASE)
+    page = re.sub(r"<br\\s*/?>", "\\n", page, flags=re.IGNORECASE)
     page = re.sub(r"<[^>]+>", " ", page)
-    return re.sub(r"[ \t]+", " ", page)
+    return re.sub(r"[ \\t]+", " ", page)
+
 
 
 def fetch_iwappara_today_page(resort):
     """Select the article for today's operation date, not simply the newest post."""
+    global IWAPARRA_DAILY_CACHE
     target = datetime.now(TZ).date()
+    if IWAPARRA_DAILY_CACHE and IWAPARRA_DAILY_CACHE[0] == target.isoformat():
+        return IWAPARRA_DAILY_CACHE[1], IWAPARRA_DAILY_CACHE[2], IWAPARRA_DAILY_CACHE[3]
     category_url = "https://iwa-ppara.com/gelandecond/"
     listing_raw = get_bytes(category_url)
     listing = html.unescape(listing_raw.decode("utf-8", errors="replace"))
@@ -394,6 +400,7 @@ def fetch_iwappara_today_page(resort):
         raw = get_bytes(url)
         text = page_text(raw)
         if heading in text or phrase in text:
+            IWAPARRA_DAILY_CACHE = (target.isoformat(), url, raw, text)
             return url, raw, text
     raise ValueError(f"岩原官方尚未找到 {target.isoformat()} 當日營運公告")
 
