@@ -330,7 +330,9 @@ def parse_official_snow_report(resort, url):
         quality = re.search(r"雪質\s*([圧雪新雪湿雪]+)", text)
         if quality: report["snow_quality"] = quality.group(1)
         weather = re.search(r"(?:天気|天候)\s*(?:Image:\s*)?(Cloudy|Sunny|Snowy|Rainy|曇り|くもり|晴れ|雪|雨)", text, re.IGNORECASE)
-        if weather: report["weather"] = weather.group(1)
+        if weather:
+            weather_value = weather.group(1)
+            report["weather"] = {"Cloudy": "陰天", "Sunny": "晴天", "Snowy": "降雪", "Rainy": "雨"}.get(weather_value, weather_value)
     elif rid == "ishiuchi_maruyama":
         # Official daily page provides mid-mountain snow depth and its update date.
         m = re.search(r"積雪\s*中腹\s*(\d+(?:\.\d+)?)\s*(?:cm|センチ)", text)
