@@ -824,7 +824,16 @@ def main():
                     latest_snow["refresh_error"] = latest_snow.get("error") or "本次官方網站讀取失敗"
                     latest_snow["note"] = "官方頁面暫時無法讀取；保留最後一次有效雪場回報，並標示為舊資料，未冒充今日新讀值。"
             item["official_snow_report"] = latest_snow
-            item["operating_status"] = fetch_operating_status(resort)
+            latest_operation = fetch_operating_status(resort)
+            previous_operation = previous.get("operating_status") or {}
+            if latest_operation.get("status") in ("source_error", "unknown") and previous_operation.get("status") in ("partial", "operating", "not_open", "suspended"):
+                latest_operation = dict(previous_operation)
+                latest_operation["status"] = "partial"
+                latest_operation["label"] = "最近確認｜" + (previous_operation.get("label") or "營運狀態") + "（待更新）"
+                latest_operation["last_checked_at"] = datetime.now(TZ).isoformat()
+                latest_operation["refresh_error"] = (fetch_error := "官方動態營運表本次讀取失敗；保留最後一次有效資料。")
+                latest_operation["reason"] = (previous_operation.get("reason") or "") + " " + fetch_error + " 此狀態不是本輪即時確認。"
+            item["operating_status"] = latest_operation
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
                 sid = item["jma_observation"]["station_id"]
