@@ -620,17 +620,62 @@ def fetch_operating_status(resort):
                         "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "kandatsu":
-            lift_rows = re.findall(r"([A-E])リフト[^|\n]{0,45}\|?\s*(運行中|運休|運休中)", text)
-            course_rows = re.findall(r"([^|\n]{2,55}コース)[^|\n]{0,30}\|?\s*(滑走可能|滑走不可|一部滑走可能)", text)
-            if lift_rows or course_rows:
-                details = {"lifts": [{"name": n + " Lift", "status": st} for n, st in lift_rows],
-                           "courses": [{"name": n.strip(), "status": st} for n, st in course_rows],
-                           "running_lifts": [n for n, st in lift_rows if st == "運行中"],
-                           "closed_lifts": [n for n, st in lift_rows if st in ("運休", "運休中")],
-                           "open_courses": [n.strip() for n, st in course_rows if st == "滑走可能"]}
-                return {"status": "partial", "label": "部分營運｜神立官方 TODAY 已讀取",
-                        "reason": f"官方 TODAY 表：{len(details['running_lifts'])} 條纜車運行、{len(details['closed_lifts'])} 條停運。",
-                        "source_url": source_url, "checked_at": checked, "details": details}
+            # TODAY table is client-rendered by JavaScript; read the rendered DOM in Chromium.
+            try:
+                from playwright.sync_api import sync_playwright
+                rendered_rows = []
+                with sync_playwright() as playwright:
+                    browser = playwright.chromium.launch(headless=True)
+                    page = browser.new_page(locale="ja-JP")
+                    page.goto(source_url, wait_until="domcontentloaded", timeout=45000)
+                    page.wait_for_timeout(2500)
+                    for frame in page.frames:
+                        try:
+                            frame.wait_for_function(
+                                "() => document.body && /[A-E]\\s*リフト/.test(document.body.innerText)",
+                                timeout=12000
+                            )
+                        except Exception:
+                            pass
+                        rows = frame.locator("tr").evaluate_all(
+                            "(els) => els.map(tr => Array.from(tr.querySelectorAll('th,td')).map(td => td.innerText.trim()).filter(Boolean))"
+                        )
+                        rendered_rows.extend(rows)
+                    browser.close()
+                lifts = []
+                seen = set()
+                for cells in rendered_rows:
+                    joined = " ".join(cells)
+                    match = re.search(r"(?<![A-Z])([A-E])\\s*リフト", joined, re.IGNORECASE)
+                    if not match:
+                        continue
+                    code = match.group(1).upper()
+                    if code in seen:
+                        continue
+                    if "運休" in joined:
+                        status = "運休"
+                    elif "運行中" in joined:
+                        status = "運行中"
+                    else:
+                        continue
+                    seen.add(code)
+                    lifts.append({"name": code + " Lift", "status": status})
+                if len(lifts) == 5 and seen == set("ABCDE"):
+                    running = [x["name"] for x in lifts if x["status"] == "運行中"]
+                    closed = [x["name"] for x in lifts if x["status"] == "運休"]
+                    summary = f"{len(running)}/5 條纜車運行（{', '.join(x[0] for x in running)}）；{len(closed)}/5 條停運"
+                    return {"status": "partial", "label": "部分營運｜" + summary,
+                            "reason": "神立官方 TODAY 動態表已逐條讀取：" + summary + "。",
+                            "source_url": source_url, "checked_at": checked,
+                            "reported_at": datetime.now(TZ).date().isoformat(),
+                            "details": {"lifts": lifts, "running_lifts": running,
+                                        "closed_lifts": closed, "running_lift_count": len(running),
+                                        "closed_lift_count": len(closed), "total_lifts": 5}}
+                raise ValueError("官方 TODAY 動態表未能完整讀取 A–E 五條纜車")
+            except Exception as exc:
+                return {"status": "source_error", "label": "神立官方即時纜車表暫時讀取失敗",
+                        "reason": "官方 TODAY 表由 JavaScript 動態載入；本次未能完整讀取 A–E 狀態，不以頁面文字次數推算。",
+                        "source_url": source_url, "error": str(exc), "checked_at": checked}
 
         if rid == "iwappara":
             course_rows = re.findall(r"(?m)^\s*(\d{1,2})\s*\|\s*([^|\n]+?)\s*\|\s*([○◯〇×△])\s*(?:\|\s*)?$", text)
