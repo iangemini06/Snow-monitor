@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T11:05:00+09:00",
+  "generated_at": "2026-12-30T11:10:00+09:00",
   "source_status": "Official resort reports (explicit fields) + timestamped Yukiyama fallback + Open-Meteo forecast model + JMA station observations",
   "refresh_interval_hours": 3,
   "jma_source_status": "connected",
@@ -142,45 +142,119 @@
       "official_snow_report": {
         "snow_depth_cm": 95,
         "status": "reported",
-        "reported_at": "2026-12-30 07:13",
-        "source": "雪場官方網站",
+        "reported_at": "2026-12-30 07:13:59",
+        "source": "Grandeco 官方即時頁",
         "source_url": "https://grandecoresort.co.jp/snow/screen/",
         "weather": "雪",
         "temperature_c": -9,
-        "age_hours": 2.8
+        "age_hours": 3.9
       },
       "operating_status": {
-        "status": "partial",
-        "label": "營業中｜纜車 0 條運行；雪道 6 條開放、10 條關閉",
-        "reason": "纜車 0 條運行；雪道 6 條開放、10 條關閉。",
+        "status": "operating",
+        "label": "營業中｜4 條纜車全數運行；雪道 5 開放／6 關閉；園區 1/5 開放",
+        "reason": "官方 12/30 07:13:59 即時頁：Gondola 及第 1～3 Quad Lift 共 4 條纜車運行；View、Tree、Main Street、Forest、Hotel Road 共 5 條雪道開放，The Rock、Powder、Freeride、Alpen、Fall Line、Road To Powder 共 6 條關閉；PLAY GROUND 開放，其餘 4 個園區關閉。",
         "source_url": "https://grandecoresort.co.jp/snow/screen/",
-        "checked_at": "2026-12-30T10:00:07.982348+09:00",
+        "checked_at": "2026-12-30T11:10:00+09:00",
+        "reported_at": "2026-12-30 07:13:59",
         "details": {
-          "lifts": [],
-          "running_lifts": 0,
+          "lifts": [
+            {
+              "name": "Gondola",
+              "hours": "09:00–15:00",
+              "status": "運行中"
+            },
+            {
+              "name": "第1 Quad Lift",
+              "hours": "08:30–15:30",
+              "status": "運行中"
+            },
+            {
+              "name": "第2 Quad Lift",
+              "hours": "09:00–15:00",
+              "status": "運行中"
+            },
+            {
+              "name": "第3 Quad Lift",
+              "hours": "09:30–14:30",
+              "status": "運行中"
+            }
+          ],
+          "running_lifts": 4,
+          "total_lifts": 4,
           "closed_lifts": 0,
           "preparing_lifts": 0,
+          "courses": [
+            {
+              "name": "The Rock",
+              "status": "滑走不可"
+            },
+            {
+              "name": "View",
+              "status": "滑走可能"
+            },
+            {
+              "name": "Powder",
+              "status": "滑走不可"
+            },
+            {
+              "name": "Tree",
+              "status": "滑走可能"
+            },
+            {
+              "name": "Main Street",
+              "status": "滑走可能"
+            },
+            {
+              "name": "Freeride",
+              "status": "滑走不可"
+            },
+            {
+              "name": "Alpen",
+              "status": "滑走不可"
+            },
+            {
+              "name": "Forest",
+              "status": "滑走可能"
+            },
+            {
+              "name": "Fall Line",
+              "status": "滑走不可"
+            },
+            {
+              "name": "Hotel Road",
+              "status": "滑走可能"
+            },
+            {
+              "name": "Road To Powder",
+              "status": "滑走不可"
+            }
+          ],
           "open_courses": [
-            "PG PLAY GROUND",
             "View",
             "Tree",
             "Main Street",
             "Forest",
             "Hotel Road"
           ],
-          "partial_courses": [],
           "closed_courses": [
-            "SSP SNOW SURF PARK",
-            "FRP FREE RIDE PARK",
-            "KP KIDS PARK",
-            "SAP SNOW ACTIVITY PARK",
             "The Rock",
             "Powder",
             "Freeride",
             "Alpen",
             "Fall Line",
             "Road To Powder"
-          ]
+          ],
+          "partial_courses": [],
+          "open_parks": [
+            "PLAY GROUND"
+          ],
+          "closed_parks": [
+            "SSP SNOW SURF PARK",
+            "FRP FREE RIDE PARK",
+            "KIDS PARK",
+            "SNOW ACTIVITY PARK"
+          ],
+          "total_parks": 5
         }
       },
       "jma_observation": {
