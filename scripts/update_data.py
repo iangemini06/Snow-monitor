@@ -535,31 +535,76 @@ def fetch_operating_status(resort):
                         "checked_at": checked, "reported_at": stamp_text}
 
         if rid == "grandeco":
-            lift_rows = re.findall(
-                r"(?m)^\s*([^|\n]*(?:ゴンドラ|クワッドリフト|リフト)[^|\n]*?)\s*(?:\|\s*)?(運行中|運休中|運休|準備中)\s*$",
-                text
-            )
-            open_courses = re.findall(r"(?m)^\s*([^|\n]+?)\s*(?:\|\s*)?滑走可能\s*$", text)
-            partial_courses = re.findall(r"(?m)^\s*([^|\n]+?)\s*(?:\|\s*)?一部滑走可能\s*$", text)
-            closed_courses = re.findall(r"(?m)^\s*([^|\n]+?)\s*(?:\|\s*)?滑走不可\s*$", text)
-            if lift_rows or open_courses or partial_courses or closed_courses:
-                details = {"lifts": [{"name": name.strip(), "status": status} for name, status in lift_rows],
-                           "running_lifts": sum(status == "運行中" for _, status in lift_rows),
-                           "closed_lifts": sum(status in ("運休", "運休中") for _, status in lift_rows),
-                           "preparing_lifts": sum(status == "準備中" for _, status in lift_rows),
-                           "open_courses": [x.strip() for x in open_courses],
-                           "partial_courses": [x.strip() for x in partial_courses],
-                           "closed_courses": [x.strip() for x in closed_courses]}
-                summary = f"纜車 {details['running_lifts']} 條運行"
-                if details["preparing_lifts"]:
-                    summary += f"、{details['preparing_lifts']} 條準備中"
-                summary += f"；雪道 {len(open_courses)} 條開放"
+            # Parse each labeled line from the official live screen. Parks are kept
+            # separate from ski courses to avoid counting PLAY GROUND as a trail.
+            lift_specs = [
+                ("ゴンドラ", "Gondola"),
+                ("第一クワッドリフト", "第1 Quad Lift"),
+                ("第二クワッドリフト", "第2 Quad Lift"),
+                ("第三クワッドリフト", "第3 Quad Lift"),
+            ]
+            lift_rows = []
+            for jp_name, display_name in lift_specs:
+                match = re.search(
+                    re.escape(jp_name) + r"\s*(\d{1,2}:\d{2})\s*[～〜~\-–]\s*(\d{1,2}:\d{2})\s*(運行中|運休中|運休|準備中)",
+                    text
+                )
+                if match:
+                    lift_rows.append({"name": display_name, "hours": match.group(1) + "–" + match.group(2), "status": match.group(3)})
+
+            course_names = ["The Rock", "View", "Powder", "Tree", "Main Street",
+                            "Freeride", "Alpen", "Forest", "Fall Line", "Hotel Road", "Road To Powder"]
+            park_names = ["SSP SNOW SURF PARK", "FRP FREE RIDE PARK", "KIDS PARK",
+                          "PLAY GROUND", "SNOW ACTIVITY PARK"]
+
+            def read_named_status(names):
+                rows = []
+                for name in names:
+                    match = re.search(re.escape(name) + r"\s*(一部滑走可能|滑走可能|滑走不可)", text, re.IGNORECASE)
+                    if match:
+                        rows.append({"name": name, "status": match.group(1)})
+                return rows
+
+            course_rows = read_named_status(course_names)
+            park_rows = read_named_status(park_names)
+            open_courses = [x["name"] for x in course_rows if x["status"] == "滑走可能"]
+            closed_courses = [x["name"] for x in course_rows if x["status"] == "滑走不可"]
+            partial_courses = [x["name"] for x in course_rows if x["status"] == "一部滑走可能"]
+            open_parks = [x["name"] for x in park_rows if x["status"] == "滑走可能"]
+            closed_parks = [x["name"] for x in park_rows if x["status"] == "滑走不可"]
+            running_lifts = sum(x["status"] == "運行中" for x in lift_rows)
+            closed_lifts = sum(x["status"] in ("運休", "運休中") for x in lift_rows)
+            preparing_lifts = sum(x["status"] == "準備中" for x in lift_rows)
+
+            if lift_rows or course_rows or park_rows:
+                details = {
+                    "lifts": lift_rows,
+                    "running_lifts": running_lifts,
+                    "total_lifts": len(lift_specs),
+                    "closed_lifts": closed_lifts,
+                    "preparing_lifts": preparing_lifts,
+                    "courses": course_rows,
+                    "open_courses": open_courses,
+                    "partial_courses": partial_courses,
+                    "closed_courses": closed_courses,
+                    "open_parks": open_parks,
+                    "closed_parks": closed_parks,
+                    "total_parks": len(park_names)
+                }
+                summary = f"{running_lifts}條纜車運行"
+                if closed_lifts:
+                    summary += f"、{closed_lifts}條停運"
+                if preparing_lifts:
+                    summary += f"、{preparing_lifts}條準備中"
+                summary += f"；雪道{len(open_courses)}條開放"
                 if partial_courses:
-                    summary += f"、{len(partial_courses)} 條部分開放"
+                    summary += f"、{len(partial_courses)}條部分開放"
                 if closed_courses:
-                    summary += f"、{len(closed_courses)} 條關閉"
-                return {"status": "partial", "label": "營業中｜" + summary,
-                        "reason": summary + "。",
+                    summary += f"、{len(closed_courses)}條關閉"
+                summary += f"；遊憩園區{len(open_parks)}/{len(park_names)}開放"
+                return {"status": "operating" if running_lifts else "partial",
+                        "label": "營業中｜" + summary,
+                        "reason": summary + "。纜車時段依官方即時頁標示。",
                         "source_url": source_url, "checked_at": checked, "details": details}
 
         if rid == "kurumayama":
