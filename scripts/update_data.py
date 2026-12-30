@@ -305,6 +305,29 @@ def parse_official_snow_report(resort, url):
         if temp: report["temperature_c"] = float(temp.group(1))
         weather = re.search(r"(?:Image:\s*)?(雪|晴れ|曇り|くもり|雨)", text)
         if weather: report["weather"] = weather.group(1)
+    elif rid == "myoko_suginohara":
+        # The official winter page provides one timestamp for weather, summit/base depth and course/lift/park counts.
+        stamp = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日\s*[^0-9]{0,12}(\d{1,2}):(\d{2})\s*(?:現在)?", text)
+        if stamp:
+            report["reported_at"] = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
+        top = re.search(r"山頂\s*([0-9]+(?:\.[0-9]+)?)\s*(?:cm|㎝)", text)
+        base = re.search(r"山麓\s*([0-9]+(?:\.[0-9]+)?)\s*(?:cm|㎝)", text)
+        if top:
+            report["summit_snow_depth_cm"] = float(top.group(1))
+        if base:
+            report["base_snow_depth_cm"] = float(base.group(1))
+        depth = float(top.group(1)) if top else (float(base.group(1)) if base else None)
+        temp = re.search(r"([\-−－]?\s*[0-9]+(?:\.[0-9]+)?)\s*℃", text)
+        if temp:
+            report["temperature_c"] = float(temp.group(1).replace("−", "-").replace("－", "-").replace(" ", ""))
+        quality = re.search(r"雪質\s*([^\s|]+)", text)
+        if quality:
+            report["snow_quality"] = quality.group(1)
+        road = re.search(r"路面状況\s*([^\s|]+)", text)
+        if road:
+            report["road_condition"] = road.group(1)
+        if re.search(r"(?:Image:\s*)?雪", text):
+            report["weather"] = "雪"
     elif rid == "kurumayama":
         # Official TODAY page publishes the exact observation time and snow depth.
         stamp = re.search(r"(20\d{2})年(\d{1,2})月(\d{1,2})日[^0-9]{0,20}(\d{1,2}):(\d{2})", text)
@@ -581,6 +604,28 @@ def fetch_operating_status(resort):
             return {"status": "partial", "label": "營業中｜" + summary,
                     "reason": summary + "。纜車依官方公告分別列出營運時段或停運狀態。",
                     "source_url": source_url, "checked_at": checked, "details": details}
+
+        if rid == "myoko_suginohara":
+            # Same official winter page: counters are published as コース 9/16, リフト 2/5, パーク 0/3.
+            course = re.search(r"コース\s*(\d+)\s*/\s*(\d+)", text)
+            lift = re.search(r"リフト\s*(\d+)\s*/\s*(\d+)", text)
+            park = re.search(r"パーク\s*(\d+)\s*/\s*(\d+)", text)
+            if course or lift or park:
+                details = {}
+                if course:
+                    details.update({"operating_courses": int(course.group(1)), "total_courses": int(course.group(2))})
+                if lift:
+                    details.update({"operating_lifts": int(lift.group(1)), "total_lifts": int(lift.group(2))})
+                if park:
+                    details.update({"open_parks": int(park.group(1)), "total_parks": int(park.group(2))})
+                summary_parts = []
+                if course: summary_parts.append(f"雪道 {course.group(1)}/{course.group(2)} 開放")
+                if lift: summary_parts.append(f"纜車 {lift.group(1)}/{lift.group(2)} 運行")
+                if park: summary_parts.append(f"園區 {park.group(1)}/{park.group(2)} 開放")
+                summary = "；".join(summary_parts)
+                return {"status": "partial", "label": "營業中｜" + summary,
+                        "reason": "杉之原官方冬季頁面當日營運統計：" + summary + "。",
+                        "source_url": source_url, "checked_at": checked, "details": details}
 
         running = len(re.findall(r"運行中|運行", text))
         closed = len(re.findall(r"運休中|運休", text))
