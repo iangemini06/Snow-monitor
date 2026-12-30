@@ -219,6 +219,7 @@ def parse_snowjapan_report(resort):
 def parse_official_snow_report(resort, url):
     raw = get_bytes(url)
     page = html.unescape(raw.decode("utf-8", errors="replace"))
+    page = re.sub(r"""<img\b[^>]*\balt=(?:"([^"]*)"|'([^']*)')[^>]*>""", r" Image: \1\2 ", page, flags=re.IGNORECASE)
     text = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", " ", page, flags=re.IGNORECASE)
     text = re.sub(r"<style\b[^>]*>[\s\S]*?</style>", " ", text, flags=re.IGNORECASE)
     text = re.sub(r"<[^>]+>", " ", text)
@@ -328,6 +329,8 @@ def parse_official_snow_report(resort, url):
         if temp: report["temperature_c"] = float(temp.group(1))
         quality = re.search(r"雪質\s*([圧雪新雪湿雪]+)", text)
         if quality: report["snow_quality"] = quality.group(1)
+        weather = re.search(r"(?:天気|天候)\s*(?:Image:\s*)?(Cloudy|Sunny|Snowy|Rainy|曇り|くもり|晴れ|雪|雨)", text, re.IGNORECASE)
+        if weather: report["weather"] = weather.group(1)
     elif rid == "ishiuchi_maruyama":
         # Official daily page provides mid-mountain snow depth and its update date.
         m = re.search(r"積雪\s*中腹\s*(\d+(?:\.\d+)?)\s*(?:cm|センチ)", text)
@@ -663,7 +666,27 @@ def main():
     for resort in resorts:
         try:
             item = fetch_forecast(resort)
-            item["official_snow_report"] = fetch_resort_snow_report(resort)
+            latest_snow = fetch_resort_snow_report(resort)
+            previous = previous_by_id.get(resort["id"], {})
+            previous_snow = previous.get("official_snow_report") or {}
+            if latest_snow.get("snow_depth_cm") is None and previous_snow.get("snow_depth_cm") is not None:
+                previous_stamp = previous_snow.get("reported_at")
+                previous_time = None
+                if previous_stamp:
+                    try:
+                        previous_time = datetime.strptime(previous_stamp, "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+                    except ValueError:
+                        try:
+                            previous_time = datetime.strptime(previous_stamp, "%Y-%m-%d").replace(tzinfo=TZ)
+                        except ValueError:
+                            previous_time = None
+                if previous_time and (datetime.now(TZ) - previous_time).total_seconds() <= 48 * 3600:
+                    latest_snow = dict(previous_snow)
+                    latest_snow["status"] = "stale"
+                    latest_snow["last_checked_at"] = datetime.now(TZ).isoformat()
+                    latest_snow["refresh_error"] = latest_snow.get("error") or "本次官方網站讀取失敗"
+                    latest_snow["note"] = "官方頁面暫時無法讀取；保留最後一次有效雪場回報，並標示為舊資料，未冒充今日新讀值。"
+            item["official_snow_report"] = latest_snow
             item["operating_status"] = fetch_operating_status(resort)
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
