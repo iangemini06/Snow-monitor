@@ -1781,10 +1781,10 @@
         "reported_at": "2026-12-30",
         "source": "神立官方網站",
         "source_url": "https://www.kandatsu.com/",
-        "weather": "Cloudy",
+        "weather": "陰天",
         "temperature_c": -3.8,
         "snow_quality": "新雪",
-        "note": "神立官方首頁顯示更新於2026年12月30日；圖片所示積雪60 cm、氣溫-3.8°C、雪質新雪。"
+        "note": "神立官方首頁 2026/12/30 更新：積雪60 cm、氣溫-3.8°C、雪質新雪、天氣陰天。"
       },
       "operating_status": {
         "status": "source_error",
