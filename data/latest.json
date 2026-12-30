@@ -805,18 +805,33 @@
       },
       "official_snow_report": {
         "snow_depth_cm": 65,
+        "summit_snow_depth_cm": 65,
+        "base_snow_depth_cm": 30,
         "status": "reported",
-        "reported_at": "2026-12-29 15:00",
-        "source": "SnowJapan（雪場官方資料彙整）",
-        "source_url": "https://www.snowjapan.com/official-ski-area-snow-depth",
-        "age_hours": 19
+        "reported_at": "2026-12-29 07:30",
+        "source": "妙高杉之原官方冬季頁面",
+        "source_url": "https://www.princehotels.co.jp/ski/myoko/winter/",
+        "temperature_c": -6,
+        "weather": "雪",
+        "snow_quality": "濕雪",
+        "road_condition": "降雪",
+        "note": "官方 12/29 07:30 資料：山頂 65 cm、山麓 30 cm；畫面並顯示濕雪及路面降雪。"
       },
       "operating_status": {
-        "status": "unknown",
-        "label": "官方今日營運狀態尚未取得",
-        "reason": "官方頁面已讀取，但未找到明確的當日營運標示。",
-        "source_url": "https://www.princehotels.co.jp/ski/myoko/informations/?tab=operation",
-        "checked_at": "2026-12-30T10:00:13.633687+09:00"
+        "status": "partial",
+        "label": "營業中｜9/16 條雪道、2/5 條纜車運行",
+        "reason": "官方 12/29 07:30 統計：雪道 9/16 條開放、纜車 2/5 條運行、雪園區 0/3 開放。",
+        "source_url": "https://www.princehotels.co.jp/ski/myoko/winter/",
+        "checked_at": "2026-12-30T10:05:00+09:00",
+        "reported_at": "2026-12-29 07:30",
+        "details": {
+          "operating_courses": 9,
+          "total_courses": 16,
+          "operating_lifts": 2,
+          "total_lifts": 5,
+          "open_parks": 0,
+          "total_parks": 3
+        }
       },
       "jma_observation": {
         "station_id": "54816",
