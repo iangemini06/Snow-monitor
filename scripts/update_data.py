@@ -632,7 +632,7 @@ def fetch_operating_status(resort):
                     for frame in page.frames:
                         try:
                             frame.wait_for_function(
-                                "() => document.body && /[A-E]\\s*リフト/.test(document.body.innerText)",
+                                "() => document.body && /[A-E]\s*リフト/.test(document.body.innerText)",
                                 timeout=12000
                             )
                         except Exception:
@@ -646,7 +646,7 @@ def fetch_operating_status(resort):
                 seen = set()
                 for cells in rendered_rows:
                     joined = " ".join(cells)
-                    match = re.search(r"(?<![A-Z])([A-E])\\s*リフト", joined, re.IGNORECASE)
+                    match = re.search(r"(?<![A-Z])([A-E])\s*リフト", joined, re.IGNORECASE)
                     if not match:
                         continue
                     code = match.group(1).upper()
@@ -834,15 +834,15 @@ def main():
                 # label/reason from a de-duplicated prior value instead of appending
                 # another "最近確認" or "(待更新)" marker on every run.
                 base_label = previous_operation.get("label") or "營運狀態"
-                base_label = re.sub(r"^(?:最近確認[｜|]\\s*)+", "", base_label)
-                base_label = re.sub(r"(?:\\s*（待更新）)+$", "", base_label)
-                base_label = re.sub(r"\\s+", " ", base_label).strip()
+                base_label = re.sub(r"^(?:最近確認[｜|]\s*)+", "", base_label)
+                base_label = re.sub(r"(?:\s*（待更新）)+$", "", base_label)
+                base_label = re.sub(r"\s+", " ", base_label).strip()
                 latest_operation["label"] = "最近確認｜" + base_label + "（待更新）"
                 latest_operation["last_checked_at"] = datetime.now(TZ).isoformat()
                 latest_operation["refresh_error"] = fetch_error
                 base_reason = previous_operation.get("reason") or ""
                 base_reason = base_reason.replace(fetch_error, "").replace("此狀態不是本輪即時確認。", "")
-                base_reason = re.sub(r"\\s+", " ", base_reason).strip()
+                base_reason = re.sub(r"\s+", " ", base_reason).strip()
                 latest_operation["reason"] = (base_reason + " " + fetch_error + " 此狀態不是本輪即時確認。").strip()
             item["operating_status"] = latest_operation
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
