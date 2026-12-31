@@ -73,8 +73,11 @@ function renderCard(r){
    if(totalLifts===null&&running+stopped===d.lifts.length)totalLifts=d.lifts.length;
  }
  if(totalLifts===null&&knownRunningLifts!==null&&knownClosedLifts!==null)totalLifts=knownRunningLifts+knownClosedLifts;
+ if(totalLifts!==null&&knownRunningLifts!==null&&knownRunningLifts>totalLifts)knownRunningLifts=null;
  if(knownRunningLifts!==null){
    statusParts.push('纜車 '+knownRunningLifts+(totalLifts!==null?'/'+totalLifts:'')+' 條運行');
+ }else if(totalLifts!==null){
+   statusParts.push('纜車運行數待確認（總數 '+totalLifts+' 基）');
  }
  const openCourses=countText(d.open_courses)??countText(d.operating_courses)??countText(d.open_courses_count);
  const closedCourses=countText(d.closed_courses)??countText(d.closed_courses_count);
