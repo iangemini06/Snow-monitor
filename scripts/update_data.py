@@ -728,13 +728,15 @@ def main():
                 "nekoma_north": 11,
                 "nekoma_south": 22,
                 "akakura_onsen": 17,
+                "akakura_kanko": 10,
                 "myoko_suginohara": 16,
                 "ikenotaira": 10,
                 "shirakaba_kokusai": 6,
                 "shirakaba_2in1": 13,
                 "kurumayama": 6,
                 "iwappara": 20,
-                "ishiuchi_maruyama": 25
+                "ishiuchi_maruyama": 25,
+                "kandatsu": 16
             }
             if resort.get("id") in course_inventory:
                 latest_operation.setdefault("details", {})["total_courses"] = course_inventory[resort["id"]]
