@@ -159,10 +159,11 @@
           "total_lifts": 4,
           "running_lifts": 4,
           "closed_lifts": 0,
-          "total_courses": 11,
+          "total_courses": 10,
           "open_courses": 5,
           "closed_courses": 6
-        }
+        },
+        "course_inventory_source": "https://grandecoresort.co.jp/wp-content/themes/snow/EN_RESORT_Grandeco_Snow_Resort_EN.pdf"
       },
       "jma_observation": {
         "station_id": "36276",
@@ -299,7 +300,8 @@
           "closed_courses": 2
         },
         "last_checked_at": "2026-12-31T18:21:27.076039+09:00",
-        "refresh_error": "官方動態營運表本次讀取失敗；保留最後一次有效資料。"
+        "refresh_error": "官方動態營運表本次讀取失敗；保留最後一次有效資料。",
+        "course_inventory_source": "https://en.nekoma.co.jp/liftguide/"
       },
       "jma_observation": {
         "station_id": "36276",
@@ -429,7 +431,8 @@
           "total_courses": 22,
           "open_courses": 0,
           "closed_courses": 22
-        }
+        },
+        "course_inventory_source": "https://en.nekoma.co.jp/liftguide/"
       },
       "jma_observation": {
         "station_id": "36276",
@@ -557,8 +560,9 @@
           "total_lifts": 14,
           "running_lifts": 6,
           "closed_lifts": 8,
-          "total_courses": 16
-        }
+          "total_courses": 17
+        },
+        "course_inventory_source": "https://akakura-ski.com/gelande/"
       },
       "jma_observation": {
         "station_id": "54816",
@@ -822,7 +826,8 @@
           "closed_courses": 2
         },
         "last_checked_at": "2026-12-31T18:22:33.676328+09:00",
-        "refresh_error": "官方動態營運表本次讀取失敗；保留最後一次有效資料。"
+        "refresh_error": "官方動態營運表本次讀取失敗；保留最後一次有效資料。",
+        "course_inventory_source": "https://www.princehotels.co.jp/ski/myoko/"
       },
       "jma_observation": {
         "station_id": "54816",
@@ -950,8 +955,9 @@
           "total_lifts": 5,
           "running_lifts": 4,
           "closed_lifts": 1,
-          "total_courses": 16
-        }
+          "total_courses": 10
+        },
+        "course_inventory_source": "https://www.japan.travel/en/spot/1439/"
       },
       "jma_observation": {
         "station_id": "54816",
@@ -1074,7 +1080,8 @@
           "total_courses": 6,
           "open_courses": 2,
           "closed_courses": 4
-        }
+        },
+        "course_inventory_source": "https://whitebirch.co.jp/winter-season/kokusai/"
       },
       "jma_observation": null
     },
@@ -1179,7 +1186,8 @@
           "total_courses": 13,
           "open_courses": 3,
           "closed_courses": 10
-        }
+        },
+        "course_inventory_source": "https://whitebirch.co.jp/winter-season/shirakaba2in1/"
       },
       "jma_observation": null
     },
@@ -1286,7 +1294,8 @@
           "total_courses": 6,
           "open_courses": 1,
           "closed_courses": 5
-        }
+        },
+        "course_inventory_source": "https://winter.kurumayama-skypark.com/skipark-scale/"
       },
       "jma_observation": null
     },
@@ -1398,7 +1407,8 @@
           "running_lifts": 4,
           "closed_lifts": 2,
           "total_courses": 20
-        }
+        },
+        "course_inventory_source": "https://iwa-ppara.com/gelande/"
       },
       "jma_observation": {
         "station_id": "54841",
@@ -1527,10 +1537,9 @@
           "total_lifts": 14,
           "running_lifts": 3,
           "closed_lifts": 11,
-          "total_courses": 16,
-          "open_courses": 16,
-          "closed_courses": 0
-        }
+          "total_courses": 25
+        },
+        "course_inventory_source": "https://ishiuchi.or.jp/hours/"
       },
       "jma_observation": {
         "station_id": "54841",
