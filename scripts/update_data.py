@@ -509,46 +509,52 @@ def fetch_operating_status(resort):
         checked = datetime.now(TZ).isoformat()
 
         if rid == "ishiuchi_maruyama":
-            # The live Japanese lift/course page publishes today's status in table rows.
-            # The previous config pointed to an English landing page and had no parser
-            # branch, so it always fell through to "unknown" despite the official page
-            # being readable.
+            # Parse the complete official lift/course table, including codes such as
+            # A-1, C-2/C-3. The old parser only matched a narrow subset of lift names.
             lift_rows = []
             course_rows = []
+            seen_lifts = set()
             for line in text.splitlines():
                 cells = [cell.strip() for cell in line.split("|") if cell.strip()]
                 joined = " ".join(cells)
-                if re.search(r"\b[A-C]-\d", joined) and re.search(r"リフト|エクスプレス|ゴンドラ", joined):
-                    name_match = re.search(r"([A-C]-\d(?:/C-\d)?\s+.+?リフト)", joined)
-                    status_match = re.search(r"(運行中|運休中|運休|営業中)", joined)
-                    if name_match and status_match:
-                        lift_rows.append({"name": name_match.group(1), "status": status_match.group(1)})
-                elif re.search(r"コース|ゲレンデ", joined) and not re.search(r"ナイター|営業期間|営業時間", joined):
-                    name_match = re.search(r"\d+\s+(.+?コース|.+?ゲレンデ)", joined)
-                    status_match = re.search(r"(営業中|滑走可能|滑走不可|運休)", joined)
-                    if name_match and status_match:
-                        course_rows.append({"name": name_match.group(1), "status": status_match.group(1)})
+                code_match = re.search(r"\\b([A-C]-[1-5](?:/C-[1-5])?)\\b", joined)
+                if code_match and re.search(r"リフト|エクスプレス|ゴンドラ", joined):
+                    code = code_match.group(1)
+                    if code not in seen_lifts:
+                        seen_lifts.add(code)
+                        status_match = re.search(r"(運行中|運休中|運休)", joined)
+                        lift_rows.append({"name": code, "status": status_match.group(1) if status_match else "未標示"})
+                    continue
+                course_match = re.search(r"^\\s*(\\d{1,2})\\s+(.+?)\\s+(営業中|滑走可能|滑走不可|運休)\\s*$", joined)
+                if course_match:
+                    course_rows.append({"number": int(course_match.group(1)), "name": course_match.group(2).strip(),
+                                        "status": course_match.group(3)})
+
             running_lifts = sum(x["status"] == "運行中" for x in lift_rows)
             closed_lifts = sum(x["status"] in ("運休", "運休中") for x in lift_rows)
             open_courses = [x["name"] for x in course_rows if x["status"] in ("営業中", "滑走可能")]
             closed_courses = [x["name"] for x in course_rows if x["status"] in ("滑走不可", "運休")]
-            stamp = re.search(r"(\d{1,2})月(\d{1,2})日\s*(\d{1,2}):(\d{2})更新", text)
+            # The official page publishes 12 planned lifts and 18 courses (16 ski + 2 connectors).
+            # A blank lift status remains unconfirmed, not silently counted as closed.
+            total_lifts = max(len(lift_rows), 12 if re.search(r"ゴンドラ・リフト\\s*12本", text) else 0)
+            course_total_match = re.search(r"全(\\d+)コース", text)
+            total_courses = int(course_total_match.group(1)) if course_total_match else (len(course_rows) or None)
+            stamp = re.search(r"(\\d{1,2})月(\\d{1,2})日\\s*(\\d{1,2}):(\\d{2})更新", text)
             reported_at = (f"{datetime.now(TZ).year}-{int(stamp.group(1)):02d}-{int(stamp.group(2)):02d} {int(stamp.group(3)):02d}:{stamp.group(4)}" if stamp else None)
-            if lift_rows or course_rows or re.search(r"\bOPEN\b", text):
-                summary = f"{running_lifts} 條纜車運行"
-                if closed_lifts:
-                    summary += f"、{closed_lifts} 條停運"
-                if course_rows:
-                    summary += f"；雪道 {len(open_courses)} 條開放"
-                    if closed_courses:
-                        summary += f"、{len(closed_courses)} 條關閉"
-                return {"status": "operating" if running_lifts or open_courses or re.search(r"\bOPEN\b", text) else "partial",
-                        "label": "營業中｜" + summary,
-                        "reason": "石打丸山官方日更頁面已讀取；" + summary + "。未標示的項目不推定為開放或停運。",
+            if lift_rows or course_rows or re.search(r"全面OPEN|\\bOPEN\\b", text):
+                summary_parts = []
+                if total_lifts:
+                    summary_parts.append(f"纜車 {running_lifts}/{total_lifts} 條運行")
+                if total_courses:
+                    summary_parts.append(f"雪道 {len(open_courses)}/{total_courses} 條開放")
+                summary = "；".join(summary_parts)
+                return {"status": "operating" if running_lifts else "partial",
+                        "label": summary, "reason": summary + "。未標示的纜車狀態不推定為運行或停運。",
                         "source_url": source_url, "checked_at": checked, "reported_at": reported_at,
                         "details": {"lifts": lift_rows, "running_lifts": running_lifts,
-                                    "closed_lifts": closed_lifts, "courses": course_rows,
-                                    "open_courses": open_courses, "closed_courses": closed_courses}}
+                                    "closed_lifts": closed_lifts, "total_lifts": total_lifts,
+                                    "courses": course_rows, "open_courses": open_courses,
+                                    "closed_courses": closed_courses, "total_courses": total_courses}}
 
         if rid in ("nekoma_north", "nekoma_south"):
             north_open = bool(re.search(r"North Area\s*OPEN|北エリア[^\n]{0,50}OPEN", text, re.IGNORECASE))
