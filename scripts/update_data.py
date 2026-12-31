@@ -713,12 +713,19 @@ def main():
             latest_operation = fetch_operating_status(resort)
             previous_operation = previous.get("operating_status") or {}
             if latest_operation.get("status") in ("source_error", "unknown"):
-                # Do not recycle old lift counters: a stale or malformed count can
-                # create impossible values (e.g. 26/5). Unknown stays unknown.
-                latest_operation["status"] = "unknown"
-                latest_operation["label"] = "營運數據待確認"
-                latest_operation["reason"] = "本輪未能完整解析官方纜車清單；不沿用舊運行數，避免顯示錯誤比例。"
-                latest_operation["last_checked_at"] = datetime.now(TZ).isoformat()
+                # Preserve the last complete, validated operating snapshot when a
+                # dynamic official page cannot be parsed. Mark it stale explicitly;
+                # never replace valid counts with zero or partial page-text counts.
+                if previous_operation.get("status") in ("partial", "operating", "not_open", "suspended") and previous_operation.get("details"):
+                    latest_operation = dict(previous_operation)
+                    latest_operation["last_checked_at"] = datetime.now(TZ).isoformat()
+                    latest_operation["refresh_error"] = "本輪官方動態頁未能解析；以下為最後一次完整有效資料，非本輪即時確認。"
+                    latest_operation["label"] = (previous_operation.get("label") or "營運狀態") + "（資料待更新）"
+                else:
+                    latest_operation["status"] = "unknown"
+                    latest_operation["label"] = "營運數據待確認"
+                    latest_operation["reason"] = "本輪未能完整解析官方纜車清單，且沒有可沿用的完整有效資料。"
+                    latest_operation["last_checked_at"] = datetime.now(TZ).isoformat()
             # Verified trail inventory (ski runs only; exclude parks, sled areas and connectors
             # unless the resort explicitly includes connectors in its published course total).
             course_inventory = {
