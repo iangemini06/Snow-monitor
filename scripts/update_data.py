@@ -722,7 +722,7 @@ def main():
             # Verified trail inventory (ski runs only; exclude parks, sled areas and connectors
             # unless the resort explicitly includes connectors in its published course total).
             course_inventory = {
-                "grandeco": 10,
+                "grandeco": 11,
                 "nekoma_north": 11,
                 "nekoma_south": 22,
                 "akakura_onsen": 16,
@@ -733,7 +733,7 @@ def main():
                 "shirakaba_2in1": 13,
                 "kurumayama": 6,
                 "iwappara": 20,
-                "ishiuchi_maruyama": 18,
+                "ishiuchi_maruyama": 16,
                 "kandatsu": 16
             }
             if resort.get("id") in course_inventory:
