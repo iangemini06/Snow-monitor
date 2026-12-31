@@ -156,11 +156,11 @@
         "source_url": "https://grandecoresort.co.jp/snow/screen/",
         "checked_at": "2026-12-31T18:21:25.240170+09:00",
         "details": {
-          "running_lifts": 5,
           "closed_lifts": 0,
           "open_courses": 7,
           "closed_courses": 9,
-          "total_lifts": 4
+          "total_lifts": 4,
+          "running_lifts": 4
         }
       },
       "jma_observation": {
@@ -290,9 +290,9 @@
         "checked_at": "2026-12-31T17:59:05.947719+09:00",
         "reported_at": null,
         "details": {
-          "operating_lifts": 26,
           "operating_courses": 9,
-          "total_lifts": 5
+          "total_lifts": 5,
+          "running_lifts": 5
         },
         "last_checked_at": "2026-12-31T18:21:27.076039+09:00",
         "refresh_error": "官方動態營運表本次讀取失敗；保留最後一次有效資料。"
@@ -419,8 +419,8 @@
         "source_url": "https://en.nekoma.co.jp/liftguide/",
         "checked_at": "2026-12-31T18:21:27.152831+09:00",
         "details": {
-          "operating_lifts": 0,
-          "total_lifts": 8
+          "total_lifts": 8,
+          "running_lifts": 0
         }
       },
       "jma_observation": {
@@ -546,11 +546,11 @@
         "source_url": "https://akakura-ski.com/gelande/",
         "checked_at": "2026-12-31T18:21:29.720817+09:00",
         "details": {
-          "running_lifts": 3,
           "closed_lifts": 0,
           "open_courses": 0,
           "closed_courses": 1,
-          "total_lifts": 14
+          "total_lifts": 14,
+          "running_lifts": 6
         }
       },
       "jma_observation": {
@@ -676,11 +676,11 @@
         "source_url": "https://akr-ski.com/news/post1394/",
         "checked_at": "2026-12-31T18:22:33.335529+09:00",
         "details": {
-          "running_lifts": 4,
           "closed_lifts": 0,
           "open_courses": 0,
           "closed_courses": 0,
-          "total_lifts": 6
+          "total_lifts": 6,
+          "running_lifts": 6
         }
       },
       "jma_observation": {
@@ -808,10 +808,10 @@
         "details": {
           "operating_courses": 14,
           "total_courses": 16,
-          "operating_lifts": 4,
           "total_lifts": 5,
           "open_parks": 0,
-          "total_parks": 3
+          "total_parks": 3,
+          "running_lifts": 4
         },
         "last_checked_at": "2026-12-31T18:22:33.676328+09:00",
         "refresh_error": "官方動態營運表本次讀取失敗；保留最後一次有效資料。"
@@ -939,11 +939,11 @@
         "source_url": "https://alpenblick-resort.com/ski",
         "checked_at": "2026-12-31T18:22:34.919852+09:00",
         "details": {
-          "running_lifts": 6,
           "closed_lifts": 0,
           "open_courses": 10,
           "closed_courses": 8,
-          "total_lifts": 5
+          "total_lifts": 5,
+          "running_lifts": 4
         }
       },
       "jma_observation": {
@@ -1061,11 +1061,11 @@
         "source_url": "https://whitebirch.co.jp/winter-season/kokusai/",
         "checked_at": "2026-12-31T18:22:37.415921+09:00",
         "details": {
-          "running_lifts": 5,
           "closed_lifts": 1,
           "open_courses": 1,
           "closed_courses": 0,
-          "total_lifts": 3
+          "total_lifts": 3,
+          "running_lifts": 2
         }
       },
       "jma_observation": null
@@ -1165,11 +1165,11 @@
         "source_url": "https://whitebirch.co.jp/winter-season/shirakaba2in1/",
         "checked_at": "2026-12-31T18:23:40.800774+09:00",
         "details": {
-          "running_lifts": 5,
           "closed_lifts": 2,
           "open_courses": 0,
           "closed_courses": 0,
-          "total_lifts": 5
+          "total_lifts": 5,
+          "running_lifts": 3
         }
       },
       "jma_observation": null
@@ -1271,11 +1271,11 @@
         "source_url": "https://winter.kurumayama-skypark.com/home2",
         "checked_at": "2026-12-31T18:23:48.252296+09:00",
         "details": {
-          "running_lifts": 10,
           "closed_lifts": 0,
           "open_courses": 2,
           "closed_courses": 0,
-          "total_lifts": 5
+          "total_lifts": 5,
+          "running_lifts": 2
         }
       },
       "jma_observation": null
@@ -1384,11 +1384,11 @@
         "source_url": "https://iwa-ppara.com/gelandecond/20261231/",
         "checked_at": "2026-12-31T18:24:52.904287+09:00",
         "details": {
-          "running_lifts": 3,
           "closed_lifts": 3,
           "open_courses": 1,
           "closed_courses": 0,
-          "total_lifts": 9
+          "total_lifts": 9,
+          "running_lifts": 3
         }
       },
       "jma_observation": {
@@ -1515,11 +1515,11 @@
         "source_url": "https://www.ishiuchi.or.jp/winter/ski/lift-course/",
         "checked_at": "2026-12-31T18:24:56.600244+09:00",
         "details": {
-          "running_lifts": 7,
           "closed_lifts": 1,
           "open_courses": 1,
           "closed_courses": 0,
-          "total_lifts": 14
+          "total_lifts": 14,
+          "running_lifts": 3
         }
       },
       "jma_observation": {
@@ -1646,7 +1646,6 @@
         "source_url": "https://www.kandatsu.com/today/",
         "checked_at": "2026-12-31T18:25:01.825685+09:00",
         "details": {
-          "running_lifts": 12,
           "closed_lifts": 0,
           "open_courses": 0,
           "closed_courses": 0,
