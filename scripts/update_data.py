@@ -829,10 +829,21 @@ def main():
             if latest_operation.get("status") in ("source_error", "unknown") and previous_operation.get("status") in ("partial", "operating", "not_open", "suspended"):
                 latest_operation = dict(previous_operation)
                 latest_operation["status"] = "partial"
-                latest_operation["label"] = "最近確認｜" + (previous_operation.get("label") or "營運狀態") + "（待更新）"
+                fetch_error = "官方動態營運表本次讀取失敗；保留最後一次有效資料。"
+                # A failed refresh may happen repeatedly. Always rebuild the fallback
+                # label/reason from a de-duplicated prior value instead of appending
+                # another "最近確認" or "(待更新)" marker on every run.
+                base_label = previous_operation.get("label") or "營運狀態"
+                base_label = re.sub(r"^(?:最近確認[｜|]\\s*)+", "", base_label)
+                base_label = re.sub(r"(?:\\s*（待更新）)+$", "", base_label)
+                base_label = re.sub(r"\\s+", " ", base_label).strip()
+                latest_operation["label"] = "最近確認｜" + base_label + "（待更新）"
                 latest_operation["last_checked_at"] = datetime.now(TZ).isoformat()
-                latest_operation["refresh_error"] = (fetch_error := "官方動態營運表本次讀取失敗；保留最後一次有效資料。")
-                latest_operation["reason"] = (previous_operation.get("reason") or "") + " " + fetch_error + " 此狀態不是本輪即時確認。"
+                latest_operation["refresh_error"] = fetch_error
+                base_reason = previous_operation.get("reason") or ""
+                base_reason = base_reason.replace(fetch_error, "").replace("此狀態不是本輪即時確認。", "")
+                base_reason = re.sub(r"\\s+", " ", base_reason).strip()
+                latest_operation["reason"] = (base_reason + " " + fetch_error + " 此狀態不是本輪即時確認。").strip()
             item["operating_status"] = latest_operation
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
