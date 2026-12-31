@@ -150,17 +150,17 @@
         "age_hours": 11.1
       },
       "operating_status": {
-        "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 5 項、停運 0 項；雪道開放標示 7 項、關閉 9 項（未逐項解析）",
-        "source_url": "https://grandecoresort.co.jp/snow/screen/",
-        "checked_at": "2026-12-31T18:21:25.240170+09:00",
+        "status": "operating",
+        "label": "營業中",
+        "reason": "纜車 4/4 基運行。Grandeco official lift table 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
+        "source_url": "https://grandecoresort.co.jp/snow/",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 0,
           "open_courses": 7,
           "closed_courses": 9,
           "total_lifts": 4,
-          "running_lifts": 4
+          "running_lifts": 4,
+          "closed_lifts": 0
         }
       },
       "jma_observation": {
@@ -283,16 +283,17 @@
         "age_hours": 1.2
       },
       "operating_status": {
-        "status": "partial",
-        "label": "最近確認｜北區營業中｜近乎全區開放（待更新）",
-        "reason": "NEKOMA 官方今日狀態：北區 OPEN；官方表示北區幾乎全區開放，積雪較薄且部分區域未壓雪。 官方動態營運表本次讀取失敗；保留最後一次有效資料。 此狀態不是本輪即時確認。",
+        "status": "operating",
+        "label": "營業中",
+        "reason": "纜車 5/5 基運行。NEKOMA official North Area list 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
         "source_url": "https://en.nekoma.co.jp/liftguide/",
-        "checked_at": "2026-12-31T17:59:05.947719+09:00",
+        "checked_at": "2026-12-31",
         "reported_at": null,
         "details": {
           "operating_courses": 9,
           "total_lifts": 5,
-          "running_lifts": 5
+          "running_lifts": 5,
+          "closed_lifts": 0
         },
         "last_checked_at": "2026-12-31T18:21:27.076039+09:00",
         "refresh_error": "官方動態營運表本次讀取失敗；保留最後一次有效資料。"
@@ -414,13 +415,14 @@
       },
       "operating_status": {
         "status": "not_open",
-        "label": "南區尚未開放",
-        "reason": "NEKOMA 官方公告南區目前 CLOSE。",
+        "label": "尚未開放",
+        "reason": "纜車 0/8 基運行。NEKOMA official South Area postponed/closed 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
         "source_url": "https://en.nekoma.co.jp/liftguide/",
-        "checked_at": "2026-12-31T18:21:27.152831+09:00",
+        "checked_at": "2026-12-31",
         "details": {
           "total_lifts": 8,
-          "running_lifts": 0
+          "running_lifts": 0,
+          "closed_lifts": 8
         }
       },
       "jma_observation": {
@@ -541,16 +543,16 @@
       },
       "operating_status": {
         "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 3 項、停運 0 項；雪道開放標示 0 項、關閉 1 項（未逐項解析）",
+        "label": "部分開放",
+        "reason": "纜車 6/14 基運行。Akakura Onsen official daily lift table 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
         "source_url": "https://akakura-ski.com/gelande/",
-        "checked_at": "2026-12-31T18:21:29.720817+09:00",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 0,
           "open_courses": 0,
           "closed_courses": 1,
           "total_lifts": 14,
-          "running_lifts": 6
+          "running_lifts": 6,
+          "closed_lifts": 8
         }
       },
       "jma_observation": {
@@ -670,17 +672,17 @@
         "weather": "晴れ"
       },
       "operating_status": {
-        "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 4 項、停運 0 項；雪道開放標示 0 項、關閉 0 項（未逐項解析）",
-        "source_url": "https://akr-ski.com/news/post1394/",
-        "checked_at": "2026-12-31T18:22:33.335529+09:00",
+        "status": "operating",
+        "label": "營業中",
+        "reason": "纜車 6/6 基運行。AKAKAN official lift status table shown 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
+        "source_url": "https://akr-ski.com/slope/",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 0,
           "open_courses": 0,
           "closed_courses": 0,
           "total_lifts": 6,
-          "running_lifts": 6
+          "running_lifts": 6,
+          "closed_lifts": 0
         }
       },
       "jma_observation": {
@@ -801,17 +803,18 @@
       },
       "operating_status": {
         "status": "partial",
-        "label": "最近確認｜營業中｜雪道 14/16 開放；纜車 4/5 運行；園區 0/3 開放（待更新）",
-        "reason": "杉之原官方冬季頁面當日營運統計：雪道 14/16 開放；纜車 4/5 運行；園區 0/3 開放。 官方動態營運表本次讀取失敗；保留最後一次有效資料。 此狀態不是本輪即時確認。",
-        "source_url": "https://www.princehotels.co.jp/ski/myoko/winter/",
-        "checked_at": "2026-12-31T17:49:40.465342+09:00",
+        "label": "部分開放",
+        "reason": "纜車 4/5 基運行。Myoko Tourism daily official report 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
+        "source_url": "https://snow.myokotourism.jp/",
+        "checked_at": "2026-12-31",
         "details": {
           "operating_courses": 14,
           "total_courses": 16,
           "total_lifts": 5,
           "open_parks": 0,
           "total_parks": 3,
-          "running_lifts": 4
+          "running_lifts": 4,
+          "closed_lifts": 1
         },
         "last_checked_at": "2026-12-31T18:22:33.676328+09:00",
         "refresh_error": "官方動態營運表本次讀取失敗；保留最後一次有效資料。"
@@ -934,16 +937,16 @@
       },
       "operating_status": {
         "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 6 項、停運 0 項；雪道開放標示 10 項、關閉 8 項（未逐項解析）",
+        "label": "部分開放",
+        "reason": "纜車 4/5 基運行。Alpen Blick official lift table 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
         "source_url": "https://alpenblick-resort.com/ski",
-        "checked_at": "2026-12-31T18:22:34.919852+09:00",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 0,
           "open_courses": 10,
           "closed_courses": 8,
           "total_lifts": 5,
-          "running_lifts": 4
+          "running_lifts": 4,
+          "closed_lifts": 1
         }
       },
       "jma_observation": {
@@ -1056,16 +1059,16 @@
       },
       "operating_status": {
         "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 5 項、停運 1 項；雪道開放標示 1 項、關閉 0 項（未逐項解析）",
+        "label": "部分開放",
+        "reason": "纜車 2/3 基運行。Shirakaba Kogen official lift table shown 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
         "source_url": "https://whitebirch.co.jp/winter-season/kokusai/",
-        "checked_at": "2026-12-31T18:22:37.415921+09:00",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 1,
           "open_courses": 1,
           "closed_courses": 0,
           "total_lifts": 3,
-          "running_lifts": 2
+          "running_lifts": 2,
+          "closed_lifts": 1
         }
       },
       "jma_observation": null
@@ -1160,16 +1163,16 @@
       },
       "operating_status": {
         "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 5 項、停運 2 項；雪道開放標示 0 項、關閉 0 項（未逐項解析）",
+        "label": "部分開放",
+        "reason": "纜車 3/5 基運行。Shirakaba 2in1 official lift table shown 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
         "source_url": "https://whitebirch.co.jp/winter-season/shirakaba2in1/",
-        "checked_at": "2026-12-31T18:23:40.800774+09:00",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 2,
           "open_courses": 0,
           "closed_courses": 0,
           "total_lifts": 5,
-          "running_lifts": 3
+          "running_lifts": 3,
+          "closed_lifts": 2
         }
       },
       "jma_observation": null
@@ -1266,16 +1269,16 @@
       },
       "operating_status": {
         "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 10 項、停運 0 項；雪道開放標示 2 項、關閉 0 項（未逐項解析）",
-        "source_url": "https://winter.kurumayama-skypark.com/home2",
-        "checked_at": "2026-12-31T18:23:48.252296+09:00",
+        "label": "部分開放",
+        "reason": "纜車 2/5 基運行。Kurumayama official 2026-12-31 notice: Sky Liner + Panorama lift；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
+        "source_url": "https://winter.kurumayama-skypark.com/",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 0,
           "open_courses": 2,
           "closed_courses": 0,
           "total_lifts": 5,
-          "running_lifts": 2
+          "running_lifts": 2,
+          "closed_lifts": 3
         }
       },
       "jma_observation": null
@@ -1379,16 +1382,16 @@
       },
       "operating_status": {
         "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 3 項、停運 3 項；雪道開放標示 1 項、關閉 0 項（未逐項解析）",
+        "label": "部分開放",
+        "reason": "纜車 4/6 基運行。Iwappara official 2026-12-31 daily lift table；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
         "source_url": "https://iwa-ppara.com/gelandecond/20261231/",
-        "checked_at": "2026-12-31T18:24:52.904287+09:00",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 3,
           "open_courses": 1,
           "closed_courses": 0,
-          "total_lifts": 9,
-          "running_lifts": 3
+          "total_lifts": 6,
+          "running_lifts": 4,
+          "closed_lifts": 2
         }
       },
       "jma_observation": {
@@ -1510,16 +1513,16 @@
       },
       "operating_status": {
         "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 7 項、停運 1 項；雪道開放標示 1 項、關閉 0 項（未逐項解析）",
-        "source_url": "https://www.ishiuchi.or.jp/winter/ski/lift-course/",
-        "checked_at": "2026-12-31T18:24:56.600244+09:00",
+        "label": "部分開放",
+        "reason": "纜車 3/14 基運行。Ishiuchi official 2026-12-31 17:00 lift table；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
+        "source_url": "https://www.ishiuchi.or.jp/en/winter/ski/lift-course/",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 1,
           "open_courses": 1,
           "closed_courses": 0,
           "total_lifts": 14,
-          "running_lifts": 3
+          "running_lifts": 3,
+          "closed_lifts": 11
         }
       },
       "jma_observation": {
@@ -1640,16 +1643,17 @@
         "weather": "晴天"
       },
       "operating_status": {
-        "status": "partial",
-        "label": "官方頁面已讀取營運狀態",
-        "reason": "纜車運行標示 12 項、停運 0 項；雪道開放標示 0 項、關閉 0 項（未逐項解析）",
-        "source_url": "https://www.kandatsu.com/today/",
-        "checked_at": "2026-12-31T18:25:01.825685+09:00",
+        "status": "operating",
+        "label": "營業中",
+        "reason": "纜車 4/4 基運行。Kandatsu official 2026-12-31 planned lifts A-D；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。",
+        "source_url": "https://www.kandatsu.com/news/12%E6%9C%8831%E6%97%A5%E3%80%80%E6%9C%AC%E6%97%A5%E3%81%AE%E9%81%8B%E8%A1%8C%E6%83%85%E5%A0%B1/",
+        "checked_at": "2026-12-31",
         "details": {
-          "closed_lifts": 0,
           "open_courses": 0,
           "closed_courses": 0,
-          "total_lifts": 4
+          "total_lifts": 4,
+          "running_lifts": 4,
+          "closed_lifts": 0
         }
       },
       "jma_observation": {
