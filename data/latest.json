@@ -691,7 +691,8 @@
           "running_lifts": 6,
           "closed_lifts": 0,
           "total_courses": 10
-        }
+        },
+        "course_inventory_source": "https://akr-ski.com/slope/"
       },
       "jma_observation": {
         "station_id": "54816",
@@ -1671,7 +1672,8 @@
           "total_courses": 16,
           "open_courses": 0,
           "closed_courses": 16
-        }
+        },
+        "course_inventory_source": "https://www.kandatsu.com/course-guide/"
       },
       "jma_observation": {
         "station_id": "54841",
