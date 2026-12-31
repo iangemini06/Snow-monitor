@@ -1400,11 +1400,11 @@
       "operating_status": {
         "status": "partial",
         "label": "部分開放",
-        "reason": "纜車 4/6 基運行。Iwappara official 2026-12-31 daily lift table；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。 雪道總數依Iwappara official course map核定；未取得當日逐條狀態者不填開放數。",
-        "source_url": "https://iwa-ppara.com/gelandecond/20261231/",
+        "reason": "岩原官方 2026 年索道安全報告列出 4 人高速纜車 2 基及雙人纜車 6 基，合計 8 基。當日運行數另依每日公告確認。",
+        "source_url": "https://iwa-ppara.com/wp-content/uploads/2026/12/iwappara_sakudouhoukokusho_20261222.pdf",
         "checked_at": "2026-12-31",
         "details": {
-          "total_lifts": 6,
+          "total_lifts": 8,
           "running_lifts": 4,
           "closed_lifts": 2,
           "total_courses": 20
