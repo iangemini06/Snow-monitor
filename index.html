@@ -61,23 +61,34 @@ function renderCard(r){
  const countText=(v)=>Array.isArray(v)?v.length:(Number.isFinite(Number(v))?Number(v):null);
  const statusParts=[];
  const d=op.details||{};
- const runningLifts=countText(d.running_lifts??d.operating_lifts);
- const closedLifts=countText(d.closed_lifts);
- const totalLifts=countText(d.total_lifts);
- if(runningLifts!==null){
-   statusParts.push('纜車 '+runningLifts+(totalLifts!==null?'/'+totalLifts:'')+' 條運行'+(closedLifts!==null&&closedLifts>0?'、'+closedLifts+' 條停運':''));
- }else if(Array.isArray(d.lifts)){
+ const runningLifts=countText(d.running_lifts??d.operating_lifts??d.running_lift_count);
+ const closedLifts=countText(d.closed_lifts??d.closed_lift_count);
+ let totalLifts=countText(d.total_lifts);
+ let knownRunningLifts=runningLifts, knownClosedLifts=closedLifts;
+ if(Array.isArray(d.lifts)){
    const running=d.lifts.filter(x=>/運行|營運|運轉|運行中/.test(String(x.status||x.hours_or_status||''))).length;
    const stopped=d.lifts.filter(x=>/運休|停運|停止/.test(String(x.status||x.hours_or_status||''))).length;
-   if(running||stopped)statusParts.push('纜車 '+running+' 項運行'+(stopped?'、'+stopped+' 項停運':''));
+   if(knownRunningLifts===null)knownRunningLifts=running;
+   if(knownClosedLifts===null)knownClosedLifts=stopped;
+   if(totalLifts===null&&running+stopped===d.lifts.length)totalLifts=d.lifts.length;
+ }
+ if(totalLifts===null&&knownRunningLifts!==null&&knownClosedLifts!==null)totalLifts=knownRunningLifts+knownClosedLifts;
+ if(knownRunningLifts!==null){
+   statusParts.push('纜車 '+knownRunningLifts+(totalLifts!==null?'/'+totalLifts:'')+' 條運行');
  }
  const openCourses=countText(d.open_courses)??countText(d.operating_courses)??countText(d.open_courses_count);
  const closedCourses=countText(d.closed_courses)??countText(d.closed_courses_count);
- const totalCourses=countText(d.total_courses);
- if(openCourses!==null){
-   statusParts.push('雪道 '+openCourses+(totalCourses!==null?'/'+totalCourses:'')+' 條開放'+(closedCourses!==null&&closedCourses>0?'、'+closedCourses+' 條關閉':''));
- }else if(d.operating_courses!==undefined){
-   statusParts.push('雪道 '+d.operating_courses+' 條開放');
+ let totalCourses=countText(d.total_courses);
+ let knownOpenCourses=openCourses;
+ if(Array.isArray(d.courses)){
+   const opened=d.courses.filter(x=>/営業中|滑走可能|開放|○|◯|〇/.test(String(x.status||''))).length;
+   const closed=d.courses.filter(x=>/滑走不可|運休|關閉|×/.test(String(x.status||''))).length;
+   if(knownOpenCourses===null)knownOpenCourses=opened;
+   if(totalCourses===null&&opened+closed===d.courses.length)totalCourses=d.courses.length;
+ }
+ if(totalCourses===null&&knownOpenCourses!==null&&closedCourses!==null)totalCourses=knownOpenCourses+closedCourses;
+ if(knownOpenCourses!==null){
+   statusParts.push('雪道 '+knownOpenCourses+(totalCourses!==null?'/'+totalCourses:'')+' 條開放');
  }
  let operationText=statusParts.join('；');
  if(!operationText)operationText=op.reason||fallbackLabel;
