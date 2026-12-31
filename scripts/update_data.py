@@ -720,6 +720,26 @@ def main():
             item["official_snow_report"] = latest_snow
             latest_operation = fetch_operating_status(resort)
             previous_operation = previous.get("operating_status") or {}
+            # Verified resort-wide lift inventory. Conveyor belts / snow escalators
+            # are excluded; area-specific NEKOMA counts include the shared connector
+            # only in the South Area subtotal (5 North + 8 South = 13 total).
+            lift_inventory = {
+                "grandeco": 4,
+                "nekoma_north": 5,
+                "nekoma_south": 8,
+                "akakura_onsen": 14,
+                "akakura_kanko": 6,
+                "myoko_suginohara": 5,
+                "ikenotaira": 5,
+                "shirakaba_kokusai": 3,
+                "shirakaba_2in1": 5,
+                "kurumayama": 5,
+                "iwappara": 9,
+                "ishiuchi_maruyama": 14,
+                "kandatsu": 4
+            }
+            if resort.get("id") in lift_inventory:
+                latest_operation.setdefault("details", {})["total_lifts"] = lift_inventory[resort["id"]]
             if latest_operation.get("status") in ("source_error", "unknown") and previous_operation.get("status") in ("partial", "operating", "not_open", "suspended"):
                 latest_operation = dict(previous_operation)
                 latest_operation["status"] = "partial"
