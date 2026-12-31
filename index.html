@@ -99,12 +99,15 @@ function renderCard(r){
  if(!operationText)operationText=op.reason||fallbackLabel;
  const operationLabels={operating:'營業中',partial:'部分開放',not_open:'尚未開放',suspended:'暫停營業',unknown:'營運狀態待確認',source_error:'官方資料讀取失敗'};
  let liftStatusClass=null;
- if(totalLifts!==null&&totalLifts>0&&runningLifts!==null){
-   liftStatusClass=runningLifts>=totalLifts?'operating':runningLifts>0?'partial':'not_open';
+ if(totalLifts!==null&&totalLifts>0&&runningLifts!==null&&runningLifts>0){
+   // A zero "currently running" count after the published operating hours is
+   // not evidence that the resort never opened today. Only infer green/yellow
+   // from positive operation counts; explicit not_open/suspended comes from source status.
+   liftStatusClass=runningLifts>=totalLifts?'operating':'partial';
  }else if(Array.isArray(d.lifts)&&d.lifts.length>0){
-   const running=d.lifts.filter(x=>/運行|營運|運轉|運行中/.test(String(x.status||x.hours_or_status||''))).length;
+   const running=d.lifts.filter(x=>/運行|營運|運轉|運行中|本日営業終了|営業終了/.test(String(x.status||x.hours_or_status||''))).length;
    const stopped=d.lifts.filter(x=>/運休|停運|停止/.test(String(x.status||x.hours_or_status||''))).length;
-   if(running+stopped===d.lifts.length)liftStatusClass=running===d.lifts.length?'operating':running>0?'partial':'not_open';
+   if(running>0&&running+stopped===d.lifts.length)liftStatusClass=running===d.lifts.length?'operating':'partial';
  }
  const operationClass=liftStatusClass||(['operating','partial','not_open','suspended'].includes(op.status)?op.status:'unknown');
  const operationLabel=operationLabels[operationClass]||operationLabels[op.status]||'營運狀態待確認';
