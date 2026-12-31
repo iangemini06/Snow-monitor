@@ -719,6 +719,25 @@ def main():
                 latest_operation["label"] = "營運數據待確認"
                 latest_operation["reason"] = "本輪未能完整解析官方纜車清單；不沿用舊運行數，避免顯示錯誤比例。"
                 latest_operation["last_checked_at"] = datetime.now(TZ).isoformat()
+            # Verified trail inventory (ski runs only; exclude parks, sled areas and connectors
+            # unless the resort explicitly includes connectors in its published course total).
+            course_inventory = {
+                "grandeco": 10,
+                "nekoma_north": 11,
+                "nekoma_south": 22,
+                "akakura_onsen": 16,
+                "akakura_kanko": 10,
+                "myoko_suginohara": 16,
+                "ikenotaira": 16,
+                "shirakaba_kokusai": 6,
+                "shirakaba_2in1": 13,
+                "kurumayama": 6,
+                "iwappara": 20,
+                "ishiuchi_maruyama": 18,
+                "kandatsu": 16
+            }
+            if resort.get("id") in course_inventory:
+                latest_operation.setdefault("details", {})["total_courses"] = course_inventory[resort["id"]]
             item["operating_status"] = latest_operation
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
