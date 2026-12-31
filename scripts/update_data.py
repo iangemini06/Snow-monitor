@@ -729,16 +729,23 @@ def fetch_operating_status(resort):
             course_rows = re.findall(r"(?m)^\s*(\d{1,2})\s*\|\s*([^|\n]+?)\s*\|\s*([○◯〇×△])\s*(?:\|\s*)?$", text)
             lift_rows = re.findall(r"(?m)^\s*([^|\n]*リフト)\s*\|\s*([^|\n]+?)\s*(?:\|\s*)?$", text)
             course_data = [{"number": int(num), "name": name.strip(), "status": st} for num, name, st in course_rows]
-            lift_data = [{"name": name.strip(), "hours_or_status": st.strip()} for name, st in lift_rows if name.strip() != "リフト"]
+            lift_data = [{"name": name.strip(), "hours_or_status": st.strip(),
+                          "status": ("運休" if "運休" in st else "運行中" if re.search(r"\d{1,2}:\d{2}", st) else "未標示")}
+                         for name, st in lift_rows if name.strip() != "リフト"]
+            running_lifts = [x["name"] for x in lift_data if x["status"] == "運行中"]
+            closed_lifts = [x["name"] for x in lift_data if x["status"] == "運休"]
             open_courses = [x["name"] for x in course_data if x["status"] in ("○", "◯", "〇")]
             closed_courses = [x["name"] for x in course_data if x["status"] == "×"]
             details = {"courses": course_data, "lifts": lift_data,
+                       "running_lifts": running_lifts, "closed_lifts": closed_lifts,
+                       "running_lift_count": len(running_lifts), "closed_lift_count": len(closed_lifts),
+                       "total_lifts": len(lift_data),
                        "open_courses": open_courses, "closed_courses": closed_courses,
                        "open_courses_count": len(open_courses), "closed_courses_count": len(closed_courses),
                        "total_courses": len(course_data), "open_area": "中腹區"}
-            summary = f"中腹區 {len(open_courses)}/{len(course_data)} 條雪道開放"
+            summary = f"中腹區雪道 {len(open_courses)}/{len(course_data)} 條開放"
             if lift_data:
-                summary += f"；纜車共列出 {len(lift_data)} 項（含公告時段與停運）"
+                summary += f"；纜車 {len(running_lifts)}/{len(lift_data)} 條運行"
             return {"status": "partial", "label": "營業中｜" + summary,
                     "reason": summary + "。纜車依官方公告分別列出營運時段或停運狀態。",
                     "source_url": source_url, "checked_at": checked, "details": details}
