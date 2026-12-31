@@ -407,6 +407,38 @@ def fetch_resort_snow_report(resort):
     """Fetch current dated reports; never substitute hard-coded historical snapshots."""
     errors = []
     official_url = resort.get("official_snow_report_url")
+
+    # White Birch resorts publish their most usable current snow figures on
+    # partner snow-report pages when the official HTML page omits a numeric depth.
+    rid = resort.get("id")
+    if rid == "shirakaba_kokusai":
+        url = "https://yukiyama-web.com/skiarea/242/weather"
+        try:
+            text = page_text(get_bytes(url))
+            stamp = re.search(r"最終更新\s*[:：]?\s*(20\d{2})/(\d{1,2})/(\d{1,2})\s+(\d{1,2}):(\d{2})", text)
+            depth_match = re.search(r"積雪\s*(\d+(?:\.\d+)?)\s*(?:cm|㎝)", text)
+            if stamp and depth_match:
+                reported_at = f"{int(stamp.group(1)):04d}-{int(stamp.group(2)):02d}-{int(stamp.group(3)):02d} {int(stamp.group(4)):02d}:{stamp.group(5)}"
+                return {"snow_depth_cm": float(depth_match.group(1)), "status": "reported",
+                        "reported_at": reported_at, "source": "Yukiyama（第三方雪場回報）",
+                        "source_url": url, "note": "第三方雪場頁面標示的積雪深度；非雪場官方即時測量。"}
+        except Exception as exc:
+            errors.append("Yukiyama 白樺高原國際: " + str(exc))
+
+    if rid == "shirakaba_2in1":
+        url = "https://skinow.au/jp/shirakaba-2-in-1?lang=ja"
+        try:
+            text = page_text(get_bytes(url))
+            depth_match = re.search(r"山麓\s*(\d+(?:\.\d+)?)\s*cm", text)
+            date_match = re.search(r"(\d{1,2})月(\d{1,2})日\s*報告\s*[·・]\s*Weathernews Ski", text)
+            if depth_match and date_match:
+                year = datetime.now(TZ).year
+                reported_at = f"{year:04d}-{int(date_match.group(1)):02d}-{int(date_match.group(2)):02d}"
+                return {"snow_depth_cm": float(depth_match.group(1)), "status": "reported",
+                        "reported_at": reported_at, "source": "Skinow／Weathernews Ski（第三方雪場回報）",
+                        "source_url": url, "note": "第三方頁面列出的山麓回報值；非山頂實測，與官方數值分開標示。"}
+        except Exception as exc:
+            errors.append("Skinow 白樺 2in1: " + str(exc))
     if resort.get("id") == "iwappara":
         try:
             source_url, raw, text = fetch_iwappara_today_page(resort)
