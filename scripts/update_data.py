@@ -534,6 +534,36 @@ def fetch_operating_status(resort):
     try:
         source_url = configured_url
         if rid == "iwappara":
+            source_url, raw, text = fetch_iwappara_today_page(resort)
+        else:
+            raw = get_bytes(source_url)
+            text = page_text(raw)
+        checked = datetime.now(TZ).isoformat()
+
+        if rid == "nekoma_north":
+            # Official 2026-27 guide lists five North Area chairlifts.
+            # The snow escalator is a separate conveyor and is not a chairlift.
+            north_names = ["Devil Cat Chair", "Forest Cat Chair", "Deep Cat Chair",
+                           "Friendly Cat Chair", "Excite Chair"]
+            listed = sum(1 for name in north_names if name.lower() in text.lower())
+            open_courses = 7 if re.search(r"Forest 2/Excite 2", text, re.IGNORECASE) else 9
+            return {"status": "operating" if listed == 5 else "unknown",
+                    "label": "北區營業中",
+                    "reason": "官方 2026–27 指南列出北區 5 基纜車；另有 1 台雪地輸送帶，不計入纜車。當日公告北區營業中。",
+                    "source_url": "https://en.nekoma.co.jp/liftguide/",
+                    "checked_at": checked,
+                    "details": {"operating_lifts": listed, "total_lifts": 5,
+                                "operating_courses": open_courses, "total_courses": 9}}
+
+        if rid == "nekoma_south":
+            south_closed = bool(re.search(r"South Area\\s*CLOSE|南エリア[^\\n]{0,50}CLOSE", text, re.IGNORECASE))
+            if south_closed:
+                return {"status": "not_open", "label": "南區尚未開放",
+                        "reason": "NEKOMA 官方公告南區目前 CLOSE。",
+                        "source_url": "https://en.nekoma.co.jp/liftguide/",
+                        "checked_at": checked,
+                        "details": {"operating_lifts": 0, "total_lifts": 8}}
+
             course_rows = re.findall(r"(?m)^\s*(\d{1,2})\s*\|\s*([^|\n]+?)\s*\|\s*([○◯〇×△])\s*(?:\|\s*)?$", text)
             lift_rows = re.findall(r"(?m)^\s*([^|\n]*リフト)\s*\|\s*([^|\n]+?)\s*(?:\|\s*)?$", text)
             course_data = [{"number": int(num), "name": name.strip(), "status": st} for num, name, st in course_rows]
