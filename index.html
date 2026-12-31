@@ -86,9 +86,11 @@ function renderCard(r){
    if(knownOpenCourses===null)knownOpenCourses=opened;
    if(totalCourses===null&&opened+closed===d.courses.length)totalCourses=d.courses.length;
  }
- if(totalCourses===null&&knownOpenCourses!==null&&closedCourses!==null)totalCourses=knownOpenCourses+closedCourses;
- if(knownOpenCourses!==null){
-   statusParts.push('雪道 '+knownOpenCourses+(totalCourses!==null?'/'+totalCourses:'')+' 條開放');
+ if(totalCourses===null&&knownOpenCourses!==null&&closedCourses!==null&&knownOpenCourses+closedCourses>0)totalCourses=knownOpenCourses+closedCourses;
+ if(totalCourses!==null&&totalCourses>0&&knownOpenCourses!==null){
+   statusParts.push('雪道 '+knownOpenCourses+'/'+totalCourses+' 條開放');
+ }else{
+   statusParts.push('雪道開放數待確認');
  }
  let operationText=statusParts.join('；');
  if(!operationText)operationText=op.reason||fallbackLabel;
