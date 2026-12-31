@@ -77,7 +77,7 @@
       "live_camera_url": "https://grandecoresort.co.jp/snow/",
       "retrieved_at": "2026-12-31T09:21:24.070624+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 1192.0,
+      "model_elevation_m": 1192,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": -0.9,
@@ -86,7 +86,7 @@
         "precipitation_probability_pct": 0
       },
       "forecast_next_24h_snowfall_cm": 10.2,
-      "model_previous_24h_snowfall_cm": 0.0,
+      "model_previous_24h_snowfall_cm": 0,
       "daily": {
         "time": [
           "2026-12-30",
@@ -126,27 +126,27 @@
           -7.9,
           -6.6,
           -7.5,
-          -5.0
+          -5
         ],
         "wind_speed_10m_max": [
           13.7,
           7.7,
           18.3,
           18.7,
-          24.0,
+          24,
           12.7,
           7.8,
           11.9
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 95.0,
+        "snow_depth_cm": 95,
         "status": "reported",
         "reported_at": "2026-12-31 07:17",
         "source": "雪場官方網站",
         "source_url": "https://grandecoresort.co.jp/snow/screen/",
         "weather": "晴れ",
-        "temperature_c": -6.0,
+        "temperature_c": -6,
         "age_hours": 11.1
       },
       "operating_status": {
@@ -159,19 +159,20 @@
           "running_lifts": 5,
           "closed_lifts": 0,
           "open_courses": 7,
-          "closed_courses": 9
+          "closed_courses": 9,
+          "total_lifts": 4
         }
       },
       "jma_observation": {
         "station_id": "36276",
         "station_name": "猪苗代",
         "prefecture": "福島県",
-        "snow_depth_cm": 6.0,
+        "snow_depth_cm": 6,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
@@ -206,16 +207,16 @@
       "operating_status_url": "https://www.nekoma.co.jp/",
       "retrieved_at": "2026-12-31T09:21:25.307007+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 1170.0,
+      "model_elevation_m": 1170,
       "current_model": {
         "time": "2026-12-31T18:00",
-        "temperature_c": -1.0,
+        "temperature_c": -1,
         "snow_depth_m": 0.21,
         "wind_speed_kmh": 5.4,
         "precipitation_probability_pct": 0
       },
       "forecast_next_24h_snowfall_cm": 8.6,
-      "model_previous_24h_snowfall_cm": 0.0,
+      "model_previous_24h_snowfall_cm": 0,
       "daily": {
         "time": [
           "2026-12-30",
@@ -232,7 +233,7 @@
           0.42,
           9.59,
           10.22,
-          7.0,
+          7,
           5.18,
           5.46,
           3.08
@@ -245,7 +246,7 @@
           -9.4,
           -9.4,
           -10.7,
-          -14.0
+          -14
         ],
         "temperature_2m_max": [
           -4.7,
@@ -259,7 +260,7 @@
         ],
         "wind_speed_10m_max": [
           15.6,
-          9.0,
+          9,
           21.6,
           20.3,
           25.3,
@@ -269,16 +270,16 @@
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 110.0,
+        "snow_depth_cm": 110,
         "status": "reported",
         "reported_at": "2026-12-31 17:11",
         "source": "雪場官方網站",
         "source_url": "https://www.nekoma.co.jp/",
-        "summit_snow_depth_cm": 110.0,
-        "base_snow_depth_cm": 77.0,
+        "summit_snow_depth_cm": 110,
+        "base_snow_depth_cm": 77,
         "weather": "雪",
-        "temperature_min_c": -8.0,
-        "temperature_max_c": -1.0,
+        "temperature_min_c": -8,
+        "temperature_max_c": -1,
         "age_hours": 1.2
       },
       "operating_status": {
@@ -290,7 +291,8 @@
         "reported_at": null,
         "details": {
           "operating_lifts": 26,
-          "operating_courses": 9
+          "operating_courses": 9,
+          "total_lifts": 5
         },
         "last_checked_at": "2026-12-31T18:21:27.076039+09:00",
         "refresh_error": "官方動態營運表本次讀取失敗；保留最後一次有效資料。"
@@ -299,12 +301,12 @@
         "station_id": "36276",
         "station_name": "猪苗代",
         "prefecture": "福島県",
-        "snow_depth_cm": 6.0,
+        "snow_depth_cm": 6,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
@@ -339,7 +341,7 @@
       "operating_status_url": "https://www.nekoma.co.jp/",
       "retrieved_at": "2026-12-31T09:21:27.143132+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 990.0,
+      "model_elevation_m": 990,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": 0.1,
@@ -348,7 +350,7 @@
         "precipitation_probability_pct": 0
       },
       "forecast_next_24h_snowfall_cm": 8.1,
-      "model_previous_24h_snowfall_cm": 0.0,
+      "model_previous_24h_snowfall_cm": 0,
       "daily": {
         "time": [
           "2026-12-30",
@@ -365,7 +367,7 @@
           0.35,
           9.1,
           10.22,
-          7.0,
+          7,
           5.18,
           5.46,
           3.08
@@ -374,7 +376,7 @@
           -6.2,
           -6.2,
           -9.3,
-          -9.0,
+          -9,
           -8.3,
           -8.3,
           -9.6,
@@ -383,16 +385,16 @@
         "temperature_2m_max": [
           -3.6,
           2.8,
-          1.0,
-          -6.0,
+          1,
+          -6,
           -6.4,
           -5.2,
-          -5.0,
+          -5,
           -3.6
         ],
         "wind_speed_10m_max": [
           15.6,
-          9.0,
+          9,
           21.6,
           20.3,
           25.3,
@@ -425,12 +427,12 @@
         "station_id": "36276",
         "station_name": "猪苗代",
         "prefecture": "福島県",
-        "snow_depth_cm": 6.0,
+        "snow_depth_cm": 6,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
@@ -466,7 +468,7 @@
       "season_schedule_note": "官方 12/27 08:00 更新：大部分雪道可滑行，Panorama Course 已開放；仍有雪薄及草叢露出區域，滑行須注意。",
       "retrieved_at": "2026-12-31T09:21:27.222681+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 1149.0,
+      "model_elevation_m": 1149,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": 0.6,
@@ -475,7 +477,7 @@
         "precipitation_probability_pct": 0
       },
       "forecast_next_24h_snowfall_cm": 31.4,
-      "model_previous_24h_snowfall_cm": 0.0,
+      "model_previous_24h_snowfall_cm": 0,
       "daily": {
         "time": [
           "2026-12-30",
@@ -489,7 +491,7 @@
         ],
         "snowfall_sum": [
           12.32,
-          0.0,
+          0,
           36.26,
           45.78,
           23.36,
@@ -510,10 +512,10 @@
         "temperature_2m_max": [
           -3.3,
           2.9,
-          1.0,
+          1,
           -5.1,
           -5.5,
-          -4.0,
+          -4,
           -3.9,
           -2.4
         ],
@@ -529,12 +531,12 @@
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 90.0,
+        "snow_depth_cm": 90,
         "status": "reported",
         "reported_at": "2026-12-31 18:00",
         "source": "雪場官方網站",
         "source_url": "https://akakura-ski.com/",
-        "temperature_c": 2.0,
+        "temperature_c": 2,
         "age_hours": 0.4
       },
       "operating_status": {
@@ -547,19 +549,20 @@
           "running_lifts": 3,
           "closed_lifts": 0,
           "open_courses": 0,
-          "closed_courses": 1
+          "closed_courses": 1,
+          "total_lifts": 14
         }
       },
       "jma_observation": {
         "station_id": "54816",
         "station_name": "関山",
         "prefecture": "新潟県",
-        "snow_depth_cm": 22.0,
+        "snow_depth_cm": 22,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
@@ -596,7 +599,7 @@
       "season_schedule_note": "官方 12/26 公告：12/26 起開放；12/27 運行 Sky Cable、Hotel 第1/2/3/5 纜車，5 條 Hotel 區雪道開放；Champion 區待纜車準備完成後增開。",
       "retrieved_at": "2026-12-31T09:22:30.868665+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 1490.0,
+      "model_elevation_m": 1490,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": -1.6,
@@ -659,7 +662,7 @@
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 110.0,
+        "snow_depth_cm": 110,
         "status": "reported",
         "reported_at": null,
         "source": "雪場官方網站",
@@ -676,19 +679,20 @@
           "running_lifts": 4,
           "closed_lifts": 0,
           "open_courses": 0,
-          "closed_courses": 0
+          "closed_courses": 0,
+          "total_lifts": 6
         }
       },
       "jma_observation": {
         "station_id": "54816",
         "station_name": "関山",
         "prefecture": "新潟県",
-        "snow_depth_cm": 22.0,
+        "snow_depth_cm": 22,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
@@ -725,7 +729,7 @@
       "operating_status_url": "https://www.princehotels.co.jp/ski/myoko/winter/",
       "retrieved_at": "2026-12-31T09:22:33.404247+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 1300.0,
+      "model_elevation_m": 1300,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": -0.2,
@@ -767,10 +771,10 @@
           -10.8
         ],
         "temperature_2m_max": [
-          -4.0,
+          -4,
           1.9,
           -0.2,
-          -6.0,
+          -6,
           -6.5,
           -5.4,
           -3.6,
@@ -781,14 +785,14 @@
           9.5,
           13.1,
           13.3,
-          12.0,
+          12,
           12.7,
           12.8,
           10.1
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 85.0,
+        "snow_depth_cm": 85,
         "status": "reported",
         "reported_at": "2026-12-31 12:40",
         "source": "SnowJapan（雪場官方資料彙整）",
@@ -816,12 +820,12 @@
         "station_id": "54816",
         "station_name": "関山",
         "prefecture": "新潟県",
-        "snow_depth_cm": 22.0,
+        "snow_depth_cm": 22,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
@@ -858,7 +862,7 @@
       "operating_status_url": "https://alpenblick-resort.com/ski",
       "retrieved_at": "2026-12-31T09:22:33.747153+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 1100.0,
+      "model_elevation_m": 1100,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": 1.1,
@@ -867,7 +871,7 @@
         "precipitation_probability_pct": 8
       },
       "forecast_next_24h_snowfall_cm": 25.6,
-      "model_previous_24h_snowfall_cm": 0.0,
+      "model_previous_24h_snowfall_cm": 0,
       "daily": {
         "time": [
           "2026-12-30",
@@ -881,7 +885,7 @@
         ],
         "snowfall_sum": [
           7.98,
-          0.0,
+          0,
           28.77,
           34.79,
           16.89,
@@ -921,7 +925,7 @@
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 90.0,
+        "snow_depth_cm": 90,
         "status": "reported",
         "reported_at": "2026-12-31 00:00",
         "source": "雪場官方網站",
@@ -938,19 +942,20 @@
           "running_lifts": 6,
           "closed_lifts": 0,
           "open_courses": 10,
-          "closed_courses": 8
+          "closed_courses": 8,
+          "total_lifts": 5
         }
       },
       "jma_observation": {
         "station_id": "54816",
         "station_name": "関山",
         "prefecture": "新潟県",
-        "snow_depth_cm": 22.0,
+        "snow_depth_cm": 22,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
@@ -979,7 +984,7 @@
       "season_schedule_note": "官方 12/26 公告開放；目前主雪道僅下部開放，四人纜車運行。其他雪道未開放。",
       "retrieved_at": "2026-12-31T09:22:34.989837+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 1696.0,
+      "model_elevation_m": 1696,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": -0.9,
@@ -1001,33 +1006,33 @@
           "2027-01-06"
         ],
         "snowfall_sum": [
-          0.0,
+          0,
           6.23,
           7.28,
           5.46,
           1.75,
-          0.0,
+          0,
           0.42,
           0.14
         ],
         "temperature_2m_min": [
-          -10.0,
+          -10,
           -4.8,
           -13.1,
-          -13.0,
+          -13,
           -14.9,
           -15.1,
           -17.2,
           -17.1
         ],
         "temperature_2m_max": [
-          -4.0,
+          -4,
           -0.3,
           -0.5,
           -8.1,
-          -7.0,
+          -7,
           -4.2,
-          -6.0,
+          -6,
           -6.1
         ],
         "wind_speed_10m_max": [
@@ -1042,7 +1047,7 @@
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 60.0,
+        "snow_depth_cm": 60,
         "status": "reported",
         "reported_at": "2026-12-31 09:08",
         "source": "Yukiyama（第三方雪場回報）",
@@ -1059,7 +1064,8 @@
           "running_lifts": 5,
           "closed_lifts": 1,
           "open_courses": 1,
-          "closed_courses": 0
+          "closed_courses": 0,
+          "total_lifts": 3
         }
       },
       "jma_observation": null
@@ -1082,7 +1088,7 @@
       "season_schedule_note": "官方 12/22 公告：12/26 起 Holiday Course、第3雙人纜車及餐廳同步開放；全區仍非全開，請依官方即時頁面確認。",
       "retrieved_at": "2026-12-31T09:23:38.564711+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 1700.0,
+      "model_elevation_m": 1700,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": -2.1,
@@ -1104,19 +1110,19 @@
           "2027-01-06"
         ],
         "snowfall_sum": [
-          0.0,
+          0,
           8.33,
           5.53,
           4.69,
           1.33,
-          0.0,
+          0,
           0.42,
           0.14
         ],
         "temperature_2m_min": [
           -10.2,
           -7.1,
-          -13.0,
+          -13,
           -12.8,
           -13.1,
           -14.3,
@@ -1125,7 +1131,7 @@
         ],
         "temperature_2m_max": [
           -3.8,
-          -1.0,
+          -1,
           -1.3,
           -7.8,
           -6.8,
@@ -1145,7 +1151,7 @@
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 60.0,
+        "snow_depth_cm": 60,
         "status": "reported",
         "reported_at": "2026-12-31",
         "source": "Skinow／Weathernews Ski（第三方雪場回報）",
@@ -1162,7 +1168,8 @@
           "running_lifts": 5,
           "closed_lifts": 2,
           "open_courses": 0,
-          "closed_courses": 0
+          "closed_courses": 0,
+          "total_lifts": 5
         }
       },
       "jma_observation": null
@@ -1185,10 +1192,10 @@
       "season_schedule_note": "官方 12/27 11:00 更新：雪場營業中，Family Course 開放，Sky Liner 四人纜車運行；Sky Panorama 纜車僅觀光用途，不可滑雪。積雪 40 cm。",
       "retrieved_at": "2026-12-31T09:23:40.870347+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 1740.0,
+      "model_elevation_m": 1740,
       "current_model": {
         "time": "2026-12-31T18:00",
-        "temperature_c": -3.0,
+        "temperature_c": -3,
         "snow_depth_m": 0.19,
         "wind_speed_kmh": 8.9,
         "precipitation_probability_pct": 78
@@ -1207,12 +1214,12 @@
           "2027-01-06"
         ],
         "snowfall_sum": [
-          0.0,
+          0,
           7.98,
           4.13,
           3.92,
           0.91,
-          0.0,
+          0,
           0.42,
           0.14
         ],
@@ -1231,8 +1238,8 @@
           -1.3,
           -2.1,
           -7.7,
-          -7.0,
-          -5.0,
+          -7,
+          -5,
           -5.4,
           -5.2
         ],
@@ -1248,12 +1255,12 @@
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 40.0,
+        "snow_depth_cm": 40,
         "status": "reported",
         "reported_at": "2026-12-31 08:00",
         "source": "雪場官方網站",
         "source_url": "https://winter.kurumayama-skypark.com/today",
-        "temperature_c": -9.0,
+        "temperature_c": -9,
         "weather": "曇",
         "age_hours": 10.4
       },
@@ -1267,7 +1274,8 @@
           "running_lifts": 10,
           "closed_lifts": 0,
           "open_courses": 2,
-          "closed_courses": 0
+          "closed_courses": 0,
+          "total_lifts": 5
         }
       },
       "jma_observation": null
@@ -1297,7 +1305,7 @@
       "operating_status_url": "https://iwa-ppara.com/",
       "retrieved_at": "2026-12-31T09:24:49.404279+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 692.0,
+      "model_elevation_m": 692,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": 3.2,
@@ -1306,7 +1314,7 @@
         "precipitation_probability_pct": 0
       },
       "forecast_next_24h_snowfall_cm": 17.4,
-      "model_previous_24h_snowfall_cm": 0.0,
+      "model_previous_24h_snowfall_cm": 0,
       "daily": {
         "time": [
           "2026-12-30",
@@ -1319,8 +1327,8 @@
           "2027-01-06"
         ],
         "snowfall_sum": [
-          28.0,
-          0.0,
+          28,
+          0,
           17.99,
           40.95,
           29.8,
@@ -1344,7 +1352,7 @@
           3.3,
           -2.3,
           -2.6,
-          0.0,
+          0,
           0.1,
           2.3
         ],
@@ -1360,13 +1368,13 @@
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 45.0,
+        "snow_depth_cm": 45,
         "status": "reported",
         "reported_at": "2026-12-31",
         "source": "岩原官方當日營運公告",
         "source_url": "https://iwa-ppara.com/gelandecond/20261231/",
         "weather": "晴れ",
-        "temperature_c": -3.0,
+        "temperature_c": -3,
         "note": "取自當日營運頁的雪場積雪欄位。"
       },
       "operating_status": {
@@ -1379,19 +1387,20 @@
           "running_lifts": 3,
           "closed_lifts": 3,
           "open_courses": 1,
-          "closed_courses": 0
+          "closed_courses": 0,
+          "total_lifts": 9
         }
       },
       "jma_observation": {
         "station_id": "54841",
         "station_name": "湯沢",
         "prefecture": "新潟県",
-        "snow_depth_cm": 32.0,
+        "snow_depth_cm": 32,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
@@ -1429,7 +1438,7 @@
       "live_camera_url": "https://ishiuchi.or.jp/livecamera/",
       "retrieved_at": "2026-12-31T09:24:53.019772+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 700.0,
+      "model_elevation_m": 700,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": 2.9,
@@ -1438,7 +1447,7 @@
         "precipitation_probability_pct": 0
       },
       "forecast_next_24h_snowfall_cm": 13.7,
-      "model_previous_24h_snowfall_cm": 0.0,
+      "model_previous_24h_snowfall_cm": 0,
       "daily": {
         "time": [
           "2026-12-30",
@@ -1452,7 +1461,7 @@
         ],
         "snowfall_sum": [
           25.34,
-          0.0,
+          0,
           14.21,
           34.86,
           20.37,
@@ -1463,7 +1472,7 @@
         "temperature_2m_min": [
           -4.3,
           -1.9,
-          -6.0,
+          -6,
           -5.9,
           -6.2,
           -7.5,
@@ -1492,7 +1501,7 @@
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 80.0,
+        "snow_depth_cm": 80,
         "status": "reported",
         "reported_at": "2026-12-31 09:04",
         "source": "Yukiyama（第三方雪場回報）",
@@ -1509,19 +1518,20 @@
           "running_lifts": 7,
           "closed_lifts": 1,
           "open_courses": 1,
-          "closed_courses": 0
+          "closed_courses": 0,
+          "total_lifts": 14
         }
       },
       "jma_observation": {
         "station_id": "54841",
         "station_name": "湯沢",
         "prefecture": "新潟県",
-        "snow_depth_cm": 32.0,
+        "snow_depth_cm": 32,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
@@ -1557,7 +1567,7 @@
       "live_camera_url": "https://www.kandatsu.com/",
       "retrieved_at": "2026-12-31T09:24:56.671614+00:00",
       "source": "Open-Meteo forecast model",
-      "model_elevation_m": 700.0,
+      "model_elevation_m": 700,
       "current_model": {
         "time": "2026-12-31T18:00",
         "temperature_c": 2.4,
@@ -1566,7 +1576,7 @@
         "precipitation_probability_pct": 0
       },
       "forecast_next_24h_snowfall_cm": 13.2,
-      "model_previous_24h_snowfall_cm": 0.0,
+      "model_previous_24h_snowfall_cm": 0,
       "daily": {
         "time": [
           "2026-12-30",
@@ -1580,7 +1590,7 @@
         ],
         "snowfall_sum": [
           25.76,
-          0.0,
+          0,
           13.86,
           25.55,
           18.78,
@@ -1592,7 +1602,7 @@
           -3.7,
           -2.3,
           -6.3,
-          -6.0,
+          -6,
           -6.2,
           -7.5,
           -6.2,
@@ -1613,14 +1623,14 @@
           9.8,
           16.3,
           12.9,
-          11.0,
+          11,
           8.3,
           12.7,
           11.1
         ]
       },
       "official_snow_report": {
-        "snow_depth_cm": 60.0,
+        "snow_depth_cm": 60,
         "status": "reported",
         "reported_at": null,
         "source": "雪場官方網站",
@@ -1639,19 +1649,20 @@
           "running_lifts": 12,
           "closed_lifts": 0,
           "open_courses": 0,
-          "closed_courses": 0
+          "closed_courses": 0,
+          "total_lifts": 4
         }
       },
       "jma_observation": {
         "station_id": "54841",
         "station_name": "湯沢",
         "prefecture": "新潟県",
-        "snow_depth_cm": 32.0,
+        "snow_depth_cm": 32,
         "quality_code": "8",
         "quality_label": "正常値",
-        "snowfall_3h_cm": 0.0,
+        "snowfall_3h_cm": 0,
         "snowfall_3h_quality_code": "8",
-        "snowfall_24h_cm": 0.0,
+        "snowfall_24h_cm": 0,
         "snowfall_24h_quality_code": "8",
         "snowfall_source_url": "https://www.data.jma.go.jp/stats/data/mdrr/snc_rct/alltable/sndall00_rct.csv",
         "observed_at_jst": "2026-12-31 17:00",
