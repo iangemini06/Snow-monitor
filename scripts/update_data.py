@@ -611,19 +611,11 @@ def fetch_operating_status(resort):
                         "reason": "杉之原官方冬季頁面當日營運統計：" + summary + "。",
                         "source_url": source_url, "checked_at": checked, "details": details}
 
-        running = len(re.findall(r"運行中|運行", text))
-        closed = len(re.findall(r"運休中|運休", text))
-        open_courses = len(re.findall(r"滑走可能|滑走可", text))
-        closed_courses = len(re.findall(r"滑走不可", text))
-        if running or closed or open_courses or closed_courses:
-            summary = f"纜車運行標示 {running} 項、停運 {closed} 項；雪道開放標示 {open_courses} 項、關閉 {closed_courses} 項"
-            return {"status": "partial", "label": "官方頁面已讀取營運狀態",
-                    "reason": summary + "（未逐項解析）",
-                    "source_url": source_url, "checked_at": checked,
-                    "details": {"running_lifts": running, "closed_lifts": closed,
-                                "open_courses": open_courses, "closed_courses": closed_courses}}
-        return {"status": "unknown", "label": "官方今日營運狀態尚未取得",
-                "reason": "官方頁面已讀取，但未找到明確的當日營運標示。",
+        # Fail closed: counting every occurrence of words such as 運行中 on a
+        # whole page is not a lift inventory. If a resort-specific table parser
+        # has not produced structured rows, report unknown rather than fake counts.
+        return {"status": "unknown", "label": "官方纜車清單尚未完成解析",
+                "reason": "已讀取官方頁面，但尚未逐項辨識纜車名稱與當日狀態；不以頁面文字出現次數冒充運行數。",
                 "source_url": source_url, "checked_at": checked}
     except Exception as exc:
         return {"status": "source_error", "label": "官方營運資料讀取失敗",
