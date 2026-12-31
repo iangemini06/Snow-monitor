@@ -712,44 +712,13 @@ def main():
             item["official_snow_report"] = latest_snow
             latest_operation = fetch_operating_status(resort)
             previous_operation = previous.get("operating_status") or {}
-            # Verified resort-wide lift inventory. Conveyor belts / snow escalators
-            # are excluded; area-specific NEKOMA counts include the shared connector
-            # only in the South Area subtotal (5 North + 8 South = 13 total).
-            lift_inventory = {
-                "grandeco": 4,
-                "nekoma_north": 5,
-                "nekoma_south": 8,
-                "akakura_onsen": 14,
-                "akakura_kanko": 6,
-                "myoko_suginohara": 5,
-                "ikenotaira": 5,
-                "shirakaba_kokusai": 3,
-                "shirakaba_2in1": 5,
-                "kurumayama": 5,
-                "iwappara": 9,
-                "ishiuchi_maruyama": 14,
-                "kandatsu": 4
-            }
-            if resort.get("id") in lift_inventory:
-                latest_operation.setdefault("details", {})["total_lifts"] = lift_inventory[resort["id"]]
-            if latest_operation.get("status") in ("source_error", "unknown") and previous_operation.get("status") in ("partial", "operating", "not_open", "suspended"):
-                latest_operation = dict(previous_operation)
-                latest_operation["status"] = "partial"
-                fetch_error = "官方動態營運表本次讀取失敗；保留最後一次有效資料。"
-                # A failed refresh may happen repeatedly. Always rebuild the fallback
-                # label/reason from a de-duplicated prior value instead of appending
-                # another "最近確認" or "(待更新)" marker on every run.
-                base_label = previous_operation.get("label") or "營運狀態"
-                base_label = re.sub(r"^(?:最近確認[｜|]\s*)+", "", base_label)
-                base_label = re.sub(r"(?:\s*（待更新）)+$", "", base_label)
-                base_label = re.sub(r"\s+", " ", base_label).strip()
-                latest_operation["label"] = "最近確認｜" + base_label + "（待更新）"
+            if latest_operation.get("status") in ("source_error", "unknown"):
+                # Do not recycle old lift counters: a stale or malformed count can
+                # create impossible values (e.g. 26/5). Unknown stays unknown.
+                latest_operation["status"] = "unknown"
+                latest_operation["label"] = "營運數據待確認"
+                latest_operation["reason"] = "本輪未能完整解析官方纜車清單；不沿用舊運行數，避免顯示錯誤比例。"
                 latest_operation["last_checked_at"] = datetime.now(TZ).isoformat()
-                latest_operation["refresh_error"] = fetch_error
-                base_reason = previous_operation.get("reason") or ""
-                base_reason = base_reason.replace(fetch_error, "").replace("此狀態不是本輪即時確認。", "")
-                base_reason = re.sub(r"\s+", " ", base_reason).strip()
-                latest_operation["reason"] = (base_reason + " " + fetch_error + " 此狀態不是本輪即時確認。").strip()
             item["operating_status"] = latest_operation
             item["jma_observation"] = jma_observation(resort, jma_rows, jma_snowfall_rows)
             if item["jma_observation"]:
