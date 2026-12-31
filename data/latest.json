@@ -152,16 +152,16 @@
       "operating_status": {
         "status": "operating",
         "label": "營業中",
-        "reason": "纜車 4/4 基運行。Grandeco official lift table 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。 雪道總數依Grandeco official course list核定；未取得當日逐條狀態者不填開放數。",
+        "reason": "纜車 4/4 基運行。Grandeco official lift table 2026-12-31；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。 雪道總數依Grandeco official course list核定；未取得當日逐條狀態者不填開放數。 官方動態頁列出 11 條雪道（非舊版 10 條）。",
         "source_url": "https://grandecoresort.co.jp/snow/",
         "checked_at": "2026-12-31",
         "details": {
           "total_lifts": 4,
           "running_lifts": 4,
           "closed_lifts": 0,
-          "total_courses": 10,
+          "total_courses": 11,
           "open_courses": 5,
-          "closed_courses": 5
+          "closed_courses": 6
         }
       },
       "jma_observation": {
@@ -1520,15 +1520,15 @@
       "operating_status": {
         "status": "partial",
         "label": "部分開放",
-        "reason": "纜車 3/14 基運行。Ishiuchi official 2026-12-31 17:00 lift table；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。 雪道總數依Ishiuchi official 12/31 report: 16 ski courses + 2 connectors核定；未取得當日逐條狀態者不填開放數。",
+        "reason": "纜車 3/14 基運行。Ishiuchi official 2026-12-31 17:00 lift table；統計依當日設備清單，不把雪地輸送帶或園區設施計入纜車。 雪道總數依Ishiuchi official 12/31 report: 16 ski courses + 2 connectors核定；未取得當日逐條狀態者不填開放數。 16 條滑行雪道全開；另有 2 條連絡道全開，連絡道不併入滑行雪道分母。",
         "source_url": "https://www.ishiuchi.or.jp/en/winter/ski/lift-course/",
         "checked_at": "2026-12-31",
         "details": {
           "total_lifts": 14,
           "running_lifts": 3,
           "closed_lifts": 11,
-          "total_courses": 18,
-          "open_courses": 18,
+          "total_courses": 16,
+          "open_courses": 16,
           "closed_courses": 0
         }
       },
