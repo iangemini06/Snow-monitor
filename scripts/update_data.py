@@ -720,7 +720,9 @@ def main():
                     latest_operation = dict(previous_operation)
                     latest_operation["last_checked_at"] = datetime.now(TZ).isoformat()
                     latest_operation["refresh_error"] = "本輪官方動態頁未能解析；以下為最後一次完整有效資料，非本輪即時確認。"
-                    latest_operation["label"] = (previous_operation.get("label") or "營運狀態") + "（資料待更新）"
+                    base_label = previous_operation.get("label") or "營運狀態"
+                    base_label = re.sub(r"(?:\s*（資料待更新）)+$", "", base_label).strip()
+                    latest_operation["label"] = base_label + "（資料待更新）"
                 else:
                     latest_operation["status"] = "unknown"
                     latest_operation["label"] = "營運數據待確認"
